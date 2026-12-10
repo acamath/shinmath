@@ -49,24 +49,20 @@ export default function ApplyForm() {
           return (
             <fieldset className="field history" key={q.id}>
               <legend className="label">{q.label}</legend>
-              <table className="pick">
-                <thead><tr><th />{STUDY_KINDS.map((k) => <th key={k}>{k}</th>)}</tr></thead>
-                <tbody>
-                  {GRADES.map((g) => (
-                    <tr key={g} className={/^(중1|고1)$/.test(g) ? 'gap' : undefined}>
-                      <th>{g}</th>
-                      {STUDY_KINDS.map((k) => (
-                        <td key={k}>
-                          <label>
-                            <input type="checkbox" name="history" value={`${g} ${k}`} aria-label={`${g} ${k}`} />
-                            <span className="dot" />
-                          </label>
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <div className="pick" role="group" aria-label="현재까지 했던 수학공부">
+                <div className="r head"><span />{STUDY_KINDS.map((k) => <span key={k}>{k}</span>)}</div>
+                {GRADES.map((g) => (
+                  <div key={g} className={`r${/^(중1|고1)$/.test(g) ? ' sep' : ''}`}>
+                    <span className="g">{g}</span>
+                    {STUDY_KINDS.map((k) => (
+                      <label key={k}>
+                        <input type="checkbox" name="history" value={`${g} ${k}`} aria-label={`${g} ${k}`} />
+                        <span className="dot" />
+                      </label>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </fieldset>
           );
         return (
