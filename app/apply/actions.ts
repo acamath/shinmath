@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
-import { QUESTIONS, GRADES, STUDY_KINDS } from '@/lib/questions';
+import { QUESTIONS, GRADES, STUDY_KINDS, schoolSuffix } from '@/lib/questions';
 import { notifyNewInquiry } from '@/lib/notify';
 
 export type SubmitState = { error?: string };
@@ -18,10 +18,16 @@ export async function submitInquiry(_prev: SubmitState, form: FormData): Promise
       if (vals.length) answers[q.id] = vals;
       continue;
     }
+    if (q.type === 'school') {
+      const nm = String(form.get('school_name') ?? '').trim().slice(0, 30);
+      if (form.get('school_undecided') === 'yes') answers.school = '미정';
+      else if (nm) answers.school = nm + schoolSuffix(String(answers.grade ?? ''));
+      continue;
+    }
     let v = String(form.get(q.id) ?? '').trim();
     if (q.type === 'grade' && !GRADES.includes(v)) v = '';
     if (v) answers[q.id] = v.slice(0, q.type === 'textarea' ? 2000 : 60);
-    if (q.required && !answers[q.id]) return { error: `'${q.label}' 항목을 입력해 주세요.` };
+    if (q.required && !answers[q.id]) return { error: q.id === 'grade' ? '2027년 학년을 골라 주세요.' : `'${q.label}' 항목을 입력해 주세요.` };
   }
 
   const digits = String(answers.parent_phone).replace(/\D/g, '');

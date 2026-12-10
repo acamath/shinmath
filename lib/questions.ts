@@ -4,20 +4,25 @@ export const GRADES = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '
 export const STUDY_KINDS = ['교과', '사고력', '경시'];
 export const TARGET_YEAR = 2027;
 
+/** 초3 → 초등학교 */
+export const schoolSuffix = (grade: string) =>
+  grade.startsWith('초') ? '초등학교' : grade.startsWith('중') ? '중학교' : grade.startsWith('고') ? '고등학교' : '학교';
+
 /** 초1이 / 고2가 */
 export const josa = (grade: string) => (/[2459]$/.test(grade) ? '가' : '이');
 
 export type Question =
   | { id: string; label: string; type: 'text' | 'tel' | 'textarea'; required?: boolean; placeholder?: string }
   | { id: string; label: string; type: 'grade'; required?: boolean }
+  | { id: string; label: string; type: 'school' }
   | { id: string; label: string; type: 'history'; hint?: string };
 
 export const QUESTIONS: Question[] = [
   { id: 'student_name', label: '학생 이름', type: 'text', required: true, placeholder: '홍길동' },
   { id: 'grade', label: `${TARGET_YEAR}년 학년`, type: 'grade', required: true },
-  { id: 'school', label: '학교', type: 'text', placeholder: '○○초등학교' },
+  { id: 'school', label: '학교', type: 'school' },
   { id: 'parent_phone', label: '학부모 연락처', type: 'tel', required: true, placeholder: '010-0000-0000' },
-  { id: 'history', label: '현재까지 했던 수학공부', type: 'history', hint: '해당하는 칸을 모두 눌러 주세요' },
+  { id: 'history', label: '현재까지 했던 수학공부', type: 'history' },
   { id: 'message', label: '선생님께 하고 싶은 말', type: 'textarea', placeholder: '아이의 성향, 걱정되는 점 등 편하게 적어 주세요' },
 ];
 

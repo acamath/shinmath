@@ -1,52 +1,72 @@
 'use client';
 import { useActionState, useState } from 'react';
-import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, TARGET_YEAR, josa } from '@/lib/questions';
+import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, TARGET_YEAR, josa, schoolSuffix } from '@/lib/questions';
 import { submitInquiry, type SubmitState } from './actions';
 
 export default function ApplyForm() {
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitInquiry, {});
+  const [name, setName] = useState('');
   const [grade, setGrade] = useState('');
+  const [undecided, setUndecided] = useState(false);
   return (
     <form className="q" action={action}>
       {QUESTIONS.map((q) => {
-        if (q.type === 'grade')
+        if (q.id === 'student_name')
           return (
             <div className="field" key={q.id}>
-              <span className="label">학년<span className="req">*</span></span>
+              <label className="field">
+                <span className="label">학생 이름<span className="req">*</span></span>
+                <input type="text" name="student_name" required maxLength={30} placeholder="홍길동" autoComplete="off"
+                  value={name} onChange={(e) => setName(e.target.value)} />
+              </label>
               <div className="grade-line">
-                <span>{TARGET_YEAR}년도에</span>
-                <select name="grade" required value={grade} onChange={(e) => setGrade(e.target.value)}>
-                  <option value="" disabled>선택</option>
+                <span><b>{name.trim() || '○○○'}</b> 학생은 {TARGET_YEAR}년에</span>
+                <select name="grade" required value={grade} onChange={(e) => setGrade(e.target.value)} aria-label="2027년 학년">
+                  <option value="" disabled>학년</option>
                   {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
                 <span>{grade ? josa(grade) : '이(가)'} 됩니다.</span>
               </div>
             </div>
           );
+        if (q.type === 'grade') return null;
+        if (q.type === 'school')
+          return (
+            <div className="field" key={q.id}>
+              <span className="label">학교</span>
+              <div className="school-line">
+                <input type="text" name="school_name" maxLength={30} placeholder={undecided ? '' : '○○'} disabled={undecided}
+                  aria-label="학교 이름" autoComplete="off" />
+                <span className="suffix">{schoolSuffix(grade)}</span>
+                <label className="mini-chip">
+                  <input type="checkbox" name="school_undecided" value="yes" checked={undecided} onChange={(e) => setUndecided(e.target.checked)} />
+                  <span>미정</span>
+                </label>
+              </div>
+            </div>
+          );
         if (q.type === 'history')
           return (
             <fieldset className="field history" key={q.id}>
-              <legend className="label">{q.label}{q.hint && <span className="hint"> · {q.hint}</span>}</legend>
-              <div className="grid-scroll">
-                <table className="pick">
-                  <thead><tr><th /> {STUDY_KINDS.map((k) => <th key={k}>{k}</th>)}</tr></thead>
-                  <tbody>
-                    {GRADES.map((g) => (
-                      <tr key={g}>
-                        <th>{g}</th>
-                        {STUDY_KINDS.map((k) => (
-                          <td key={k}>
-                            <label>
-                              <input type="checkbox" name="history" value={`${g} ${k}`} aria-label={`${g} ${k}`} />
-                              <span>✓</span>
-                            </label>
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <legend className="label">{q.label}</legend>
+              <table className="pick">
+                <thead><tr><th />{STUDY_KINDS.map((k) => <th key={k}>{k}</th>)}</tr></thead>
+                <tbody>
+                  {GRADES.map((g) => (
+                    <tr key={g} className={/^(중1|고1)$/.test(g) ? 'gap' : undefined}>
+                      <th>{g}</th>
+                      {STUDY_KINDS.map((k) => (
+                        <td key={k}>
+                          <label>
+                            <input type="checkbox" name="history" value={`${g} ${k}`} aria-label={`${g} ${k}`} />
+                            <span className="dot" />
+                          </label>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </fieldset>
           );
         return (

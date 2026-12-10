@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { Kaushan_Script } from 'next/font/google';
+
+const script = Kaushan_Script({ weight: '400', subsets: ['latin'], variable: '--font-script', display: 'swap' });
 import RegisterSW from './register-sw';
 
 export const metadata: Metadata = {
@@ -12,7 +15,7 @@ export const viewport: Viewport = { themeColor: '#1f3a5f', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="ko" className={script.variable}>
       <body>
         {children}
         <RegisterSW />
