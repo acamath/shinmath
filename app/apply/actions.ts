@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
-import { QUESTIONS } from '@/lib/questions';
+import { QUESTIONS, GRADES, STUDY_KINDS } from '@/lib/questions';
 import { notifyNewInquiry } from '@/lib/notify';
 
 export type SubmitState = { error?: string };
@@ -12,14 +12,15 @@ export async function submitInquiry(_prev: SubmitState, form: FormData): Promise
 
   const answers: Record<string, string | string[]> = {};
   for (const q of QUESTIONS) {
-    if (q.type === 'checkbox') {
-      const vals = form.getAll(q.id).map(String).filter((v) => q.options.includes(v));
+    if (q.type === 'history') {
+      const allowed = new Set(GRADES.flatMap((g) => STUDY_KINDS.map((k) => `${g} ${k}`)));
+      const vals = form.getAll(q.id).map(String).filter((v) => allowed.has(v));
       if (vals.length) answers[q.id] = vals;
-    } else {
-      let v = String(form.get(q.id) ?? '').trim();
-      if (q.type === 'radio' && v && !q.options.includes(v)) v = '';
-      if (v) answers[q.id] = v.slice(0, q.type === 'textarea' ? 2000 : 60);
+      continue;
     }
+    let v = String(form.get(q.id) ?? '').trim();
+    if (q.type === 'grade' && !GRADES.includes(v)) v = '';
+    if (v) answers[q.id] = v.slice(0, q.type === 'textarea' ? 2000 : 60);
     if (q.required && !answers[q.id]) return { error: `'${q.label}' 항목을 입력해 주세요.` };
   }
 

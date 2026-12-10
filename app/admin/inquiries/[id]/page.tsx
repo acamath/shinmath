@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
-import { QUESTIONS, STATUSES } from '@/lib/questions';
+import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { updateInquiry, deleteInquiry } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -14,7 +14,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   return (
     <>
       <p className="no-print"><Link href="/admin">← 목록으로</Link></p>
-      <h1 className="page">{r.student_name} <span className="muted">({r.grade})</span></h1>
+      <h1 className="page">{r.student_name} <span className="muted">(2027년 {r.grade})</span></h1>
       <p className="lead">
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
@@ -23,7 +23,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
           <div key={q.id} style={{ display: 'contents' }}>
             <dt>{q.label}</dt>
-            <dd>{([] as string[]).concat(answers[q.id]).join(', ')}</dd>
+            <dd>{q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).join(', ')}</dd>
           </div>
         ))}
       </dl>

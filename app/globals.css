@@ -82,6 +82,27 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--navy); outl
 .error { color: var(--danger); font-size: 14px; margin: 0; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
+/* 학년 선택 / 수학공부 표 */
+.grade-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 17px; }
+.grade-line select { width: auto; min-width: 110px; font-size: 17px; font-weight: 700; color: var(--navy); }
+fieldset.history { border: 0; padding: 0; margin: 0; }
+fieldset.history legend { padding: 0; margin-bottom: 8px; }
+.grid-scroll { overflow-x: auto; }
+table.pick { border-collapse: separate; border-spacing: 6px; width: 100%; table-layout: fixed; }
+table.pick th { font-size: 14px; color: var(--navy); font-weight: 600; padding: 0 4px; }
+table.pick tbody th { text-align: left; white-space: nowrap; width: 48px; }
+table.pick td { padding: 0; }
+table.pick label { display: block; position: relative; }
+table.pick input { position: absolute; opacity: 0; inset: 0; }
+table.pick span {
+  display: flex; align-items: center; justify-content: center; height: 42px; border: 1px solid var(--line);
+  border-radius: 10px; background: #fff; color: transparent; font-weight: 700; cursor: pointer; font-size: 18px;
+}
+table.pick input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+table.pick input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+table.pick tbody tr:nth-child(6) th, table.pick tbody tr:nth-child(6) td,
+table.pick tbody tr:nth-child(9) th, table.pick tbody tr:nth-child(9) td { padding-bottom: 8px; }
+
 /* 관리자 */
 .notice { display: block; background: #fff6e0; border: 1px solid var(--gold); color: #4a3500; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; text-decoration: none; }
 .table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }

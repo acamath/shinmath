@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { QUESTIONS } from './questions';
+import { QUESTIONS, formatHistory } from './questions';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -11,7 +11,7 @@ export async function notifyNewInquiry(answers: Record<string, string | string[]
   const rows = QUESTIONS.filter((q) => answers[q.id])
     .map((q) => {
       const v = answers[q.id];
-      return `<tr><th align="left" style="padding:6px 10px;background:#e8edf4">${esc(q.label)}</th><td style="padding:6px 10px">${esc(Array.isArray(v) ? v.join(', ') : v)}</td></tr>`;
+      return `<tr><th align="left" style="padding:6px 10px;background:#e8edf4">${esc(q.label)}</th><td style="padding:6px 10px;white-space:pre-wrap">${esc(Array.isArray(v) ? (q.type === 'history' ? formatHistory(v) : v.join(', ')) : v)}</td></tr>`;
     })
     .join('');
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? '';

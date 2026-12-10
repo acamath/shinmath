@@ -26,7 +26,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {rows && rows.length > 0 && (
         <>
           <table className="table responsive">
-            <thead><tr><th>접수</th><th>학생</th><th>학년</th><th>연락처</th><th>희망 요일</th><th>상태</th></tr></thead>
+            <thead><tr><th>접수</th><th>학생</th><th>2027 학년</th><th>연락처</th><th>학교</th><th>상태</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -34,7 +34,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <td><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
                   <td>{r.grade}</td>
                   <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
-                  <td>{([] as string[]).concat(r.answers?.preferred_days ?? []).join(', ')}</td>
+                  <td>{r.answers?.school ?? ''}</td>
                   <td><span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span></td>
                 </tr>
               ))}
