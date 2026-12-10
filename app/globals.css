@@ -83,6 +83,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid var(--navy); outl
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* 관리자 */
+.notice { display: block; background: #fff6e0; border: 1px solid var(--gold); color: #4a3500; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; text-decoration: none; }
 .table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
 .table th, .table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; vertical-align: top; }
 .table th { background: var(--navy-soft); color: var(--navy); font-weight: 600; }

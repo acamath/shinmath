@@ -9,15 +9,21 @@ export const dynamic = 'force-dynamic';
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
   if (!admin) redirect('/login');
+  const { count } = await admin.supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', '신규');
   return (
     <main className="wrap wide">
       <Header>
         <nav className="no-print">
-          <Link href="/admin">상담 신청</Link>
+          <Link href="/admin">상담 신청{count ? <span className="badge new" style={{ marginLeft: 6 }}>{count}</span> : null}</Link>
           <Link href="/admin/qr">QR 코드</Link>
           <form action={signOut}><button className="btn ghost small">로그아웃</button></form>
         </nav>
       </Header>
+      {count ? (
+        <Link href={`/admin?s=${encodeURIComponent('신규')}`} className="notice no-print">
+          🔔 아직 확인하지 않은 새 상담 신청이 <b>{count}건</b> 있습니다. 연락 후 상태를 &lsquo;연락함&rsquo;으로 바꾸면 이 알림이 사라집니다.
+        </Link>
+      ) : null}
       {children}
     </main>
   );
