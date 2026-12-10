@@ -1,0 +1,53 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { requireAdmin } from '@/lib/supabase-server';
+import { QUESTIONS, STATUSES } from '@/lib/questions';
+import { updateInquiry, deleteInquiry } from './actions';
+
+export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const admin = (await requireAdmin())!;
+  const { data: r } = await admin.supabase.from('inquiries').select('*').eq('id', id).maybeSingle();
+  if (!r) notFound();
+  const answers = (r.answers ?? {}) as Record<string, string | string[]>;
+
+  return (
+    <>
+      <p className="no-print"><Link href="/admin">← 목록으로</Link></p>
+      <h1 className="page">{r.student_name} <span className="muted">({r.grade})</span></h1>
+      <p className="lead">
+        {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
+        <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
+      </p>
+      <dl className="dl">
+        {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
+          <div key={q.id} style={{ display: 'contents' }}>
+            <dt>{q.label}</dt>
+            <dd>{([] as string[]).concat(answers[q.id]).join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <form className="panel no-print" action={updateInquiry}>
+        <input type="hidden" name="id" value={r.id} />
+        <label className="field">
+          <span className="label">진행 상태</span>
+          <select name="status" defaultValue={r.status}>
+            {STATUSES.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </label>
+        <label className="field">
+          <span className="label">원장 메모 <span className="hint">(학부모에게 보이지 않음)</span></span>
+          <textarea name="memo" defaultValue={r.memo ?? ''} maxLength={4000} />
+        </label>
+        <div className="row"><button className="btn">저장</button></div>
+      </form>
+
+      <form className="no-print" action={deleteInquiry} style={{ marginTop: 28 }}>
+        <input type="hidden" name="id" value={r.id} />
+        <p className="muted">학부모가 삭제를 요청하거나 보관 기간이 지나면 지워 주세요.</p>
+        <button className="btn ghost small" style={{ color: 'var(--danger)' }}>이 신청 삭제</button>
+      </form>
+    </>
+  );
+}
