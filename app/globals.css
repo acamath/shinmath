@@ -31,7 +31,7 @@ a { color: var(--navy); }
 .brand strong::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 10px; height: 13px; background: var(--gold); opacity: .55; z-index: -1; border-radius: 2px;
 }
-.brand small { font-family: var(--font-script), cursive; font-size: 24px; color: #d62828; letter-spacing: 0; transform: rotate(-5deg) translateX(18px); display: inline-block; margin-top: -2px; }
+.brand small { font-family: var(--font-script), cursive; font-size: 24px; color: #d62828; letter-spacing: 0; transform: rotate(-5deg) translateX(4px); display: inline-block; margin-top: -2px; }
 .topbar { display: flex; flex-direction: column; align-items: center; margin-bottom: 28px; gap: 14px; isolation: isolate; }
 .topbar nav { display: flex; gap: 14px; font-size: 14px; align-items: center; }
 
