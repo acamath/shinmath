@@ -5,18 +5,18 @@ export function BrandMark({ px }: { px: number }) {
       style={{
         width: px,
         height: px,
-        background: '#1f3a5f',
+        background: '#4a2391',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#f7f5f0',
+        color: '#faf9fc',
         fontSize: px * 0.5,
         fontWeight: 700,
         fontFamily: 'serif',
         letterSpacing: -px * 0.02,
       }}
     >
-      <span style={{ color: '#f2b84b' }}>√</span>
+      <span style={{ color: '#c9ee4a' }}>√</span>
       <span>S</span>
     </div>
   );

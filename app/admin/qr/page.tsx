@@ -5,8 +5,8 @@ export default async function QrPage() {
   const h = await headers();
   const base = process.env.NEXT_PUBLIC_SITE_URL || `https://${h.get('host')}`;
   const url = `${base}/apply`;
-  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#1f3a5f', light: '#ffffff' } });
-  const png = await QRCode.toDataURL(url, { width: 1200, margin: 2, color: { dark: '#1f3a5f', light: '#ffffff' } });
+  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#4a2391', light: '#ffffff' } });
+  const png = await QRCode.toDataURL(url, { width: 1200, margin: 2, color: { dark: '#4a2391', light: '#ffffff' } });
   return (
     <>
       <h1 className="page no-print">상담 신청 QR 코드</h1>

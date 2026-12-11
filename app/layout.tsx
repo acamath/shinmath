@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import { Kaushan_Script, Black_Han_Sans } from 'next/font/google';
+import { Kaushan_Script, Jua } from 'next/font/google';
 
 const script = Kaushan_Script({ weight: '400', subsets: ['latin'], variable: '--font-script', display: 'swap' });
-const display = Black_Han_Sans({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap', preload: false });
+const display = Jua({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap', preload: false });
 import RegisterSW from './register-sw';
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: '신수학', statusBarStyle: 'default' },
 };
 
-export const viewport: Viewport = { themeColor: '#1f3a5f', width: 'device-width', initialScale: 1 };
+export const viewport: Viewport = { themeColor: '#4a2391', width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: '초등 수학 전문 교습소 신수학',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f7f5f0',
-    theme_color: '#1f3a5f',
+    background_color: '#faf9fc',
+    theme_color: '#4a2391',
     lang: 'ko',
     icons: [
       { src: '/icons/192', sizes: '192x192', type: 'image/png' },
