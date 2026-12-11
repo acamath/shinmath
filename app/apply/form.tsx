@@ -31,7 +31,9 @@ export default function ApplyForm() {
     setSchoolDone(true);
     setEdit(null);
   };
-  const enter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } };
+  const enter = (fn: () => void) => (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); fn(); } // 한글 입력 중 Enter 무시
+  };
 
   const Tok = ({ field, children }: { field: Exclude<Edit, null>; children: React.ReactNode }) => (
     <button type="button" className="tok" onClick={() => setEdit(field)} aria-label={`${children} 수정`}>{children}</button>
