@@ -56,56 +56,70 @@ export default function ApplyForm() {
           </div>
         </div>
       ) : (
-        <p className="sentence fade" aria-live="polite">
-          {step === 'name' ? (
-            <span className="inline-edit">
-              <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} size={Math.max(3, name.length + 1)}
-                onChange={(e) => setName(e.target.value)} onKeyDown={enter(confirmName)} onBlur={confirmName} aria-label="학생 이름" />
-            </span>
-          ) : (
-            <Tok field="name">{name.trim()}</Tok>
-          )}{' '}
-          학생은 {TARGET_YEAR}년에{' '}
-          {step === 'grade' ? (
-            <>
-              <select ref={(el) => { focusRef.current = el; }} value={grade} aria-label="2027년 학년"
-                onChange={(e) => { setGrade(e.target.value); setEdit(schoolDone ? null : 'school'); }}>
-                <option value="" disabled>학년 선택</option>
-                {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
-              </select>{' '}
-              {grade ? `${gradeNum(grade)}학년이 됩니다.` : '이(가) 됩니다.'}
-            </>
-          ) : step === 'school' ? (
-            <>
-              <span className="inline-edit">
-                <input ref={(el) => { focusRef.current = el; }} type="text" value={school} maxLength={30} placeholder="학교 이름"
-                  size={Math.max(5, school.length + 1)} onChange={(e) => setSchool(e.target.value)}
-                  onKeyDown={enter(() => confirmSchool(false))} aria-label="학교 이름" />
-              </span>
-              {level}{' '}
-              <Tok field="grade">{gradeNum(grade)}학년</Tok>이 됩니다.
-              <span className="sentence-actions">
-                <button type="button" className="btn small" onClick={() => confirmSchool(false)} disabled={!school.trim()}>확인</button>
-                <button type="button" className="btn small ghost" onClick={() => confirmSchool(true)}>미배정</button>
-              </span>
-            </>
-          ) : unassigned ? (
-            <>
-              <Tok field="grade">{level} {gradeNum(grade)}학년</Tok>이 되는데{' '}
-              <Tok field="school">학교는 아직 배정되지 않았습니다.</Tok>
-            </>
-          ) : (
-            <>
-              <Tok field="school">{school.trim()}{level}</Tok>{' '}
-              <Tok field="grade">{gradeNum(grade)}학년</Tok>이 됩니다.
-            </>
+        <>
+          <p className="sentence fade" aria-live="polite">
+            <span className="nw"><Tok field="name">{name.trim() || '이름'}</Tok> 학생은</span>{' '}
+            <span className="nw">{TARGET_YEAR}년에</span>{' '}
+            {!grade ? (
+              <span className="nw"><span className="blank">학년</span>이 됩니다.</span>
+            ) : (
+              <>
+                {!unassigned || step === 'school' ? (
+                  <span className="nw">
+                    {step === 'school' ? <span className="blank">{school.trim() || '○○'}{level}</span> : <Tok field="school">{school.trim()}{level}</Tok>}
+                  </span>
+                ) : null}{' '}
+                <span className="nw">
+                  <Tok field="grade">{unassigned && step !== 'school' ? `${level} ` : ''}{gradeNum(grade)}학년</Tok>이 됩니다.
+                </span>
+                {unassigned && step !== 'school' && (
+                  <span className="line2"><Tok field="school">학교는 아직 배정되지 않았습니다.</Tok></span>
+                )}
+              </>
+            )}
+          </p>
+
+          {step === 'name' && (
+            <div className="panel-in fade">
+              <div className="inline-row">
+                <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} placeholder="학생 이름" autoComplete="off"
+                  onChange={(e) => setName(e.target.value)} onKeyDown={enter(confirmName)} aria-label="학생 이름" />
+                <button type="button" className="btn small" onClick={confirmName} disabled={!nameOk}>확인</button>
+              </div>
+            </div>
           )}
-        </p>
+
+          {step === 'grade' && (
+            <div className="panel-in fade" role="group" aria-label="2027년 학년 선택">
+              {['초', '중', '고'].map((lv) => (
+                <div className="grade-chips" key={lv}>
+                  {GRADES.filter((g) => g.startsWith(lv)).map((g) => (
+                    <button type="button" key={g} className={`gchip${g === grade ? ' on' : ''}`}
+                      onClick={() => { setGrade(g); setEdit(schoolDone ? null : 'school'); }}>{g}</button>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {step === 'school' && (
+            <div className="panel-in fade">
+              <div className="school-line">
+                <input ref={(el) => { focusRef.current = el; }} type="text" value={school} maxLength={30} placeholder="학교 이름"
+                  onChange={(e) => setSchool(e.target.value)} onKeyDown={enter(() => confirmSchool(false))} aria-label="학교 이름" autoComplete="off" />
+                <span className="suffix">{level}</span>
+              </div>
+              <div className="two-btn">
+                <button type="button" className="btn" onClick={() => confirmSchool(false)} disabled={!school.trim()}>확인</button>
+                <button type="button" className="btn ghost" onClick={() => confirmSchool(true)}>아직 미배정</button>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {complete && (
         <div className="fade" style={{ display: 'grid', gap: 22 }}>
-          <p className="muted" style={{ margin: '-12px 0 0' }}>밑줄 친 부분을 누르면 고칠 수 있어요.</p>
           {QUESTIONS.filter((q) => q.type === 'history' || q.type === 'tel' || q.type === 'textarea').map((q) => {
             if (q.type === 'history')
               return (

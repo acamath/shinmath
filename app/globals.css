@@ -123,7 +123,15 @@ fieldset.history legend { padding: 0; margin-bottom: 8px; }
 .fade { animation: fadeUp .35s ease both; }
 .inline-row { display: flex; gap: 8px; }
 .inline-row input { flex: 1; }
-.sentence { font-size: 19px; line-height: 2.1; margin: 0; word-break: keep-all; }
+.sentence { font-size: 19px; line-height: 2; margin: 0; word-break: keep-all; }
+.sentence .nw { white-space: nowrap; }
+.sentence .line2 { display: block; }
+.sentence .blank { display: inline-block; min-width: 3.2em; padding: 0 6px; border-bottom: 2px dashed var(--navy); color: var(--navy); font-weight: 700; text-align: center; line-height: 1.5; }
+.panel-in { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; margin-top: -6px; }
+.grade-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.gchip { font: inherit; font-weight: 700; font-size: 15px; padding: 9px 0; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--navy); cursor: pointer; }
+.gchip.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.two-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sentence select {
   width: auto; font-size: 16px; font-weight: 700; color: var(--navy);
   padding: 4px 10px 4px 18px; border-radius: 8px; text-align: center; text-align-last: center; vertical-align: middle;
@@ -133,7 +141,7 @@ fieldset.history legend { padding: 0; margin-bottom: 8px; }
   border: 0; border-bottom: 2px solid var(--navy); background: #fff; vertical-align: baseline;
 }
 .tok {
-  font: inherit; font-weight: 700; color: var(--navy); background: none; border: 0; padding: 0 2px; cursor: pointer;
+  white-space: nowrap; font: inherit; font-weight: 700; color: var(--navy); background: none; border: 0; padding: 0 2px; cursor: pointer;
   text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 5px;
 }
 .tok:hover { background: #fff6e0; border-radius: 4px; }
