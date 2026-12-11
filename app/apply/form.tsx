@@ -50,7 +50,7 @@ export default function ApplyForm() {
         <div className="field fade">
           <span className="label">학생 이름</span>
           <div className="inline-row">
-            <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} placeholder="홍길동" autoComplete="off"
+            <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} autoComplete="off"
               onChange={(e) => setName(e.target.value)} onKeyDown={enter(confirmName)} aria-label="학생 이름" />
             <button type="button" className="btn small" onClick={confirmName} disabled={!nameOk}>다음</button>
           </div>
@@ -82,7 +82,7 @@ export default function ApplyForm() {
           {step === 'name' && (
             <div className="panel-in fade">
               <div className="inline-row">
-                <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} placeholder="학생 이름" autoComplete="off"
+                <input ref={(el) => { focusRef.current = el; }} type="text" value={name} maxLength={30} autoComplete="off"
                   onChange={(e) => setName(e.target.value)} onKeyDown={enter(confirmName)} aria-label="학생 이름" />
                 <button type="button" className="btn small" onClick={confirmName} disabled={!nameOk}>확인</button>
               </div>
@@ -105,7 +105,7 @@ export default function ApplyForm() {
           {step === 'school' && (
             <div className="panel-in fade">
               <div className="school-line">
-                <input ref={(el) => { focusRef.current = el; }} type="text" value={school} maxLength={30} placeholder="학교 이름"
+                <input ref={(el) => { focusRef.current = el; }} type="text" value={school} maxLength={30}
                   onChange={(e) => setSchool(e.target.value)} onKeyDown={enter(() => confirmSchool(false))} aria-label="학교 이름" autoComplete="off" />
                 <span className="suffix">{level}</span>
               </div>
@@ -145,14 +145,14 @@ export default function ApplyForm() {
               return (
                 <label className="field" key={q.id}>
                   <span className="label">{q.label}</span>
-                  <textarea name={q.id} placeholder={q.placeholder} maxLength={2000} />
+                  <textarea name={q.id} maxLength={2000} />
                 </label>
               );
             if (q.type === 'tel')
               return (
                 <label className="field" key={q.id}>
                   <span className="label">{q.label}</span>
-                  <input type="tel" name={q.id} placeholder={q.placeholder} required maxLength={20} inputMode="tel" autoComplete="tel" />
+                  <input type="tel" name={q.id} required maxLength={20} inputMode="tel" autoComplete="tel" />
                 </label>
               );
             return null;
