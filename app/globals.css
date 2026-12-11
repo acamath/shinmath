@@ -193,3 +193,32 @@ fieldset.history legend { padding: 0; margin-bottom: 8px; }
   .no-print { display: none !important; }
   body { background: #fff; }
 }
+
+/* 태블릿 촬영 */
+.scan { position: fixed; inset: 0; background: #000; color: #fff; overflow: hidden; }
+.scan video { width: 100%; height: 100%; object-fit: contain; }
+.scan-flash { position: absolute; inset: 0; background: #fff; opacity: .7; pointer-events: none; }
+.scan-start { position: absolute; inset: 0; display: grid; place-content: center; gap: 18px; text-align: center; }
+.scan-start strong { font-family: var(--font-display), sans-serif; font-size: 34px; font-weight: 400; }
+.scan-start .btn { font-size: 20px; padding: 14px 48px; background: var(--gold); color: #2c3a00; }
+.scan-status { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); padding: 8px 20px; border-radius: 999px; background: rgba(0,0,0,.55); font-size: 20px; font-weight: 700; white-space: nowrap; display: flex; gap: 12px; align-items: center; }
+.scan-status.on { background: var(--gold); color: #2c3a00; }
+.scan-busy { font-size: 14px; font-weight: 400; opacity: .8; }
+.scan-msg { position: absolute; top: 70px; left: 50%; transform: translateX(-50%); background: var(--danger); padding: 6px 16px; border-radius: 10px; font-size: 15px; }
+.scan-shutter { position: absolute; right: 24px; top: 50%; transform: translateY(-50%); width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: rgba(255,255,255,.25); cursor: pointer; }
+.scan-shutter:active { background: #fff; }
+.scan-strip { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; padding: 10px 12px; overflow-x: auto; background: linear-gradient(transparent, rgba(0,0,0,.7)); }
+.scan-shot { position: relative; margin: 0; flex: 0 0 auto; width: 110px; font-size: 12px; line-height: 1.3; }
+.scan-shot img { width: 110px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; display: block; }
+.scan-shot.ok img { border-color: var(--gold); }
+.scan-shot.err img { border-color: var(--danger); }
+.scan-shot figcaption { margin-top: 3px; }
+.scan-shot button { font: inherit; border: 0; border-radius: 6px; cursor: pointer; }
+.scan-shot .x { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; line-height: 1; }
+
+/* 학생별 사진 */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.shots figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--navy-soft); }
+.shots figcaption { padding: 8px 10px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.shots figcaption form button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; cursor: pointer; padding: 0; }

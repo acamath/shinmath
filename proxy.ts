@@ -19,14 +19,16 @@ export async function proxy(request: NextRequest) {
     },
   );
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user && request.nextUrl.pathname.startsWith('/admin')) {
+  const path = request.nextUrl.pathname;
+  if (!user && (path.startsWith('/admin') || path.startsWith('/scan'))) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
+    url.search = path === '/scan' ? '?next=/scan' : '';
     return NextResponse.redirect(url);
   }
   return response;
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/login'],
+  matcher: ['/admin/:path*', '/scan', '/login'],
 };

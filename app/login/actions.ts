@@ -9,7 +9,8 @@ export async function signIn(_prev: { error?: string }, form: FormData) {
     password: String(form.get('password') ?? ''),
   });
   if (error) return { error: '이메일 또는 비밀번호가 맞지 않습니다.' };
-  redirect('/admin');
+  const next = String(form.get('next') ?? '');
+  redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/admin');
 }
 
 export async function signOut() {
