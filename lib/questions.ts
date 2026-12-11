@@ -21,8 +21,8 @@ export const QUESTIONS: Question[] = [
   { id: 'student_name', label: '학생 이름', type: 'text', required: true, placeholder: '홍길동' },
   { id: 'grade', label: `${TARGET_YEAR}년 학년`, type: 'grade', required: true },
   { id: 'school', label: '학교', type: 'school' },
-  { id: 'parent_phone', label: '학부모 연락처', type: 'tel', required: true, placeholder: '010-0000-0000' },
   { id: 'history', label: '현재까지 했던 수학공부', type: 'history' },
+  { id: 'parent_phone', label: '학부모 연락처', type: 'tel', required: true, placeholder: '010-0000-0000' },
   { id: 'message', label: '선생님께 하고 싶은 말', type: 'textarea', placeholder: '아이의 성향, 걱정되는 점 등 편하게 적어 주세요' },
 ];
 
