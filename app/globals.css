@@ -118,6 +118,14 @@ fieldset.history legend { padding: 0; margin-bottom: 8px; }
 .pick input:checked + .dot { background: var(--navy); border-color: var(--navy); box-shadow: inset 0 0 0 3px #fff; }
 .pick input:focus-visible + .dot { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+/* 로고 문구 교대: Shin ↔ New */
+.brand small.swap { display: inline-grid; }
+.brand small.swap > span { grid-area: 1 / 1; text-align: center; animation: swapA 6s ease-in-out infinite; }
+.brand small.swap > .b { animation-name: swapB; }
+@keyframes swapA { 0%, 42% { opacity: 1; filter: blur(0); } 50%, 92% { opacity: 0; filter: blur(3px); } 100% { opacity: 1; filter: blur(0); } }
+@keyframes swapB { 0%, 42% { opacity: 0; filter: blur(3px); } 50%, 92% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(3px); } }
+@media (prefers-reduced-motion: reduce) { .brand small.swap > span { animation: none; } .brand small.swap > .b { opacity: 0; } }
+
 /* 문장형 입력 */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .fade { animation: fadeUp .35s ease both; }
