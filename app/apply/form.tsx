@@ -124,7 +124,7 @@ export default function ApplyForm() {
             if (q.type === 'history')
               return (
                 <fieldset className="field history" key={q.id}>
-                  <legend className="label">{q.label}</legend>
+                  <legend className="label">{q.label} <span className="hint">(중복체크가능)</span></legend>
                   <div className="pick" role="group" aria-label={q.label}>
                     <div className="r head"><span />{STUDY_KINDS.map((k) => <span key={k}>{k}</span>)}</div>
                     {GRADES.map((g) => (

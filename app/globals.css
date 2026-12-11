@@ -115,8 +115,12 @@ fieldset.history legend { padding: 0; margin-bottom: 8px; }
 .pick .g { font-size: 14px; font-weight: 700; color: var(--navy); }
 .pick label { position: relative; width: 100%; height: 100%; cursor: pointer; }
 .pick input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.pick .dot { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #b9b4a9; background: #fff; transition: background .12s; }
-.pick input:checked + .dot { background: var(--navy); border-color: var(--navy); box-shadow: inset 0 0 0 3px #fff; }
+.pick .dot { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid #bdb3cf; background: #fff; position: relative; pointer-events: none; transition: background .12s; }
+.pick input:checked + .dot { background: var(--navy); border-color: var(--navy); }
+.pick input:checked + .dot::after {
+  content: ''; position: absolute; left: 6.5px; top: 2.5px; width: 6px; height: 11px;
+  border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
 .pick input:focus-visible + .dot { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 /* 로고 문구 교대: Shin ↔ New */
