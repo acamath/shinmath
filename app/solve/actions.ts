@@ -65,3 +65,30 @@ export async function finishSession(sid: string) {
   }).eq('id', sid);
   redirect(`/solve/s/${sid}/report`);
 }
+
+/** 문제은행: 고른 단원에서 문제를 섞어 새로 풀기. units = "초4|1|3" (학년|학기|단원번호) */
+export async function startBank(form: FormData) {
+  const st = await getStudent();
+  if (!st) redirect('/solve');
+  const units = form.getAll('u').map(String).filter((u) => /^초\d\|[12]\|\d{1,2}$/.test(u)).slice(0, 40);
+  const count = Math.min(50, Math.max(5, Number(form.get('count')) || 20));
+  if (!units.length) redirect('/solve');
+  const db = supabaseAdmin();
+  const groups = new Map<string, number[]>();
+  units.forEach((u) => { const [g, t, n] = u.split('|'); groups.set(`${g}|${t}`, [...(groups.get(`${g}|${t}`) ?? []), Number(n)]); });
+  const pool: { id: string; unit: string; grade: string; term: number; unit_no: number }[] = [];
+  for (const [k, nos] of groups) {
+    const [g, t] = k.split('|');
+    const { data } = await db.from('problems').select('id, unit, grade, term, unit_no').eq('grade', g).eq('term', Number(t)).in('unit_no', nos).limit(5000);
+    pool.push(...(data ?? []));
+  }
+  if (!pool.length) redirect('/solve');
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const pick = pool.slice(0, count);
+  const names = [...new Set(pick.map((p) => `${p.grade}-${p.term} ${p.unit.replace(/^\d+\.\s*/, '')}`))];
+  const title = names.length > 1 ? `${names[0]} 외 ${names.length - 1}단원` : names[0];
+  const { data: ses } = await db.from('solve_sessions')
+    .insert({ student_id: st.id, assignment_id: null, title, problem_ids: pick.map((p) => p.id), total: pick.length })
+    .select('id').single();
+  redirect(`/solve/s/${ses!.id}`);
+}

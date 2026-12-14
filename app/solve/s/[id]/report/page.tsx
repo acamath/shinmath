@@ -17,7 +17,7 @@ export default async function Report({ params }: { params: Promise<{ id: string 
   const correct = [...res.values()].filter(Boolean).length;
   const total = ses.problem_ids.length;
   return (
-    <>
+    <div className="narrow">
       <h1 className="page">성적표</h1>
       <p style={{ textAlign: 'center', margin: '0 0 6px' }}>{ses.title}</p>
       <div className="big-score">{correct}<small> / {total}</small></div>
@@ -29,6 +29,6 @@ export default async function Report({ params }: { params: Promise<{ id: string 
         ))}
       </div>
       <p style={{ textAlign: 'center', marginTop: 24 }}><Link className="btn" href="/solve">처음으로</Link></p>
-    </>
+    </div>
   );
 }

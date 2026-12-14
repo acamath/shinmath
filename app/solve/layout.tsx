@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function SolveLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="wrap">
+    <main className="wrap wide">
       <Header />
       {children}
     </main>

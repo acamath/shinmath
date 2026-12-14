@@ -294,3 +294,28 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .dv-blank.ov { position: absolute; margin: 0; height: auto; min-height: 0; font-size: 15px; }
 .dv-blank.ok { border-color: #1a8f3c; color: #1a8f3c; background: #eefaf0; }
 .dv-blank.no { border-color: #d62828; color: #d62828; background: #fff0f0; }
+
+/* 문제은행 (MathLand식) */
+.bank { margin: 8px 0 24px; }
+.bank-head { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.bank-title { display: flex; align-items: baseline; gap: 12px; }
+.bank-title h1 { margin: 0; font-family: var(--doc-serif), serif; font-size: 44px; font-weight: 400; color: #1f2430; letter-spacing: -1px; }
+.bank-title span { font-size: 13px; color: #8a8fa0; letter-spacing: 4px; }
+.bank-go { display: flex; gap: 8px; }
+.bank-go select { width: auto; height: 52px; border: 1px solid #cfd3dc; border-radius: 0; padding: 0 12px; background: #fff; font-size: 15px; }
+.bank-start { height: 52px; min-width: 150px; border: 0; background: #1f2430; color: #fff; letter-spacing: 4px; font-size: 16px; cursor: pointer; }
+.bank-start:disabled { opacity: .45; cursor: default; }
+.bank-tabs { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid #cfd3dc; background: #fff; margin-bottom: 14px; }
+.bank-tabs button { height: 50px; border: 0; border-right: 1px solid #e3e6ec; background: #fff; font-size: 15px; font-weight: 600; color: #333; cursor: pointer; }
+.bank-tabs button:last-child { border-right: 0; }
+.bank-tabs button.on { background: #1f2430; color: #fff; }
+.bank-panel { border: 1px solid #cfd3dc; background: #fff; }
+.bank-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #e3e6ec; }
+.bank-small { border: 1px solid #cfd3dc; background: #fff; padding: 6px 12px; font-size: 14px; cursor: pointer; }
+.bank-group { margin: 12px; border: 1px solid #e3e6ec; border-radius: 10px; padding: 12px 16px; }
+.bank-gname { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+.bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
+.bank-unit { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; cursor: pointer; }
+.bank-unit input { width: 18px; height: 18px; flex: none; accent-color: #1f2430; }
+@media (max-width: 520px) { .bank-title h1 { font-size: 34px; } .bank-go { width: 100%; } .bank-start { flex: 1; } .bank-tabs button { font-size: 13px; } }
+.narrow, .runner, .pin { max-width: 600px; margin-left: auto; margin-right: auto; }
