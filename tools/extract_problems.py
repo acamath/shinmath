@@ -12,7 +12,8 @@ from scipy import ndimage
 DPI = 150
 S = DPI / 72
 MAG = 0xFF00FF
-SKIP_ANS = {'∨', '∨∨', '풀이', '예', '답', '|'}
+TRICKY = re.compile(r'또는|=|/|\\|[\ue000-\uf8ff]')  # 여러 답·식·분수는 자기채점
+SKIP_ANS = {'∨', '∨∨', '풀이', '예', '답', '|', '\ue3c4', '\u200c'}
 
 
 def open_with_teacher(path, rgb):
@@ -173,8 +174,9 @@ def main(pdf, outdir, gt, bookname, code):
                     labels = [s for s in body if s['t'] in ('답', '답|') or s['t'].startswith('답')]
                     ans = [s for s in tspans if any(abs(s['oy'] - lb['oy']) < 7 and s['bbox'][0] > lb['bbox'][0] for lb in labels)]
                 else:
-                    ans = [s for s in tspans if s['size'] >= 9.4]
-                has_example = any(s['color'] == MAG and s['t'] == '예' for s in region)
+                    ans = [s for s in tspans if s['size'] >= 9.4 and not (s['font'].startswith('BTsusic') and 'old' not in s['font'])
+                           and not re.fullmatch(r'[❶-❿]+', s['t'])]
+                has_example = any(s['color'] == MAG and (s['t'] == '예' or s['t'].startswith('\ue3c4')) for s in region)
                 blanks = blanks_from(ans)
                 rd = [d for d in draws if inr(tuple(d['rect'])) and (d['rect'].width >= 30 or d['rect'].height >= 16)]
                 segs = []
@@ -220,7 +222,7 @@ def main(pdf, outdir, gt, bookname, code):
                     mode = 'choice'
                 elif match and match['pairs']:
                     mode = 'match'
-                elif blanks and not has_example and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠|재어|어림', body_text):
+                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠|재어|어림', body_text):
                     mode = 'input'
                 else:
                     mode = 'self'
