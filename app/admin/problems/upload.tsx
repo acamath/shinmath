@@ -40,10 +40,20 @@ export default function Upload() {
           no: it.no, page: it.page, answer: it.answer, mode: it.mode, blanks: it.blanks, match: it.match, choice: it.choice,
           ratio: it.ratio, explain: it.explain, text: it.text, doc: it.doc ?? null, context: it.context ?? null, q_path: `${folder}/q/${it.id}.webp`, a_path: `${folder}/a/${it.id}.webp`,
         }));
-        for (let i = 0; i < rows.length; i += 40) {
-          const { error } = await db.from('problems').upsert(rows.slice(i, i + 40));
+        // 한 번에 약 800KB씩 나눠 올림
+        let batch: typeof rows = [], size = 0;
+        const flush = async () => {
+          if (!batch.length) return;
+          const { error } = await db.from('problems').upsert(batch);
           if (error) throw new Error(error.message);
+          batch = []; size = 0;
+        };
+        for (const r of rows) {
+          const n = JSON.stringify(r).length;
+          if (size + n > 800_000) await flush();
+          batch.push(r); size += n;
         }
+        await flush();
         add(`✓ ${file.name}: ${items.length}문항 완료`);
       } catch (e) {
         add(`✗ ${file.name}: ${(e as Error).message}`);

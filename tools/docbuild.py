@@ -1,3 +1,10 @@
+import pymupdf
+
+
+def pymupdf_rect(*a):
+    return pymupdf.Rect(*a)
+
+
 """문항을 '글자 + 선그림'으로: 문장 줄은 글자로, 그림이 있는 띠는 SVG로 다시 그림."""
 import re, io, base64
 from PIL import Image
@@ -305,6 +312,8 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
                  and not (d['rect'].height < 1.5 and d['rect'].width > 150)]
         imgs = [r for r in img_rects if overlaps(r.y0, r.y1, a, b, 0)]
         svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts)
+        if len(svg) > 120000:  # 선이 너무 많은 그림은 깨끗한 사진으로
+            svg = band_svg(bx0, a, bx1, b, [], [pymupdf_rect(bx0, a, bx1, b)], clean, S, [])
         W, H = bx1 - bx0, b - a
         for i, rx0, ry0, rx1, ry1 in bb:
             blank_pos[i] = {'band': len(svgs), 'x': round((rx0 - bx0) / W * 100, 2), 'y': round((ry0 - a) / H * 100, 2),
