@@ -79,7 +79,7 @@ export async function startBank(form: FormData) {
   const pool: { id: string; unit: string; grade: string; term: number; unit_no: number }[] = [];
   for (const [k, nos] of groups) {
     const [g, t] = k.split('|');
-    const { data } = await db.from('problems').select('id, unit, grade, term, unit_no').eq('grade', g).eq('term', Number(t)).in('unit_no', nos).limit(5000);
+    const { data } = await db.from('problems').select('id, unit, grade, term, unit_no').eq('grade', g).eq('term', Number(t)).in('unit_no', nos).neq('mode', 'self').limit(5000);
     pool.push(...(data ?? []));
   }
   if (!pool.length) redirect('/solve');

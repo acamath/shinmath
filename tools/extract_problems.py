@@ -13,6 +13,7 @@ import docbuild
 DPI = 150
 S = DPI / 72
 MAG = 0xFF00FF
+FRAC = re.compile(r'\d+/\d+')
 TRICKY = re.compile(r'또는|=|/|\\|[\ue000-\uf8ff]')  # 여러 답·식·분수는 자기채점
 SKIP_ANS = {'∨', '∨∨', '풀이', '예', '답', '|', '\ue3c4', '\u200c'}
 
@@ -34,12 +35,72 @@ def render(page):
     return np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.h, pix.w, 3).copy()
 
 
+LABEL = re.compile(r'^(방법\s*\d+|풀이|답|이유)?\s*\|?$')
+
+
+def clean_doc(doc):
+    """서술형 표시('풀이|', '방법 1|', '답|')만 있는 줄, 글자 없는 선·띠(쓰는 줄, 분홍 띠)는 지움"""
+    out = []
+    for b in doc:
+        if b['t'] == 'line':
+            txt = ''.join(t.get('s', '#' if ('b' in t or 'fb' in t) else '') for t in b['tokens']).replace(' ', '')
+            if LABEL.match(txt):
+                continue
+        if b['t'] == 'svg' and '<text' not in b['svg'] and '<image' not in b['svg'] and b['svg'].count('<path') <= 2:
+            continue
+        out.append(b)
+    return out
+
+
+CTRLX = re.compile(r'[\x00-\x1f-]')
+
+
+def cloze(explain):
+    """서술형 모범답안 → 괄호넣기: 식의 '=' 뒤 결과와, 같은 수가 문장 끝 쪽에 다시 나오면 그 수를 빈칸으로"""
+    txt = explain.split('채점 기준')[0]
+    sents = [x.strip(' ❶❷❸❹❺❻❼❽❾❿') .strip() for x in re.split(r'」', txt)]
+    sents = [x for x in sents if x and not re.fullmatch(r'[❶-❿\s]*', x)]
+    if not sents or any(re.search(r'[/\\-]|\x07', x) for x in sents):
+        return None
+    lines, bl = [], []
+    for x in sents:
+        x = re.sub(r'\s+', ' ', x)
+        x = re.sub(r'(\d)\s+(?=[가-힣a-zA-Z%°(])', r'\1', x)
+        x = re.sub(r'\s*=\s*', '=', x)
+        x = re.sub(r'(?<=[\d)°])\s*([+×÷-])\s*(?=[\d(])', r'\1', x)
+        nums = list(re.finditer(r'(?<![\d.])\d+(?:\.\d+)?', x))
+        pick = []
+        res = set()
+        for m in nums:
+            pre = x[:m.start()].rstrip()
+            post = x[m.end():].lstrip()
+            if pre.endswith('=') and not re.match(r'[+\-×÷x*]', post):
+                pick.append(m); res.add(m.group())
+        tail = [m for m in nums if m.group() in res and m not in pick and not x[:m.start()].rstrip().endswith('=')]
+        if tail:
+            pick.append(tail[-1])
+        pick.sort(key=lambda m: m.start())
+        toks, pos = [], 0
+        for m in pick:
+            if m.start() > pos:
+                toks.append({'s': x[pos:m.start()]})
+            toks.append({'b': len(bl)})
+            bl.append({'x': 0, 'y': 0, 'w': 0, 'h': 0, 'answer': m.group(), 'accept': [m.group()], 'pos': {'inline': True}})
+            pos = m.end()
+        if pos < len(x):
+            toks.append({'s': x[pos:]})
+        lines.append({'t': 'line', 'tokens': toks, 'indent': 0, 'right': False})
+    if not bl or len(bl) > 6:
+        return None
+    return lines, bl
+
+
 def spans(page):
     out, seen = [], set()
     for b in page.get_text('rawdict')['blocks']:
         for l in b.get('lines', []):
             for s in l['spans']:
-                raw = ''.join(c['c'] for c in s['chars'])
+                raw = ''.join(' ' if c['c'] == '`' else c['c'] for c in s['chars'])
                 t = raw.strip()
                 if not t:
                     continue
@@ -48,7 +109,7 @@ def spans(page):
                     continue
                 seen.add(key)
                 out.append({'t': t, 'raw': raw, 'size': s['size'], 'font': s['font'], 'color': s['color'], 'bbox': s['bbox'], 'oy': s['origin'][1],
-                            'k': len(out), 'chars': [(c['c'], c['origin'][0], c['bbox'][2] - c['bbox'][0]) for c in s['chars']]})
+                            'k': len(out), 'chars': [(' ' if c['c'] == '`' else c['c'], c['origin'][0], c['bbox'][2] - c['bbox'][0]) for c in s['chars']]})
     return out
 
 
@@ -200,7 +261,7 @@ def main(pdf, outdir, gt, bookname, code):
                 body = [s for s in region if s['color'] != MAG and s is not n]
                 body_text = ' '.join(' '.join(x['t'] for x in l['items']) for l in lines_of(body))
                 tspans = [s for s in region if s['color'] == MAG and s['t'] not in SKIP_ANS]
-                essay = kind == 'essay' or '풀이 과정' in body_text
+                essay = kind == 'essay' or '풀이 과정' in body_text or bool(re.search(r'방법\s*\d\s*\|', body_text))
                 if essay:
                     # 서술형: '답' 옆 칸만 입력칸으로
                     labels = [s for s in body if s['t'] in ('답', '답|') or s['t'].startswith('답')]
@@ -254,7 +315,7 @@ def main(pdf, outdir, gt, bookname, code):
                     mode = 'choice'
                 elif match and match['pairs']:
                     mode = 'match'
-                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠하|색칠해|재어|어림|그래프로', body_text):
+                elif blanks and not any((TRICKY.search(b['t']) and not FRAC.fullmatch(b['t'])) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠하|색칠해|재어|어림|그래프로', body_text):
                     mode = 'input'
                 else:
                     mode = 'self'
@@ -289,7 +350,7 @@ def main(pdf, outdir, gt, bookname, code):
                 doc = None
                 if mode in ('input', 'self', 'match'):
                     try:
-                        dbl = blanks if mode == 'input' else []
+                        dbl = blanks if mode == 'input' and not essay else []
                         pts = match['anchors'] if mode == 'match' else []
                         doc, bpos, svgs, ppos = docbuild.build([x for x in body if x is not n and x['oy'] > 95], dbl, alld, pimgs, x0, x1, y0, y0 + hpt, C, S, lines_of, points=pts)
                         if mode == 'match':
@@ -297,6 +358,8 @@ def main(pdf, outdir, gt, bookname, code):
                                 doc = None
                             else:
                                 mt['dots'] = ppos
+                        if mode == 'input' and essay:
+                            bpos = [{'answer': True} for _ in bl]
                         if doc is not None and any(bp is None for bp in bpos):
                             doc = None
                         elif doc is not None:
@@ -306,12 +369,23 @@ def main(pdf, outdir, gt, bookname, code):
                     except Exception as e:
                         print('doc fail', pid, e, flush=True)
                         doc = None
+                explain = ' '.join(s['t'] for s in tspans if s['size'] < 9.4)[:500]
+                if doc is not None:
+                    doc = clean_doc(doc)
+                    if mode == 'self' and not blanks and '」' in explain and not re.search(r'그려|그리|색칠', body_text):
+                        cz = cloze(explain)
+                        if cz:
+                            lines, cbl = cz
+                            doc = [b for b in doc if not (b['t'] == 'line' and '|' in ''.join(t.get('s', '') for t in b['tokens']))]
+                            doc.append({'t': 'frame', 'lines': lines, 'cloze': True})
+                            bl = cbl; mode = 'input'
+                            blanks = [{'t': b['answer']} for b in cbl]
                 ctx = next((c[2] for c in contexts if c[0] <= no <= c[1]), None)
                 items.append({
                     'id': pid, 'book': f'개념플러스유형 {bookname}', 'grade': '초' + gt.split('-')[0], 'term': int(gt.split('-')[1]),
                     'unit_no': unit_idx, 'unit': unit, 'kind': kind, 'round': rnd, 'no': no, 'page': pno + 1,
                     'mode': mode, 'blanks': bl, 'match': mt, 'choice': ch, 'ratio': round(q.shape[1] / q.shape[0], 4),
-                    'answer': ' / '.join(b['t'] for b in blanks), 'explain': ' '.join(s['t'] for s in tspans if s['size'] < 9.4)[:500],
+                    'answer': ' / '.join(b['t'] for b in blanks), 'explain': explain,
                     'text': body_text[:400], 'why': why if mode == 'self' else None, 'doc': doc, 'context': ctx,
                 })
     items.sort(key=lambda it: it['id'])

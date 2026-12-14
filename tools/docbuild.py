@@ -178,7 +178,7 @@ def line_tokens(items):
     chars = []
     for it in sorted(items, key=lambda it: it.get('k', 0)):
         for c, ox, cw in it.get('chars', [(it['t'], it['bbox'][0], it['bbox'][2] - it['bbox'][0])]):
-            chars.append([CTRL.sub('', c), ox, cw, it['font'], (it['font'], it['size'], it['color'], it['oy'])])
+            chars.append([CTRL.sub('', c).replace('`', ' '), ox, cw, it['font'], (it['font'], it['size'], it['color'], it['oy'])])
     toks, i = [], 0
     out = []  # (x0, x1, token)
     while i < len(chars):
@@ -204,6 +204,197 @@ def line_tokens(items):
     return toks
 
 
+def frac_pairs(blanks):
+    """위아래로 겹친 빈칸 두 개 = 분수(분자, 분모)"""
+    pairs = {}
+    for i, a in enumerate(blanks):
+        for j, b in enumerate(blanks):
+            if i == j:
+                continue
+            ov = min(a['x1'], b['x1']) - max(a['x0'], b['x0'])
+            ha = a['y1'] - a['y0']
+            if ov > 0.4 * min(a['x1'] - a['x0'], b['x1'] - b['x0']) and 0.45 * ha < (b['y0'] + b['y1']) / 2 - (a['y0'] + a['y1']) / 2 < 2.5 * ha:
+                pairs[i] = (i, j); pairs[j] = (i, j)
+    return pairs
+
+
+def assemble(toks):
+    toks = sorted(toks, key=lambda t: t[0])
+    out, last = [], None
+    for tx0, tx1, tk in toks:
+        if last is not None:
+            gap = tx0 - last
+            if gap > 18:
+                out.append({'gap': round(min(gap, 120) / 12, 1)})
+            elif gap > 2.2 and not ('s' in tk and tk['s'].startswith(' ')) and not (out and 's' in out[-1] and out[-1]['s'].endswith(' ')):
+                out.append({'s': ' '})
+        if 's' in tk and out and 's' in out[-1]:
+            out[-1]['s'] += tk['s']
+        else:
+            out.append(dict(tk))
+        last = tx1
+    for t in out:
+        t.pop('m', None)
+        if 's' in t:
+            t['s'] = re.sub(r'\s+', ' ', t['s'])
+    return out
+
+
+def seg_items(d):
+    for it in d['items']:
+        if it[0] == 'l':
+            yield it[1], it[2]
+        elif it[0] == 're':
+            r = it[1]
+            yield None, r
+        else:
+            yield 'curve', None
+
+
+def table_from(a, b, drawn, texts, bb_blanks, blanks, small, imgs):
+    """띠가 가로·세로 선으로만 된 표이면 글자 표로. 아니면 None."""
+    if imgs:
+        return None
+    H, V, fills = [], [], []
+    for d in drawn:
+        for p1, p2 in seg_items(d):
+            if p1 == 'curve':
+                return None
+            if p1 is None:
+                if d.get('fill'):
+                    fills.append((p2, d['fill']))
+                if d.get('color') and d.get('type') in ('s', 'fs'):
+                    r = p2
+                    H += [(r.y0, r.x0, r.x1), (r.y1, r.x0, r.x1)]; V += [(r.x0, r.y0, r.y1), (r.x1, r.y0, r.y1)]
+                continue
+            if abs(p1.y - p2.y) < 0.8 and abs(p1.x - p2.x) > 6:
+                H.append(((p1.y + p2.y) / 2, min(p1.x, p2.x), max(p1.x, p2.x)))
+            elif abs(p1.x - p2.x) < 0.8 and abs(p1.y - p2.y) > 4:
+                V.append(((p1.x + p2.x) / 2, min(p1.y, p2.y), max(p1.y, p2.y)))
+            elif abs(p1.x - p2.x) + abs(p1.y - p2.y) > 2:
+                return None
+    if len(H) < 2:
+        return None
+
+    def cluster(vals):
+        out = []
+        for v in sorted(vals):
+            if out and v - out[-1][-1] < 1.6:
+                out[-1].append(v)
+            else:
+                out.append([v])
+        return [sum(c) / len(c) for c in out]
+    ys = cluster([h[0] for h in H])
+    tx0, tx1 = min(h[1] for h in H), max(h[2] for h in H)
+    inner = [v[0] for v in V if tx0 + 2 < v[0] < tx1 - 2]
+    xs = [tx0] + cluster(inner) + [tx1]
+    nr, nc = len(ys) - 1, len(xs) - 1
+    if nr < 1 or nc < 2 or nr * nc < 4 or ys[-1] - ys[0] < 14:
+        return None
+    for d in drawn:
+        r = d['rect']
+        if r.x0 < tx0 - 3 or r.x1 > tx1 + 3 or r.y0 < ys[0] - 3 or r.y1 > ys[-1] + 3:
+            return None
+    flat = [s for t in texts for s in t]
+    for s in flat:
+        cx, cy = (s['bbox'][0] + s['bbox'][2]) / 2, (s['bbox'][1] + s['bbox'][3]) / 2
+        if not (tx0 - 1 <= cx <= tx1 + 1 and ys[0] - 1 <= cy <= ys[-1] + 1):
+            return None
+    for i, rx0, ry0, rx1, ry1 in bb_blanks:
+        cx, cy = (rx0 + rx1) / 2, (ry0 + ry1) / 2
+        if not (tx0 <= cx <= tx1 and ys[0] <= cy <= ys[-1]):
+            return None
+    if not flat:
+        return None
+
+    def vsep(r, c):  # 칸 c 와 c+1 사이 세로선
+        x, my = xs[c + 1], (ys[r] + ys[r + 1]) / 2
+        return any(abs(v[0] - x) < 1.6 and v[1] - 1 <= my <= v[2] + 1 for v in V)
+
+    def hsep(r, c):  # 줄 r 와 r+1 사이 가로선
+        y, mx = ys[r + 1], (xs[c] + xs[c + 1]) / 2
+        return any(abs(h[0] - y) < 1.6 and h[1] - 1 <= mx <= h[2] + 1 for h in H)
+    def has(r, c):
+        X0, X1, Y0, Y1 = xs[c], xs[c + 1], ys[r], ys[r + 1]
+        return any(X0 <= (s['bbox'][0] + s['bbox'][2]) / 2 <= X1 and Y0 <= (s['bbox'][1] + s['bbox'][3]) / 2 <= Y1 for s in flat) or \
+            any(X0 <= (q[1] + q[3]) / 2 <= X1 and Y0 <= (q[2] + q[4]) / 2 <= Y1 for q in bb_blanks)
+    filled = sum(has(r, c) for r in range(nr) for c in range(nc))
+    if filled < 0.5 * nr * nc:  # 거의 빈 격자(모눈·그리기 칸)는 그림으로
+        return None
+    # 글자가 칸 경계를 넘으면 표로 보지 않음
+    for s_ in flat:
+        if any(s_['bbox'][0] + 1.5 < x < s_['bbox'][2] - 1.5 for x in xs[1:-1]):
+            return None
+    # 선이 없는데 양쪽 칸 모두 내용이 있으면 표로 보지 않음
+    for r in range(nr):
+        for c in range(nc - 1):
+            if not vsep(r, c) and has(r, c) and has(r, c + 1):
+                return None
+    for r in range(nr - 1):
+        for c in range(nc):
+            if not hsep(r, c) and has(r, c) and has(r + 1, c):
+                return None
+    seen = [[False] * nc for _ in range(nr)]
+    rows = []
+    fp = frac_pairs(blanks)
+    for r in range(nr):
+        row = []
+        for c in range(nc):
+            if seen[r][c]:
+                continue
+            cs = 1
+            while c + cs < nc and not vsep(r, c + cs - 1) and not seen[r][c + cs]:
+                cs += 1
+            rs = 1
+            while r + rs < nr and all(not hsep(r + rs - 1, cc) for cc in range(c, c + cs)):
+                rs += 1
+            for rr in range(r, r + rs):
+                for cc in range(c, c + cs):
+                    seen[rr][cc] = True
+            X0, X1, Y0, Y1 = xs[c], xs[c + cs], ys[r], ys[r + rs]
+            inside = lambda x, y: X0 <= x <= X1 and Y0 <= y <= Y1
+            toks = []
+            parts = []
+            for ln in texts:
+                its = [s for s in ln if inside((s['bbox'][0] + s['bbox'][2]) / 2, (s['bbox'][1] + s['bbox'][3]) / 2)]
+                if its:
+                    parts.append(line_tokens(its))
+            used = set()
+            for i, rx0, ry0, rx1, ry1 in bb_blanks:
+                if i in used or not inside((rx0 + rx1) / 2, (ry0 + ry1) / 2):
+                    continue
+                if i in fp:
+                    toks.append((rx0, rx1, {'fb': list(fp[i])})); used.update(fp[i])
+                else:
+                    toks.append((rx0, rx1, {'b': i})); used.add(i)
+            for sm in small:
+                if inside((sm.x0 + sm.x1) / 2, (sm.y0 + sm.y1) / 2) and not any(t[0] < sm.x1 and sm.x0 < t[1] and ('b' in t[2] or 'fb' in t[2]) for t in toks):
+                    toks.append((sm.x0, sm.x1, {'box': 1}))
+            seq = []
+            if toks:  # 빈칸이 있으면 같은 줄 글자와 함께 x 순서로
+                merged = (parts[0] if parts else []) + toks
+                seq = assemble(merged)
+                rest = parts[1:]
+            else:
+                rest = parts
+                if rest:
+                    seq = assemble(rest[0]); rest = rest[1:]
+            for pt in rest:  # 여러 줄 글자는 띄어서 이어 붙임
+                seq = seq + [{'s': ' '}] + assemble(pt)
+            cell = {'tokens': seq}
+            if cs > 1:
+                cell['cs'] = cs
+            if rs > 1:
+                cell['rs'] = rs
+            cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
+            fill = next((f for rr_, f in fills if rr_.x0 - 0.5 <= cx <= rr_.x1 + 0.5 and rr_.y0 - 0.5 <= cy <= rr_.y1 + 0.5), None)
+            if fill and min(fill[:3]) < 0.97:
+                cell['h'] = 1
+            row.append(cell)
+        rows.append(row)
+    return {'rows': rows, 'x0': tx0, 'x1': tx1, 'y0': ys[0], 'y1': ys[-1]}
+
+
 def ends_sentence(b):
     t = b['tokens'][-1] if b['tokens'] else {}
     return 's' in t and bool(re.search(r'[.?!)]\s*$', t['s']))
@@ -224,7 +415,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
     """body: 문항 영역의 본문 글자(선생님 색 제외). blanks: blanks_from 결과(정답 칸, pt 좌표).
     반환: (doc 블록 목록, 빈칸별 위치, svg 목록)"""
     BADGE_RECTS[:] = [b['bbox'] for b in body if b['t'].strip() in BADGE or 'Namoogulrim' in b['font'] or 'Hayanbunpil' in b['font']]
-    body = [dict(s, t=CTRL.sub('', s.get('raw', s['t'])).replace('\u2006', ' ').replace('^2', '²').replace('^3', '³')) for s in body]
+    body = [dict(s, t=CTRL.sub('', s.get('raw', s['t'])).replace('\u2006', ' ').replace('`', ' ').replace('^2', '²').replace('^3', '³')) for s in body]
     body = [s for s in body if 'Namoogulrim' not in s['font'] and 'Hayanbunpil' not in s['font'] and s['size'] >= 7.5]
     body = [s for s in body if s['t'].strip() and not (s['size'] < 9 and s['t'].strip() in BADGE) and s['t'].strip() not in ('풀이', '풀이|')]
     small, frames, graphics, img_rects = classify(drawings, images, x0, x1, y0, y1, blanks)
@@ -289,6 +480,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         return None
 
     blank_pos = [None] * len(blanks)
+    fp = frac_pairs(blanks)
     point_pos = [None] * len(points)
     blocks = []  # (y, block)
     # 그림 띠
@@ -319,6 +511,12 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
                  and within(d['rect'], x0, x1, y0, y1) and a - 1 <= (d['rect'].y0 + d['rect'].y1) / 2 <= b + 1
                  and not (d['rect'].height < 1.5 and d['rect'].width > 150)]
         imgs = [r for r in img_rects if overlaps(r.y0, r.y1, a, b, 0)]
+        tb = None if any(a <= py <= b for _px, py in points) else table_from(a, b, drawn, texts, bb, blanks, small, imgs)
+        if tb is not None:
+            for i, *_ in bb:
+                blank_pos[i] = {'inline': True}
+            blocks.append((a, {'t': 'table', 'rows': tb['rows'], 'left': round(max(0, tb['x0'] - x0) / (x1 - x0) * 100, 2)}))
+            continue
         sizes = sorted(s_['size'] for s_ in flat if s_['size'] >= 8)
         norm = sizes[len(sizes) // 2] if sizes else None
         svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm)
@@ -343,30 +541,18 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         l['endsp'] = l['items'][-1]['t'].endswith(' ')
         for i, bl in enumerate(blanks):
             if blank_pos[i] is None and abs(bl['oy'] - l['oy']) < 8:
-                toks.append((bl['x0'], bl['x1'], {'b': i}))
-                blank_pos[i] = {'inline': True}
+                if i in fp:
+                    p0, p1 = fp[i]
+                    toks.append((min(blanks[p0]['x0'], blanks[p1]['x0']), max(blanks[p0]['x1'], blanks[p1]['x1']), {'fb': [p0, p1]}))
+                    blank_pos[p0] = blank_pos[p1] = {'inline': True}
+                else:
+                    toks.append((bl['x0'], bl['x1'], {'b': i}))
+                    blank_pos[i] = {'inline': True}
         for r in small:
             if abs((r.y0 + r.y1) / 2 - (l['top'] + l['bot']) / 2) < 8:
-                if not any('b' in t[2] and t[0] < r.x1 and r.x0 < t[1] for t in toks):
+                if not any(('b' in t[2] or 'fb' in t[2]) and t[0] < r.x1 and r.x0 < t[1] for t in toks):
                     toks.append((r.x0, r.x1, {'box': 1}))
-        toks.sort(key=lambda t: t[0])
-        out, last = [], None
-        for tx0, tx1, tk in toks:
-            if last is not None:
-                gap = tx0 - last
-                if gap > 18:
-                    out.append({'gap': round(min(gap, 120) / 12, 1)})
-                elif gap > 2.2 and not ('s' in tk and tk['s'].startswith(' ')) and not (out and 's' in out[-1] and out[-1]['s'].endswith(' ')):
-                    out.append({'s': ' '})
-            if 's' in tk and out and 's' in out[-1]:
-                out[-1]['s'] += tk['s']
-            else:
-                out.append(dict(tk))
-            last = tx1
-        for t in out:
-            t.pop('m', None)
-            if 's' in t:
-                t['s'] = re.sub(r'\s+', ' ', t['s'])
+        out = assemble(toks)
         fr = next((k for k, r in enumerate(frames) if r.y0 - 2 <= l['top'] and l['bot'] <= r.y1 + 2), None)
         indent = min(t[0] for t in toks) - x0
         blocks.append((l['top'], {'t': 'line', 'tokens': out, 'frame': fr, 'wrap': l['endx'] > x1 - 30 - (0 if fr is None else x1 - frames[fr].x1), 'sp': l['endsp'],
@@ -375,7 +561,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
     blocks.sort(key=lambda b: b[0])
     merged_b = []
     for y, b in blocks:
-        if merged_b and b['t'] == 'line' and merged_b[-1][1]['t'] == 'line' and merged_b[-1][1].get('wrap') and merged_b[-1][1]['frame'] == b['frame'] and not starts_item(b) and not ends_sentence(merged_b[-1][1]):
+        if merged_b and b['t'] == 'line' and merged_b[-1][1]['t'] == 'line' and merged_b[-1][1].get('wrap') and merged_b[-1][1]['frame'] == b['frame'] and not starts_item(b) and not b.get('right') and (not ends_sentence(merged_b[-1][1]) or abs(b['indent'] - merged_b[-1][1]['indent']) < 2):
             prev = merged_b[-1][1]
             if not prev.get('sp'):
                 # 줄바꿈이 낱말 가운데였으면 붙이고, 아니면 띄움 (원문 끝 공백으로 판단)

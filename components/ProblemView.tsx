@@ -68,12 +68,35 @@ export default function ProblemView({
             })}
           </div>
         )}
-        {pr.answerBlank !== null && !pr.choices && (
+        {pr.answerRow && !pr.choices && (
           <div className="ml-ans">
             <b>답</b>
-            <input className={`ml-input${mark}`} value={answer.blanks[0] ?? ''} disabled={locked} autoComplete="off"
-              inputMode={p.blanks[0]?.numeric ? 'decimal' : 'text'} aria-label="답" onFocus={() => setFocus(0)}
-              onChange={(e) => setValue(0, spaceRatio(e.target.value))} />
+            <div className="ml-ansbox">
+              {pr.answerRow.map((t, k) => {
+                const cls = (i: number) => `ml-input${result?.blanks ? (result.blanks[i] ? ' ok' : ' no') : ''}`;
+                const box = (i: number, small?: boolean) => (
+                  <input key={i} className={cls(i) + (small ? ' sm' : '')} value={answer.blanks[i] ?? ''} disabled={locked} autoComplete="off"
+                    inputMode={p.blanks[i]?.numeric ? 'decimal' : 'text'} aria-label="답" onFocus={() => setFocus(i)}
+                    onChange={(e) => setValue(i, spaceRatio(e.target.value))} />
+                );
+                if ('fb' in t) return <span key={k} className="ml-frac">{box(t.fb[0], true)}<i />{box(t.fb[1], true)}</span>;
+                if (!('b' in t)) return null;
+                const i = t.b;
+                if (p.blanks[i]?.frac) {
+                  const [n, d] = (answer.blanks[i] ?? '').split('/');
+                  const put = (nn: string, dd: string) => setValue(i, nn || dd ? `${nn}/${dd}` : '');
+                  const c = cls(i) + ' sm';
+                  return (
+                    <span key={k} className="ml-frac">
+                      <input className={c} value={n ?? ''} disabled={locked} inputMode="numeric" aria-label="분자" autoComplete="off" onChange={(e) => put(e.target.value.replace(/\//g, ''), d ?? '')} />
+                      <i />
+                      <input className={c} value={d ?? ''} disabled={locked} inputMode="numeric" aria-label="분모" autoComplete="off" onChange={(e) => put(n ?? '', e.target.value.replace(/\//g, ''))} />
+                    </span>
+                  );
+                }
+                return box(i);
+              })}
+            </div>
           </div>
         )}
         {p.mode === 'input' && !locked && !pr.choices && p.blanks.some((b) => b.sym) && (

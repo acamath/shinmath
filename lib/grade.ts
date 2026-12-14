@@ -2,12 +2,13 @@
 const CIRCLED: Record<string, string> = { 'ㄱ': '㉠', 'ㄴ': '㉡', 'ㄷ': '㉢', 'ㄹ': '㉣', 'ㅁ': '㉤', 'ㅂ': '㉥' };
 const NUM: Record<string, string> = { '1': '①', '2': '②', '3': '③', '4': '④', '5': '⑤' };
 
-export type BlankPos = { inline: true } | { band: number; x: number; y: number; w: number; h: number };
+export type BlankPos = { inline: true } | { answer: true } | { band: number; x: number; y: number; w: number; h: number };
 export type Blank = { x: number; y: number; w: number; h: number; answer: string; accept: string[]; pos?: BlankPos };
 /** 글자+선그림 문항 */
-export type Token = { s: string } | { b: number } | { box: 1 } | { gap: number } | { f: [string, string] };
+export type Token = { s: string } | { b: number } | { box: 1 } | { gap: number } | { f: [string, string] } | { fb: [number, number] };
+export type Cell = { tokens: Token[]; cs?: number; rs?: number; h?: 1 };
 export type DocLine = { t: 'line'; tokens: Token[]; indent?: number; right?: boolean };
-export type DocBlock = DocLine | { t: 'frame'; lines: DocLine[] } | { t: 'svg'; svg: string; ratio: number; wpt: number; left: number; fs?: number };
+export type DocBlock = DocLine | { t: 'frame'; lines: DocLine[]; cloze?: boolean } | { t: 'table'; rows: Cell[][]; left?: number } | { t: 'svg'; svg: string; ratio: number; wpt: number; left: number; fs?: number };
 export type Match = { anchors: [number, number][]; pairs: [number, number][]; dots?: { band: number; x: number; y: number }[] };
 export type Choice = { options: { x: number; y: number; w: number; h: number }[]; correct: number[] };
 export type Problem = {
@@ -72,7 +73,7 @@ export function publicProblem(p: Problem) {
     id: p.id,
     mode: p.mode,
     ratio: p.ratio,
-    blanks: p.blanks.map(({ x, y, w, h, accept, pos }) => ({ x, y, w, h, pos, numeric: accept.every((a) => /^[0-9./]*$/.test(a)), sym: accept.some((a) => /[㉠-㉭①-⑩<>=○×]/.test(a)), len: Math.max(...accept.map((a) => a.length), 1) })),
+    blanks: p.blanks.map(({ x, y, w, h, accept, pos }) => ({ x, y, w, h, pos, numeric: accept.every((a) => /^[0-9./]*$/.test(a)), sym: accept.some((a) => /[㉠-㉭①-⑩<>=○×]/.test(a)), len: Math.max(...accept.map((a) => a.length), 1), frac: accept.length > 0 && accept.every((a) => /^\d+\/\d+$/.test(a)) })),
     doc: p.doc ?? null,
     label: problemLabel(p),
     context: p.context ?? null,

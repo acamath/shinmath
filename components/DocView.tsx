@@ -53,6 +53,13 @@ function Tok({ t, ...props }: Props & { t: Token }) {
         <span>{t.f[1] || <span className="dv-sq" />}</span>
       </span>
     );
+  if ('fb' in t)
+    return (
+      <span className="dv-frac dv-fracin">
+        <span><BlankInput i={t.fb[0]} {...props} /></span>
+        <span><BlankInput i={t.fb[1]} {...props} /></span>
+      </span>
+    );
   return <BlankInput i={t.b} {...props} />;
 }
 
@@ -70,7 +77,25 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
     <>
       {doc.map((b, k) => {
         if (b.t === 'line') return <Line key={k} l={b} {...props} />;
-        if (b.t === 'frame') return <div key={k} className="dv-frame">{b.lines.map((l, j) => <Line key={j} l={l} {...props} />)}</div>;
+        if (b.t === 'frame') return <div key={k} className={`dv-frame${b.cloze ? ' cloze' : ''}`}>{b.lines.map((l, j) => <Line key={j} l={l} {...props} />)}</div>;
+        if (b.t === 'table')
+          return (
+            <div key={k} className="dv-tablewrap" style={b.left ? { paddingLeft: `${Math.min(b.left, 12)}%` } : undefined}>
+              <table className="dv-table">
+                <tbody>
+                  {b.rows.map((row, r) => (
+                    <tr key={r}>
+                      {row.map((c, j) => (
+                        <td key={j} colSpan={c.cs} rowSpan={c.rs} className={c.h ? 'h' : undefined}>
+                          {c.tokens.map((t, n) => <Tok key={n} t={t} {...props} />)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
         band++;
         const me = band;
         return (
