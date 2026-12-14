@@ -9,6 +9,9 @@ export type Result = { correct: boolean; blanks?: boolean[] } | null;
 
 const SYMBOLS = ['㉠', '㉡', '㉢', '㉣', '①', '②', '③', '④', '⑤', '<', '>', '=', '○', '×'];
 
+/** 비 입력: '2:4' → '2 : 4' */
+export const spaceRatio = (v: string) => v.replace(/\s*[:：∶]\s*/g, ' : ');
+
 export function emptyAnswer(p: PublicProblem): Answer {
   return { blanks: p.blanks.map(() => ''), pairs: [], choice: [] };
 }
@@ -49,15 +52,17 @@ export default function ProblemView({
     const mark = result?.blanks ? (result.blanks[0] ? ' ok' : ' no') : '';
     return (
       <div className="pv">
-        <DocView p={{ ...p, doc: pr.doc }} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus} setValue={setValue} />
+        <DocView p={{ ...p, doc: pr.doc }} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus} setValue={setValue}
+          match={p.mode === 'match' && p.dots ? { pairs: answer.pairs, pick, tap: tapAnchor, color: result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391' } : undefined} />
         {pr.choices && (
           <div className={`ml-choices c${pr.cols}`} role="radiogroup" aria-label="선지">
             {pr.choices.map((o, k) => {
-              const on = answer.blanks[0] === CIRCLED[k];
+              const m = pr.markers?.[k] ?? CIRCLED[k];
+              const on = answer.blanks[0] === m;
               return (
                 <button key={k} type="button" role="radio" aria-checked={on} disabled={locked}
-                  className={`ml-choice${on ? ' on' + mark : ''}`} onClick={() => setValue(0, on ? '' : CIRCLED[k])}>
-                  <span className="ml-num">{CIRCLED[k]}</span> <StaticTokens tokens={o} />
+                  className={`ml-choice${on ? ' on' + mark : ''}`} onClick={() => setValue(0, on ? '' : m)}>
+                  <span className="ml-num">{m}</span> <StaticTokens tokens={o} />
                 </button>
               );
             })}
@@ -68,7 +73,7 @@ export default function ProblemView({
             <b>답</b>
             <input className={`ml-input${mark}`} value={answer.blanks[0] ?? ''} disabled={locked} autoComplete="off"
               inputMode={p.blanks[0]?.numeric ? 'decimal' : 'text'} aria-label="답" onFocus={() => setFocus(0)}
-              onChange={(e) => setValue(0, e.target.value)} />
+              onChange={(e) => setValue(0, spaceRatio(e.target.value))} />
           </div>
         )}
         {p.mode === 'input' && !locked && !pr.choices && p.blanks.some((b) => b.sym) && (

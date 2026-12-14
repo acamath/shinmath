@@ -26,11 +26,10 @@ export default function Runner({ sid, name, problems, done: initial }: { sid: st
   const filled = p.mode === 'input' ? answer.blanks.some((b) => b.trim())
     : p.mode === 'match' ? answer.pairs.length > 0 : p.mode === 'choice' ? answer.choice.length > 0 : false;
 
+  const go = (k: number) => { setPeek(false); setError(''); setI(k); window.scrollTo({ top: 0 }); };
   const advance = () => {
-    setPeek(false);
     if (last) return finishSession(sid);
-    setI(i + 1);
-    window.scrollTo({ top: 0 });
+    go(i + 1);
   };
 
   const submit = (given: Given) =>
@@ -74,12 +73,18 @@ export default function Runner({ sid, name, problems, done: initial }: { sid: st
       </div>
       {error && <p className="error">{error}</p>}
       <div className="ml-actions">
-        <button className="ml-btn" disabled={pending} onClick={() => start(() => finishSession(sid))}>테스트 종료</button>
-        {p.mode !== 'self' && (
-          <button className="ml-btn dark" disabled={pending || (!filled && !done[p.id])} onClick={() => submit(answer)}>
-            {pending ? '…' : last ? '끝내기' : '다음'}
-          </button>
-        )}
+        <div className="ml-nav">
+          <button className="ml-btn" disabled={pending || i === 0} onClick={() => go(i - 1)}>◀ 이전</button>
+          <button className="ml-btn" disabled={pending || last} onClick={() => go(i + 1)}>건너뛰기 ▶</button>
+        </div>
+        <div className="ml-nav">
+          <button className="ml-btn" disabled={pending} onClick={() => start(() => finishSession(sid))}>테스트 종료</button>
+          {p.mode !== 'self' && (
+            <button className="ml-btn dark" disabled={pending || (!filled && !done[p.id])} onClick={() => submit(answer)}>
+              {pending ? '…' : last ? '끝내기' : '다음'}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

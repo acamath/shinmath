@@ -1,10 +1,12 @@
 import type { DocBlock, DocLine, PublicProblem, Token } from './grade';
 
 const CIRC = '①②③④⑤⑥⑦⑧⑨⑩';
+const HANG = '㉠㉡㉢㉣㉤㉥';
 
 export type Presented = {
   doc: DocBlock[] | null;
-  choices: Token[][] | null; // 객관식 선지 (①부터)
+  choices: Token[][] | null; // 객관식 선지 (①부터, 또는 ㉠부터)
+  markers?: string[];
   cols?: number;
   answerBlank: number | null; // 아래 '답' 칸으로 옮긴 빈칸
 };
@@ -50,35 +52,49 @@ export function present(p: PublicProblem): Presented {
     }
   }
   let choices: Token[][] | null = null;
+  let markers: string[] = [];
   if (answerBlank === 0) {
-    const idx = blocks.map((b, k) => (b.t === 'line' && hasCirc(b) ? k : -1)).filter((k) => k >= 0);
-    const toks: Token[] = idx.flatMap((k) => [...(blocks[k] as DocLine).tokens, { s: ' ' }]);
-    const opts: Token[][] = [];
-    for (const t of toks) {
-      if ('s' in t) {
-        // 원문자에서 끊기
-        const parts = t.s.split(new RegExp(`([${CIRC}])`));
-        for (const part of parts) {
-          if (!part) continue;
-          if (CIRC.includes(part) && part.length === 1) opts.push([]);
-          else if (opts.length) opts[opts.length - 1].push({ s: part });
-        }
-      } else if (opts.length && !('gap' in t)) opts[opts.length - 1].push(t);
-    }
-    const clean = opts.map((o) => {
-      const r = [...o];
-      while (r.length && 's' in r[0] && !r[0].s.trim()) r.shift();
-      while (r.length && 's' in r[r.length - 1] && !(r[r.length - 1] as { s: string }).s.trim()) r.pop();
-      return r;
-    });
-    if (clean.length >= 4 && clean.length <= 5 && clean.every((o) => o.length)) {
-      choices = clean;
-      blocks = blocks.filter((_, k) => !idx.includes(k));
+    for (const SET of [CIRC, HANG]) {
+      const isOpt = (l: DocLine) => l.tokens.some((t) => 's' in t && [...SET].some((c) => t.s.includes(c)));
+      // 줄 또는 틀 안 줄들
+      const where: { k: number; frame: boolean }[] = [];
+      blocks.forEach((b, k) => {
+        if (b.t === 'line' && isOpt(b)) where.push({ k, frame: false });
+        if (b.t === 'frame' && b.lines.some(isOpt) && b.lines.every((l) => isOpt(l))) where.push({ k, frame: true });
+      });
+      if (!where.length) continue;
+      const lines = where.flatMap((w) => (w.frame ? (blocks[w.k] as { lines: DocLine[] }).lines : [blocks[w.k] as DocLine]));
+      const toks: Token[] = lines.flatMap((l) => [...l.tokens, { s: ' ' }]);
+      const opts: Token[][] = [];
+      const mk: string[] = [];
+      for (const t of toks) {
+        if ('s' in t) {
+          for (const part of t.s.split(new RegExp(`([${SET}])`))) {
+            if (!part) continue;
+            if (part.length === 1 && SET.includes(part)) { opts.push([]); mk.push(part); }
+            else if (opts.length) opts[opts.length - 1].push({ s: part });
+          }
+        } else if (opts.length && !('gap' in t)) opts[opts.length - 1].push(t);
+      }
+      const clean = opts.map((o) => {
+        const r = [...o];
+        while (r.length && 's' in r[0] && !r[0].s.trim()) r.shift();
+        while (r.length && 's' in r[r.length - 1] && !(r[r.length - 1] as { s: string }).s.trim()) r.pop();
+        return r;
+      });
+      const okCount = SET === CIRC ? clean.length >= 4 && clean.length <= 5 : clean.length >= 2 && clean.length <= 6;
+      const seq = mk.every((m, i) => m === SET[i]);
+      if (okCount && seq && clean.every((o) => o.length) && (SET === CIRC || (p.blanks[0]?.len ?? 9) <= 1)) {
+        choices = clean; markers = mk;
+        const drop = new Set(where.map((w) => w.k));
+        blocks = blocks.filter((_, k) => !drop.has(k));
+        break;
+      }
     }
   }
   const longest = Math.max(0, ...(choices ?? []).map((o) => o.reduce((n, t) => n + ('s' in t ? t.s.length : 'f' in t ? 3 : 1), 0)));
   const cols = longest <= 9 ? 5 : longest <= 20 ? 2 : 1;
-  return { doc: blocks, choices, answerBlank, cols };
+  return { doc: blocks, choices, answerBlank, cols, markers };
 }
 
 export const CIRCLED = CIRC;

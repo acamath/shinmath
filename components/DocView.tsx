@@ -9,6 +9,7 @@ type Props = {
   onFocus: (i: number) => void;
   marks?: boolean[];
   locked: boolean;
+  match?: { pairs: [number, number][]; pick: number | null; tap: (i: number) => void; color: string };
 };
 
 function BlankInput({ i, p, values, setValue, onFocus, marks, locked, style, className }: Props & { i: number; style?: React.CSSProperties; className?: string }) {
@@ -73,8 +74,22 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
         band++;
         const me = band;
         return (
-          <div key={k} className="dv-fig" style={{ width: `${(b.wpt / 12.9).toFixed(2)}em`, marginLeft: `${b.left}%` }}>
+          <div key={k} className="dv-fig" style={{ width: `${(b.wpt / (b.fs ?? 12.9)).toFixed(2)}em`, marginLeft: `${b.left}%` }}>
             <div dangerouslySetInnerHTML={{ __html: b.svg }} />
+            {props.match && props.p.dots && props.p.dots[0]?.band === me && (
+              <>
+                <svg className="dv-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  {props.match.pairs.map(([a, c], j) => {
+                    const A = props.p.dots![a], C = props.p.dots![c];
+                    return <line key={j} x1={A.x} y1={A.y} x2={C.x} y2={C.y} stroke={props.match!.color} vectorEffect="non-scaling-stroke" style={{ strokeWidth: 2.5 }} />;
+                  })}
+                </svg>
+                {props.p.dots.map((d, j) => (
+                  <button key={j} type="button" className={`dv-dot${props.match!.pick === j ? ' on' : ''}`} style={{ left: `${d.x}%`, top: `${d.y}%` }}
+                    disabled={props.locked} aria-label={`${j + 1}번째 점`} onClick={() => props.match!.tap(j)}><i /></button>
+                ))}
+              </>
+            )}
             {props.p.blanks.map((bl, i) =>
               bl.pos && 'band' in bl.pos && bl.pos.band === me ? (
                 <BlankInput key={i} i={i} {...props} className=" ov"

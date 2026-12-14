@@ -177,7 +177,7 @@ def main(pdf, outdir, gt, bookname, code):
                 cy0 = cl['oy'] - 16
                 cbody = [x for x in sp if x['color'] != MAG and cx0 - 2 <= (x['bbox'][0] + x['bbox'][2]) / 2 <= cx1 + 2 and cy0 <= x['oy'] <= cy1]
                 try:
-                    cdoc, _, csvgs = docbuild.build(cbody, [], alld, pimgs, cx0, cx1, cy0, cy1, C, S, lines_of)
+                    cdoc, _, csvgs, _ = docbuild.build(cbody, [], alld, pimgs, cx0, cx1, cy0, cy1, C, S, lines_of)
                 except Exception as e:
                     print('context fail', pno + 1, e, flush=True); continue
                 if cdoc and cdoc[0]['t'] == 'line' and cdoc[0]['tokens'] and 's' in cdoc[0]['tokens'][0]:
@@ -254,7 +254,7 @@ def main(pdf, outdir, gt, bookname, code):
                     mode = 'choice'
                 elif match and match['pairs']:
                     mode = 'match'
-                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠|재어|어림|그래프로', body_text):
+                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠하|색칠해|재어|어림|그래프로', body_text):
                     mode = 'input'
                 else:
                     mode = 'self'
@@ -287,13 +287,19 @@ def main(pdf, outdir, gt, bookname, code):
                 Image.fromarray(q).save(os.path.join(outdir, 'q', pid + '.webp'), quality=72, method=4)
                 Image.fromarray(a).save(os.path.join(outdir, 'a', pid + '.webp'), quality=72, method=4)
                 doc = None
-                if mode in ('input', 'self'):
+                if mode in ('input', 'self', 'match'):
                     try:
                         dbl = blanks if mode == 'input' else []
-                        doc, bpos, svgs = docbuild.build([x for x in body if x is not n and x['oy'] > 95], dbl, alld, pimgs, x0, x1, y0, y0 + hpt, C, S, lines_of)
-                        if any(bp is None for bp in bpos):
+                        pts = match['anchors'] if mode == 'match' else []
+                        doc, bpos, svgs, ppos = docbuild.build([x for x in body if x is not n and x['oy'] > 95], dbl, alld, pimgs, x0, x1, y0, y0 + hpt, C, S, lines_of, points=pts)
+                        if mode == 'match':
+                            if any(pp is None for pp in ppos) or len({pp['band'] for pp in ppos}) != 1:
+                                doc = None
+                            else:
+                                mt['dots'] = ppos
+                        if doc is not None and any(bp is None for bp in bpos):
                             doc = None
-                        else:
+                        elif doc is not None:
                             save_svgs(doc, svgs, pid)
                             for b, bp in zip(bl, bpos):
                                 b['pos'] = bp

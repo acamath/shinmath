@@ -73,21 +73,26 @@ def classify(drawings, images, x0, x1, y0, y1, blanks):
 
 
 def path_d(d):
-    out = []
+    out, cur = [], None
+
+    def mv(pt):
+        nonlocal cur
+        if cur is None or abs(cur[0] - pt.x) > 0.01 or abs(cur[1] - pt.y) > 0.01:
+            out.append(f'M{pt.x:.2f} {pt.y:.2f}')
+
     for it in d['items']:
         k = it[0]
         if k == 'l':
-            out.append(f'M{it[1].x:.2f} {it[1].y:.2f}L{it[2].x:.2f} {it[2].y:.2f}')
+            mv(it[1]); out.append(f'L{it[2].x:.2f} {it[2].y:.2f}'); cur = (it[2].x, it[2].y)
         elif k == 'c':
-            out.append(f'M{it[1].x:.2f} {it[1].y:.2f}C{it[2].x:.2f} {it[2].y:.2f} {it[3].x:.2f} {it[3].y:.2f} {it[4].x:.2f} {it[4].y:.2f}')
+            mv(it[1]); out.append(f'C{it[2].x:.2f} {it[2].y:.2f} {it[3].x:.2f} {it[3].y:.2f} {it[4].x:.2f} {it[4].y:.2f}'); cur = (it[4].x, it[4].y)
         elif k == 're':
             r = it[1]
-            out.append(f'M{r.x0:.2f} {r.y0:.2f}H{r.x1:.2f}V{r.y1:.2f}H{r.x0:.2f}Z')
+            out.append(f'M{r.x0:.2f} {r.y0:.2f}H{r.x1:.2f}V{r.y1:.2f}H{r.x0:.2f}Z'); cur = None
         elif k == 'qu':
             q = it[1]
-            out.append(f'M{q.ul.x:.2f} {q.ul.y:.2f}L{q.ur.x:.2f} {q.ur.y:.2f}L{q.lr.x:.2f} {q.lr.y:.2f}L{q.ll.x:.2f} {q.ll.y:.2f}Z')
+            out.append(f'M{q.ul.x:.2f} {q.ul.y:.2f}L{q.ur.x:.2f} {q.ur.y:.2f}L{q.lr.x:.2f} {q.lr.y:.2f}L{q.ll.x:.2f} {q.ll.y:.2f}Z'); cur = None
     s = ''.join(out)
-    # 이어지는 M 정리는 생략 (브라우저가 그대로 그림)
     if d.get('closePath'):
         s += 'Z'
     return s
@@ -100,7 +105,7 @@ def font_css(f):
     return fam, (700 if bold else 400)
 
 
-def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts):
+def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts, norm=None):
     w, h = bx1 - bx0, by1 - by0
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{bx0:.1f} {by0:.1f} {w:.1f} {h:.1f}">']
     for r in img_rects:  # 삽화는 깨끗한 래스터를 잘라 넣음
@@ -146,6 +151,8 @@ def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts):
     for ln in texts:
         for tx0, tx1, tk in line_tokens(ln):
             font, size, color, oy = tk['m']
+            if norm and 0.55 * norm <= size <= 1.8 * norm:  # 글자 크기를 한 가지로
+                size = norm
             fam, wt = font_css(font)
             base = f'font-family="{fam}" font-weight="{wt}" fill="{col(color)}"'
             if 'f' in tk:
@@ -213,7 +220,7 @@ def line_box(l):
     return top, bot
 
 
-def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, extra_graphic=()):
+def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, extra_graphic=(), points=()):
     """body: 문항 영역의 본문 글자(선생님 색 제외). blanks: blanks_from 결과(정답 칸, pt 좌표).
     반환: (doc 블록 목록, 빈칸별 위치, svg 목록)"""
     BADGE_RECTS[:] = [b['bbox'] for b in body if b['t'].strip() in BADGE or 'Namoogulrim' in b['font'] or 'Hayanbunpil' in b['font']]
@@ -221,7 +228,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
     body = [s for s in body if 'Namoogulrim' not in s['font'] and 'Hayanbunpil' not in s['font'] and s['size'] >= 7.5]
     body = [s for s in body if s['t'].strip() and not (s['size'] < 9 and s['t'].strip() in BADGE) and s['t'].strip() not in ('풀이', '풀이|')]
     small, frames, graphics, img_rects = classify(drawings, images, x0, x1, y0, y1, blanks)
-    graphics = graphics + list(extra_graphic)
+    graphics = graphics + list(extra_graphic) + [pymupdf.Rect(px - 3, py - 3, px + 3, py + 3) for px, py in points]
     lines = lines_of(body)
     for l in lines:
         l['top'], l['bot'] = line_box(l)
@@ -282,6 +289,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         return None
 
     blank_pos = [None] * len(blanks)
+    point_pos = [None] * len(points)
     blocks = []  # (y, block)
     # 그림 띠
     svgs = []
@@ -311,14 +319,19 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
                  and within(d['rect'], x0, x1, y0, y1) and a - 1 <= (d['rect'].y0 + d['rect'].y1) / 2 <= b + 1
                  and not (d['rect'].height < 1.5 and d['rect'].width > 150)]
         imgs = [r for r in img_rects if overlaps(r.y0, r.y1, a, b, 0)]
-        svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts)
+        sizes = sorted(s_['size'] for s_ in flat if s_['size'] >= 8)
+        norm = sizes[len(sizes) // 2] if sizes else None
+        svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm)
         if len(svg) > 120000:  # 선이 너무 많은 그림은 깨끗한 사진으로
             svg = band_svg(bx0, a, bx1, b, [], [pymupdf_rect(bx0, a, bx1, b)], clean, S, [])
         W, H = bx1 - bx0, b - a
         for i, rx0, ry0, rx1, ry1 in bb:
             blank_pos[i] = {'band': len(svgs), 'x': round((rx0 - bx0) / W * 100, 2), 'y': round((ry0 - a) / H * 100, 2),
                             'w': round((rx1 - rx0) / W * 100, 2), 'h': round((ry1 - ry0) / H * 100, 2)}
-        blocks.append((a, {'t': 'svg', 'i': len(svgs), 'ratio': round(W / H, 4), 'wpt': round(W, 1),
+        for k2, (px, py) in enumerate(points):
+            if a <= py <= b:
+                point_pos[k2] = {'band': len(svgs), 'x': round((px - bx0) / W * 100, 2), 'y': round((py - a) / H * 100, 2)}
+        blocks.append((a, {'t': 'svg', 'i': len(svgs), 'ratio': round(W / H, 4), 'wpt': round(W, 1), 'fs': round(norm or 12.9, 1),
                            'left': round((bx0 - x0) / (x1 - x0) * 100, 2)}))
         svgs.append(svg)
     # 글자 줄
@@ -388,4 +401,4 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         for l in b.get('lines', []):
             l.pop('frame', None)
         b.pop('frame', None)
-    return doc, blank_pos, svgs
+    return doc, blank_pos, svgs, point_pos

@@ -7,8 +7,8 @@ export type Blank = { x: number; y: number; w: number; h: number; answer: string
 /** 글자+선그림 문항 */
 export type Token = { s: string } | { b: number } | { box: 1 } | { gap: number } | { f: [string, string] };
 export type DocLine = { t: 'line'; tokens: Token[]; indent?: number; right?: boolean };
-export type DocBlock = DocLine | { t: 'frame'; lines: DocLine[] } | { t: 'svg'; svg: string; ratio: number; wpt: number; left: number };
-export type Match = { anchors: [number, number][]; pairs: [number, number][] };
+export type DocBlock = DocLine | { t: 'frame'; lines: DocLine[] } | { t: 'svg'; svg: string; ratio: number; wpt: number; left: number; fs?: number };
+export type Match = { anchors: [number, number][]; pairs: [number, number][]; dots?: { band: number; x: number; y: number }[] };
 export type Choice = { options: { x: number; y: number; w: number; h: number }[]; correct: number[] };
 export type Problem = {
   id: string; mode: 'input' | 'match' | 'choice' | 'self'; blanks: Blank[]; match: Match | null; choice: Choice | null;
@@ -28,6 +28,7 @@ export type Given = { blanks?: string[]; pairs?: [number, number][]; choice?: nu
 export function normAnswer(s: string) {
   return s
     .replace(/\s+/g, '')
+    .replace(/[：∶]/g, ':')
     .replace(/,/g, '')
     .replace(/[ㄱ-ㅂ]/g, (c) => CIRCLED[c] ?? c)
     .replace(/＜/g, '<')
@@ -76,6 +77,7 @@ export function publicProblem(p: Problem) {
     label: problemLabel(p),
     context: p.context ?? null,
     anchors: p.match?.anchors ?? [],
+    dots: p.match?.dots ?? null,
     options: p.choice?.options ?? [],
   };
 }
