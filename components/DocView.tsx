@@ -29,6 +29,18 @@ function BlankInput({ i, p, values, setValue, onFocus, marks, locked, style, cla
   );
 }
 
+/** 빈칸 없는 토큰 (선지 등) */
+export function StaticTokens({ tokens }: { tokens: Token[] }) {
+  return (
+    <>
+      {tokens.map((t, k) =>
+        's' in t ? <span key={k}>{t.s}</span>
+        : 'f' in t ? <span key={k} className="dv-frac"><span>{t.f[0]}</span><span>{t.f[1]}</span></span>
+        : 'box' in t ? <span key={k} className="dv-sq" /> : null)}
+    </>
+  );
+}
+
 function Tok({ t, ...props }: Props & { t: Token }) {
   if ('s' in t) return <>{t.s}</>;
   if ('gap' in t) return <span style={{ display: 'inline-block', width: `${t.gap}em` }} />;

@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import type { PublicProblem } from '@/lib/grade';
-import DocView from './DocView';
+import DocView, { StaticTokens } from './DocView';
+import { present, CIRCLED } from '@/lib/present';
 
 export type Answer = { blanks: string[]; pairs: [number, number][]; choice: number[] };
 export type Result = { correct: boolean; blanks?: boolean[] } | null;
@@ -43,11 +44,34 @@ export default function ProblemView({
   };
 
   if (p.doc) {
+    const pr = present(p);
+    const setValue = (i: number, v: string) => { const blanks = [...answer.blanks]; blanks[i] = v; setAnswer({ ...answer, blanks }); };
+    const mark = result?.blanks ? (result.blanks[0] ? ' ok' : ' no') : '';
     return (
       <div className="pv">
-        <DocView p={p} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus}
-          setValue={(i, v) => { const blanks = [...answer.blanks]; blanks[i] = v; setAnswer({ ...answer, blanks }); }} />
-        {p.mode === 'input' && !locked && (
+        <DocView p={{ ...p, doc: pr.doc }} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus} setValue={setValue} />
+        {pr.choices && (
+          <div className={`ml-choices c${pr.cols}`} role="radiogroup" aria-label="선지">
+            {pr.choices.map((o, k) => {
+              const on = answer.blanks[0] === CIRCLED[k];
+              return (
+                <button key={k} type="button" role="radio" aria-checked={on} disabled={locked}
+                  className={`ml-choice${on ? ' on' + mark : ''}`} onClick={() => setValue(0, on ? '' : CIRCLED[k])}>
+                  <span className="ml-num">{CIRCLED[k]}</span> <StaticTokens tokens={o} />
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {pr.answerBlank !== null && !pr.choices && (
+          <div className="ml-ans">
+            <b>답</b>
+            <input className={`ml-input${mark}`} value={answer.blanks[0] ?? ''} disabled={locked} autoComplete="off"
+              inputMode={p.blanks[0]?.numeric ? 'decimal' : 'text'} aria-label="답" onFocus={() => setFocus(0)}
+              onChange={(e) => setValue(0, e.target.value)} />
+          </div>
+        )}
+        {p.mode === 'input' && !locked && !pr.choices && p.blanks.some((b) => b.sym) && (
           <div className="pv-keys" aria-label="기호 넣기">
             {SYMBOLS.map((s) => (
               <button type="button" key={s} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSymbol(s)}>{s}</button>

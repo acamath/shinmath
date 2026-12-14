@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
-import ProblemView, { emptyAnswer, type Answer, type Result } from '@/components/ProblemView';
+import ProblemView, { type Answer } from '@/components/ProblemView';
 import type { Given, PublicProblem } from '@/lib/grade';
 import { finishSession, submitAnswer } from '../../actions';
 
@@ -10,79 +10,76 @@ const toAnswer = (p: PublicProblem, g?: Given): Answer => ({
   blanks: g?.blanks ?? p.blanks.map(() => ''), pairs: g?.pairs ?? [], choice: g?.choice ?? [],
 });
 
-export default function Runner({ sid, title, problems, done: initial }: { sid: string; title: string; problems: PublicProblem[]; done: Done }) {
+/** MathLand식: 한 문제씩, 답을 고르거나 쓰고 '다음'. 채점 결과는 끝나고 성적표에서 */
+export default function Runner({ sid, name, problems, done: initial }: { sid: string; name: string; problems: PublicProblem[]; done: Done }) {
   const first = problems.findIndex((p) => !initial[p.id]);
   const [i, setI] = useState(first === -1 ? problems.length - 1 : first);
   const [done, setDone] = useState<Done>(initial);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
-  const [showAns, setShowAns] = useState(false);
+  const [peek, setPeek] = useState(false);
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
   const p = problems[i];
-  const d = done[p.id];
-  const answer = answers[p.id] ?? toAnswer(p, d?.given);
-  const result: Result = d?.result ?? null;
-  const solved = Object.keys(done).length;
+  const answer = answers[p.id] ?? toAnswer(p, done[p.id]?.given);
+  const last = i === problems.length - 1;
+
+  const filled = p.mode === 'input' ? answer.blanks.some((b) => b.trim())
+    : p.mode === 'match' ? answer.pairs.length > 0 : p.mode === 'choice' ? answer.choice.length > 0 : false;
+
+  const advance = () => {
+    setPeek(false);
+    if (last) return finishSession(sid);
+    setI(i + 1);
+    window.scrollTo({ top: 0 });
+  };
 
   const submit = (given: Given) =>
     start(async () => {
       setError('');
-      const r = await submitAnswer(sid, p.id, given);
-      if ('error' in r) return setError(r.error);
-      setDone({ ...done, [p.id]: { given, result: r } });
-      setShowAns(!r.correct);
+      if (!done[p.id]) {
+        const r = await submitAnswer(sid, p.id, given);
+        if ('error' in r) return setError(r.error);
+        setDone((d) => ({ ...d, [p.id]: { given, result: r } }));
+      }
+      await advance();
     });
 
-  const go = (k: number) => { setI(k); setShowAns(false); setError(''); window.scrollTo({ top: 0 }); };
-  const filled = p.mode === 'input' ? answer.blanks.some((b) => b.trim()) : p.mode === 'match' ? answer.pairs.length > 0 : p.mode === 'choice' ? answer.choice.length > 0 : true;
-
   return (
-    <div className="runner">
-      <div className="run-top">
-        <strong>{title}</strong>
-        <span className="muted">{i + 1} / {problems.length}</span>
+    <div className="ml">
+      <div className="ml-top">
+        <strong>{name}</strong>
+        <span className="ml-count"><small>문제</small> <b>{i + 1}</b> / {problems.length}</span>
       </div>
-      <div className="run-bar"><span style={{ width: `${(solved / problems.length) * 100}%` }} /></div>
-
-      <ProblemView key={p.id} p={p} src={`/solve/img/${encodeURIComponent(p.id)}?k=q`} answer={answer}
-        setAnswer={(a) => setAnswers({ ...answers, [p.id]: a })} result={result} locked={!!d || pending} />
-
-      {d && (
-        <div className={`verdict ${d.result.correct ? 'ok' : 'no'}`}>{d.result.correct ? '정답이에요!' : '아쉬워요, 틀렸어요'}</div>
-      )}
-      {(showAns || (p.mode === 'self' && !d && showAns)) && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="ans-img" src={`/solve/img/${encodeURIComponent(p.id)}?k=a`} alt="정답과 풀이" />
-      )}
+      <div className="ml-card">
+        {p.label && <div className="ml-title">{p.label}</div>}
+        <ProblemView key={p.id} p={p} src={`/solve/img/${encodeURIComponent(p.id)}?k=q`} answer={answer}
+          setAnswer={(a) => setAnswers({ ...answers, [p.id]: a })} result={null} locked={pending || !!done[p.id]} />
+        {p.mode === 'self' && (
+          <div className="ml-self">
+            {!peek ? (
+              <button className="ml-btn" onClick={() => setPeek(true)}>공책에 풀었으면 정답 확인</button>
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className="ans-img" src={`/solve/img/${encodeURIComponent(p.id)}?k=a`} alt="정답과 풀이" />
+                <div className="ml-row">
+                  <span>내 답이 맞았나요?</span>
+                  <button className="ml-btn ok" disabled={pending} onClick={() => submit({ self: true })}>맞았어요</button>
+                  <button className="ml-btn no" disabled={pending} onClick={() => submit({ self: false })}>틀렸어요</button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
       {error && <p className="error">{error}</p>}
-
-      <div className="run-actions">
-        <button className="btn ghost" disabled={i === 0} onClick={() => go(i - 1)}>이전</button>
-        {!d && p.mode !== 'self' && (
-          <button className="btn" disabled={!filled || pending} onClick={() => submit(answer)}>{pending ? '채점 중…' : '채점하기'}</button>
+      <div className="ml-actions">
+        <button className="ml-btn" disabled={pending} onClick={() => start(() => finishSession(sid))}>테스트 종료</button>
+        {p.mode !== 'self' && (
+          <button className="ml-btn dark" disabled={pending || (!filled && !done[p.id])} onClick={() => submit(answer)}>
+            {pending ? '…' : last ? '끝내기' : '다음'}
+          </button>
         )}
-        {!d && p.mode === 'self' && !showAns && (
-          <button className="btn" onClick={() => setShowAns(true)}>공책에 풀고 정답 보기</button>
-        )}
-        {!d && p.mode === 'self' && showAns && (
-          <>
-            <button className="btn ok" disabled={pending} onClick={() => submit({ self: true })}>맞았어요</button>
-            <button className="btn no" disabled={pending} onClick={() => submit({ self: false })}>틀렸어요</button>
-          </>
-        )}
-        {d && !showAns && <button className="btn ghost" onClick={() => setShowAns(true)}>정답 보기</button>}
-        {d && i < problems.length - 1 && <button className="btn" onClick={() => go(i + 1)}>다음</button>}
-        {d && i === problems.length - 1 && solved === problems.length && (
-          <button className="btn" disabled={pending} onClick={() => start(() => finishSession(sid))}>성적표 보기</button>
-        )}
-      </div>
-      {i === problems.length - 1 && d && solved < problems.length && (
-        <p className="muted">아직 안 푼 문제가 있어요: {problems.map((q, k) => (!done[q.id] ? k + 1 : null)).filter(Boolean).join(', ')}번</p>
-      )}
-      <div className="run-nums">
-        {problems.map((q, k) => (
-          <button key={q.id} className={`${k === i ? 'cur ' : ''}${done[q.id] ? (done[q.id].result.correct ? 'ok' : 'no') : ''}`} onClick={() => go(k)}>{k + 1}</button>
-        ))}
       </div>
     </div>
   );

@@ -319,3 +319,41 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .bank-unit input { width: 18px; height: 18px; flex: none; accent-color: #1f2430; }
 @media (max-width: 520px) { .bank-title h1 { font-size: 34px; } .bank-go { width: 100%; } .bank-start { flex: 1; } .bank-tabs button { font-size: 13px; } }
 .narrow, .runner, .pin { max-width: 600px; margin-left: auto; margin-right: auto; }
+
+/* 문제 풀기 (MathLand식) */
+.ml { max-width: 980px; margin: 0 auto; }
+.ml-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+.ml-top strong { font-size: 16px; }
+.ml-count { border: 1px solid #b9bfcc; background: #eceef2; padding: 8px 14px; font-size: 14px; color: #555; }
+.ml-count b { font-size: 17px; color: #1f2430; }
+.ml-card { border: 1px solid #9aa1b0; background: #fff; padding: 28px 40px 32px; }
+.ml-title { font-weight: 700; font-size: 16px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid #e3e6ec; }
+.ml-card .dv { border: 0; padding: 0; border-radius: 0; font-size: 18px; }
+.ml-choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 22px; font-family: var(--doc-serif), serif; font-size: 18px; }
+.ml-choice { text-align: left; background: #fff; border: 1.5px solid transparent; padding: 8px 10px; cursor: pointer; font: inherit; color: inherit; }
+.ml-choice:hover { border-color: #cfd3dc; }
+.ml-choice.on { border-color: #4a5060; background: #e9eaee; }
+.ml-choice.on.ok { border-color: #1a8f3c; background: #eefaf0; }
+.ml-choice.on.no { border-color: #d62828; background: #fff0f0; }
+.ml-num { margin-right: 4px; }
+.ml-ans { display: flex; align-items: center; gap: 40px; border-top: 1px solid #e3e6ec; margin-top: 26px; padding-top: 26px; }
+.ml-ans b { font-size: 15px; }
+.ml-input { width: 190px; height: 54px; border: 2px solid #1f2430; text-align: center; font-size: 18px; font-family: var(--doc-sans), sans-serif; }
+.ml-input:focus { outline: 3px solid var(--gold); }
+.ml-input.ok { border-color: #1a8f3c; } .ml-input.no { border-color: #d62828; }
+.ml-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.ml-btn { min-width: 128px; height: 50px; border: 1px solid #1f2430; background: #fff; font-size: 15px; cursor: pointer; padding: 0 16px; }
+.ml-btn.dark { background: #1f2430; color: #fff; }
+.ml-btn:disabled { background: #e6e8ec; border-color: #e6e8ec; color: #9aa0ab; cursor: default; }
+.ml-btn.ok { border-color: #1a8f3c; color: #1a8f3c; } .ml-btn.no { border-color: #d62828; color: #d62828; }
+.ml-self { border-top: 1px solid #e3e6ec; margin-top: 24px; padding-top: 20px; display: grid; gap: 14px; }
+.ml-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ml-card .pv-keys { margin-top: 14px; }
+@media (max-width: 640px) {
+  .ml-card { padding: 18px 16px 22px; }
+  .ml-choices { grid-template-columns: 1fr 1fr; }
+  .ml-ans { gap: 16px; }
+  .ml-btn { min-width: 0; flex: 1; }
+}
+.ml-choices.c2 { grid-template-columns: 1fr 1fr; }
+.ml-choices.c1 { grid-template-columns: 1fr; }

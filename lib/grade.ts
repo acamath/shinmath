@@ -14,7 +14,15 @@ export type Problem = {
   id: string; mode: 'input' | 'match' | 'choice' | 'self'; blanks: Blank[]; match: Match | null; choice: Choice | null;
   ratio: number | null; q_path: string; a_path: string; answer: string | null;
   doc?: DocBlock[] | null; context?: DocBlock[] | null;
+  grade?: string; term?: number; book?: string; unit?: string; kind?: string; round?: number; no?: number;
 };
+
+export function problemLabel(p: Problem) {
+  if (!p.grade) return '';
+  const book = (p.book ?? '').replace('개념플러스유형 ', '');
+  const unit = p.kind === 'final' ? '학업 성취도 평가' : `${p.unit}${p.kind === 'essay' ? ' 서술형' : ''}`;
+  return `${p.grade.replace('초', '')}-${p.term} ${book} ${unit} ${p.round}회 ${p.no}번`;
+}
 export type Given = { blanks?: string[]; pairs?: [number, number][]; choice?: number[]; self?: boolean };
 
 export function normAnswer(s: string) {
@@ -63,8 +71,9 @@ export function publicProblem(p: Problem) {
     id: p.id,
     mode: p.mode,
     ratio: p.ratio,
-    blanks: p.blanks.map(({ x, y, w, h, accept, pos }) => ({ x, y, w, h, pos, numeric: accept.every((a) => /^[0-9./<>=]*$/.test(a)), len: Math.max(...accept.map((a) => a.length), 1) })),
+    blanks: p.blanks.map(({ x, y, w, h, accept, pos }) => ({ x, y, w, h, pos, numeric: accept.every((a) => /^[0-9./]*$/.test(a)), sym: accept.some((a) => /[㉠-㉭①-⑩<>=○×]/.test(a)), len: Math.max(...accept.map((a) => a.length), 1) })),
     doc: p.doc ?? null,
+    label: problemLabel(p),
     context: p.context ?? null,
     anchors: p.match?.anchors ?? [],
     options: p.choice?.options ?? [],

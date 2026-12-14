@@ -25,5 +25,5 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
     const p = map.get(a.problem_id);
     if (p) done[a.problem_id] = { given: a.given as Given, result: grade(p, a.given as Given) };
   });
-  return <Runner sid={id} title={ses.title} problems={list.map(publicProblem)} done={done} />;
+  return <Runner sid={id} name={st.name} problems={list.map(publicProblem)} done={done} />;
 }
