@@ -13,10 +13,10 @@ export default function Home() {
             <h2>입학 상담 신청</h2>
             <p>간단한 질문지를 남겨 주시면 원장이 직접 연락드립니다.</p>
           </Link>
-          <div className="card disabled" aria-disabled="true">
-            <h2>재원생 · 학부모</h2>
-            <p>출결, 학습 현황, 셀프테스트 결과 보기 (준비 중)</p>
-          </div>
+          <Link className="card" href="/solve">
+            <h2>신수학 문제풀이</h2>
+            <p>선생님께 받은 번호로 들어와 문제를 풀어요.</p>
+          </Link>
         </div>
       </section>
     </main>

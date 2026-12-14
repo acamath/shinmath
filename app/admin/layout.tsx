@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/assign">숙제 지정</Link>
           <Link href="/admin/stats">통계</Link>
           <Link href="/admin/problems">문항</Link>
+          <Link href="/admin/problems/view">문항 보기</Link>
           <Link href="/admin/qr">QR</Link>
           <form action={signOut}><button className="btn ghost small">로그아웃</button></form>
         </nav>
