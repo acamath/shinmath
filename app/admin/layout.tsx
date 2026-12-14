@@ -15,7 +15,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Header>
         <nav className="no-print">
           <Link href="/admin">상담 신청{count ? <span className="badge new" style={{ marginLeft: 6 }}>{count}</span> : null}</Link>
-          <Link href="/admin/qr">QR 코드</Link>
+          <Link href="/admin/students">학생</Link>
+          <Link href="/admin/assign">숙제 지정</Link>
+          <Link href="/admin/stats">통계</Link>
+          <Link href="/admin/problems">문항</Link>
+          <Link href="/admin/qr">QR</Link>
           <form action={signOut}><button className="btn ghost small">로그아웃</button></form>
         </nav>
       </Header>

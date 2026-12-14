@@ -1,0 +1,110 @@
+'use client';
+import { useState } from 'react';
+import type { PublicProblem } from '@/lib/grade';
+
+export type Answer = { blanks: string[]; pairs: [number, number][]; choice: number[] };
+export type Result = { correct: boolean; blanks?: boolean[] } | null;
+
+const SYMBOLS = ['㉠', '㉡', '㉢', '㉣', '①', '②', '③', '④', '⑤', '<', '>', '=', '○', '×'];
+
+export function emptyAnswer(p: PublicProblem): Answer {
+  return { blanks: p.blanks.map(() => ''), pairs: [], choice: [] };
+}
+
+export default function ProblemView({
+  p, src, answer, setAnswer, result, locked,
+}: {
+  p: PublicProblem; src: string; answer: Answer; setAnswer: (a: Answer) => void; result: Result; locked: boolean;
+}) {
+  const [pick, setPick] = useState<number | null>(null);
+  const [focus, setFocus] = useState<number | null>(null);
+
+  const tapAnchor = (i: number) => {
+    if (locked) return;
+    if (pick === null) return setPick(i);
+    if (pick === i) return setPick(null);
+    const key = (a: number, b: number) => [a, b].sort((x, y) => x - y).join('-');
+    const k = key(pick, i);
+    const exists = answer.pairs.some(([a, b]) => key(a, b) === k);
+    // 한 점에서 선은 하나만: 같은 점에서 나간 이전 선은 지움
+    const pairs = exists
+      ? answer.pairs.filter(([a, b]) => key(a, b) !== k)
+      : [...answer.pairs.filter(([a, b]) => a !== pick && b !== pick && a !== i && b !== i), [pick, i] as [number, number]];
+    setAnswer({ ...answer, pairs });
+    setPick(null);
+  };
+
+  const insertSymbol = (sym: string) => {
+    if (focus === null || locked) return;
+    const blanks = [...answer.blanks];
+    blanks[focus] = (blanks[focus] ?? '') + sym;
+    setAnswer({ ...answer, blanks });
+  };
+
+  return (
+    <div className="pv">
+      <div className="pv-stage" style={{ aspectRatio: p.ratio ? String(p.ratio) : undefined }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="문제" draggable={false} />
+        {p.mode === 'input' &&
+          p.blanks.map((b, i) => (
+            <input
+              key={i}
+              className={`pv-blank${result?.blanks ? (result.blanks[i] ? ' ok' : ' no') : ''}`}
+              style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%` }}
+              value={answer.blanks[i] ?? ''}
+              inputMode={b.numeric ? 'decimal' : 'text'}
+              disabled={locked}
+              aria-label={`${i + 1}번째 칸`}
+              autoComplete="off"
+              onFocus={() => setFocus(i)}
+              onChange={(e) => {
+                const blanks = [...answer.blanks];
+                blanks[i] = e.target.value;
+                setAnswer({ ...answer, blanks });
+              }}
+            />
+          ))}
+        {p.mode === 'choice' &&
+          p.options.map((o, i) => {
+            const on = answer.choice.includes(i);
+            return (
+              <button
+                key={i}
+                type="button"
+                className={`pv-opt${on ? ' on' : ''}`}
+                style={{ left: `${o.x}%`, top: `${o.y}%`, width: `${o.w}%`, height: `${o.h}%` }}
+                disabled={locked}
+                aria-pressed={on}
+                aria-label={`${i + 1}번째 괄호`}
+                onClick={() => setAnswer({ ...answer, choice: on ? answer.choice.filter((c) => c !== i) : [...answer.choice, i] })}
+              >
+                {on ? '○' : ''}
+              </button>
+            );
+          })}
+        {p.mode === 'match' && (
+          <svg className="pv-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+            {answer.pairs.map(([a, b], k) => (
+              <line key={k} x1={p.anchors[a][0]} y1={p.anchors[a][1]} x2={p.anchors[b][0]} y2={p.anchors[b][1]}
+                stroke={result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391'} strokeWidth={0.8} vectorEffect="non-scaling-stroke"
+                style={{ strokeWidth: 3 }} />
+            ))}
+          </svg>
+        )}
+        {p.mode === 'match' &&
+          p.anchors.map(([x, y], i) => (
+            <button key={i} type="button" className={`pv-dot${pick === i ? ' on' : ''}`} style={{ left: `${x}%`, top: `${y}%` }}
+              disabled={locked} aria-label={`${i + 1}번째 점`} onClick={() => tapAnchor(i)} />
+          ))}
+      </div>
+      {p.mode === 'input' && !locked && (
+        <div className="pv-keys" aria-label="기호 넣기">
+          {SYMBOLS.map((s) => (
+            <button type="button" key={s} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSymbol(s)}>{s}</button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
