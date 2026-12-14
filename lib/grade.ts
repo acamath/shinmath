@@ -2,12 +2,18 @@
 const CIRCLED: Record<string, string> = { 'ㄱ': '㉠', 'ㄴ': '㉡', 'ㄷ': '㉢', 'ㄹ': '㉣', 'ㅁ': '㉤', 'ㅂ': '㉥' };
 const NUM: Record<string, string> = { '1': '①', '2': '②', '3': '③', '4': '④', '5': '⑤' };
 
-export type Blank = { x: number; y: number; w: number; h: number; answer: string; accept: string[] };
+export type BlankPos = { inline: true } | { band: number; x: number; y: number; w: number; h: number };
+export type Blank = { x: number; y: number; w: number; h: number; answer: string; accept: string[]; pos?: BlankPos };
+/** 글자+선그림 문항 */
+export type Token = { s: string } | { b: number } | { box: 1 } | { gap: number } | { f: [string, string] };
+export type DocLine = { t: 'line'; tokens: Token[]; indent?: number; right?: boolean };
+export type DocBlock = DocLine | { t: 'frame'; lines: DocLine[] } | { t: 'svg'; svg: string; ratio: number; wpt: number; left: number };
 export type Match = { anchors: [number, number][]; pairs: [number, number][] };
 export type Choice = { options: { x: number; y: number; w: number; h: number }[]; correct: number[] };
 export type Problem = {
   id: string; mode: 'input' | 'match' | 'choice' | 'self'; blanks: Blank[]; match: Match | null; choice: Choice | null;
   ratio: number | null; q_path: string; a_path: string; answer: string | null;
+  doc?: DocBlock[] | null; context?: DocBlock[] | null;
 };
 export type Given = { blanks?: string[]; pairs?: [number, number][]; choice?: number[]; self?: boolean };
 
@@ -57,7 +63,9 @@ export function publicProblem(p: Problem) {
     id: p.id,
     mode: p.mode,
     ratio: p.ratio,
-    blanks: p.blanks.map(({ x, y, w, h, accept }) => ({ x, y, w, h, numeric: accept.every((a) => /^[0-9./<>=]*$/.test(a)) })),
+    blanks: p.blanks.map(({ x, y, w, h, accept, pos }) => ({ x, y, w, h, pos, numeric: accept.every((a) => /^[0-9./<>=]*$/.test(a)), len: Math.max(...accept.map((a) => a.length), 1) })),
+    doc: p.doc ?? null,
+    context: p.context ?? null,
     anchors: p.match?.anchors ?? [],
     options: p.choice?.options ?? [],
   };

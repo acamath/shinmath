@@ -38,10 +38,10 @@ export default function Upload() {
         const rows = items.map((it) => ({
           id: it.id, book: it.book, grade: it.grade, term: it.term, unit_no: it.unit_no, unit: it.unit, kind: it.kind, round: it.round,
           no: it.no, page: it.page, answer: it.answer, mode: it.mode, blanks: it.blanks, match: it.match, choice: it.choice,
-          ratio: it.ratio, explain: it.explain, text: it.text, q_path: `${folder}/q/${it.id}.webp`, a_path: `${folder}/a/${it.id}.webp`,
+          ratio: it.ratio, explain: it.explain, text: it.text, doc: it.doc ?? null, context: it.context ?? null, q_path: `${folder}/q/${it.id}.webp`, a_path: `${folder}/a/${it.id}.webp`,
         }));
-        for (let i = 0; i < rows.length; i += 200) {
-          const { error } = await db.from('problems').upsert(rows.slice(i, i + 200));
+        for (let i = 0; i < rows.length; i += 40) {
+          const { error } = await db.from('problems').upsert(rows.slice(i, i + 40));
           if (error) throw new Error(error.message);
         }
         add(`✓ ${file.name}: ${items.length}문항 완료`);

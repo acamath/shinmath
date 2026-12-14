@@ -15,7 +15,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   if (!ses) redirect('/solve');
   if (ses.finished_at) redirect(`/solve/s/${id}/report`);
   const [{ data: probs }, { data: atts }] = await Promise.all([
-    db.from('problems').select('id, mode, blanks, match, choice, ratio, q_path, a_path, answer').in('id', ses.problem_ids),
+    db.from('problems').select('*').in('id', ses.problem_ids),
     db.from('attempts').select('problem_id, given').eq('session_id', id),
   ]);
   const map = new Map((probs ?? []).map((p) => [p.id, p as Problem]));

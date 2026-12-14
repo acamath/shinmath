@@ -8,6 +8,7 @@ import numpy as np
 import pymupdf
 from PIL import Image
 from scipy import ndimage
+import docbuild
 
 DPI = 150
 S = DPI / 72
@@ -35,17 +36,19 @@ def render(page):
 
 def spans(page):
     out, seen = [], set()
-    for b in page.get_text('dict')['blocks']:
+    for b in page.get_text('rawdict')['blocks']:
         for l in b.get('lines', []):
             for s in l['spans']:
-                t = s['text'].strip()
+                raw = ''.join(c['c'] for c in s['chars'])
+                t = raw.strip()
                 if not t:
                     continue
-                key = (t, tuple(round(v) for v in s['bbox']))
+                key = (t, tuple(round(v) for v in s['bbox']), round(s['chars'][0]['origin'][0]))
                 if key in seen:  # 굵게 하려고 두 번 찍은 글자
                     continue
                 seen.add(key)
-                out.append({'t': t, 'size': s['size'], 'font': s['font'], 'color': s['color'], 'bbox': s['bbox'], 'oy': s['origin'][1]})
+                out.append({'t': t, 'raw': raw, 'size': s['size'], 'font': s['font'], 'color': s['color'], 'bbox': s['bbox'], 'oy': s['origin'][1],
+                            'k': len(out), 'chars': [(c['c'], c['origin'][0], c['bbox'][2] - c['bbox'][0]) for c in s['chars']]})
     return out
 
 
@@ -106,6 +109,7 @@ def blanks_from(ans):
 def main(pdf, outdir, gt, bookname, code):
     os.makedirs(os.path.join(outdir, 'q'), exist_ok=True)
     os.makedirs(os.path.join(outdir, 'a'), exist_ok=True)
+    os.makedirs(os.path.join(outdir, 'f'), exist_ok=True)
     dw = open_with_teacher(pdf, '1 1 1'); db = open_with_teacher(pdf, '0 0 0'); dm = open_with_teacher(pdf, '1 0 1')
     do = pymupdf.open(pdf)
     items, unit, unit_idx, kind, rnd = [], None, 0, None, 0
@@ -153,6 +157,34 @@ def main(pdf, outdir, gt, bookname, code):
         draws = [d for d in pm.get_drawings() if (d.get('color') and tuple(round(c, 2) for c in d['color'][:3]) == (1, 0, 1))
                  or (d.get('fill') and tuple(round(c, 2) for c in d['fill'][:3]) == (1, 0, 1))]
         footer = H - 38
+        alld = pm.get_drawings()
+        pimgs = [pymupdf.Rect(im['bbox']) for im in pm.get_image_info()]
+        def save_svgs(doc, svgs, base):
+            for b in doc:
+                if b['t'] == 'svg':
+                    b['svg'] = svgs[b['i']]
+                    del b['i']
+        contexts = []  # (첫 번호, 끝 번호, doc)
+        for cl in lines_of([s for s in sp if s['color'] != MAG]):
+            first = cl['items'][0]
+            ltxt = ''.join(x['t'] for x in cl['items']).replace('\u2006', '').replace(' ', '')
+            mm = re.match(r'^\(?(\d+)[-~∼](\d+)\)?', ltxt)
+            if mm and 'din' in first['font'].lower() and 10 < first['size'] < 17:
+                cx0 = 36 if first['bbox'][0] < mid else mid + 2
+                cx1 = mid - 2 if first['bbox'][0] < mid else W - 42
+                below = [n for n in nums if (n['bbox'][0] < mid) == (first['bbox'][0] < mid) and n['bbox'][1] > first['bbox'][1]]
+                cy1 = (min(n['bbox'][1] for n in below) - 10) if below else footer
+                cy0 = cl['oy'] - 16
+                cbody = [x for x in sp if x['color'] != MAG and cx0 - 2 <= (x['bbox'][0] + x['bbox'][2]) / 2 <= cx1 + 2 and cy0 <= x['oy'] <= cy1]
+                try:
+                    cdoc, _, csvgs = docbuild.build(cbody, [], alld, pimgs, cx0, cx1, cy0, cy1, C, S, lines_of)
+                except Exception as e:
+                    print('context fail', pno + 1, e, flush=True); continue
+                if cdoc and cdoc[0]['t'] == 'line' and cdoc[0]['tokens'] and 's' in cdoc[0]['tokens'][0]:
+                    cdoc[0]['tokens'][0]['s'] = re.sub(r'^\s*\(?\s*(\d+)\s*[-~∼]\s*(\d+)\s*\)?\s*', r'(\1~\2) ', cdoc[0]['tokens'][0]['s'])
+                cid = f"{gt}-{code}-p{pno + 1}-c{len(contexts)}"
+                save_svgs(cdoc, csvgs, cid)
+                contexts.append((int(mm.group(1)), int(mm.group(2)), cdoc))
         for col in (0, 1):
             cn = sorted([n for n in nums if (n['bbox'][0] < mid) == (col == 0)], key=lambda n: n['bbox'][1])
             x0 = 36 if col == 0 else mid + 2
@@ -222,7 +254,7 @@ def main(pdf, outdir, gt, bookname, code):
                     mode = 'choice'
                 elif match and match['pairs']:
                     mode = 'match'
-                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠|재어|어림', body_text):
+                elif blanks and not any(TRICKY.search(b['t']) or len(b['t']) > 12 for b in blanks) and not (has_example and not essay) and not other_draw and not (segs and re.search(r'그려|그리|긋', body_text)) and not re.search(r'그려|그리시오|색칠|재어|어림|그래프로', body_text):
                     mode = 'input'
                 else:
                     mode = 'self'
@@ -254,12 +286,27 @@ def main(pdf, outdir, gt, bookname, code):
                 pid = f"{gt}-{code}-{unit_idx:02d}-{kind[0]}{rnd}-{no:02d}"
                 Image.fromarray(q).save(os.path.join(outdir, 'q', pid + '.webp'), quality=72, method=4)
                 Image.fromarray(a).save(os.path.join(outdir, 'a', pid + '.webp'), quality=72, method=4)
+                doc = None
+                if mode in ('input', 'self'):
+                    try:
+                        dbl = blanks if mode == 'input' else []
+                        doc, bpos, svgs = docbuild.build([x for x in body if x is not n and x['oy'] > 95], dbl, alld, pimgs, x0, x1, y0, y0 + hpt, C, S, lines_of)
+                        if any(bp is None for bp in bpos):
+                            doc = None
+                        else:
+                            save_svgs(doc, svgs, pid)
+                            for b, bp in zip(bl, bpos):
+                                b['pos'] = bp
+                    except Exception as e:
+                        print('doc fail', pid, e, flush=True)
+                        doc = None
+                ctx = next((c[2] for c in contexts if c[0] <= no <= c[1]), None)
                 items.append({
                     'id': pid, 'book': f'개념플러스유형 {bookname}', 'grade': '초' + gt.split('-')[0], 'term': int(gt.split('-')[1]),
                     'unit_no': unit_idx, 'unit': unit, 'kind': kind, 'round': rnd, 'no': no, 'page': pno + 1,
                     'mode': mode, 'blanks': bl, 'match': mt, 'choice': ch, 'ratio': round(q.shape[1] / q.shape[0], 4),
                     'answer': ' / '.join(b['t'] for b in blanks), 'explain': ' '.join(s['t'] for s in tspans if s['size'] < 9.4)[:500],
-                    'text': body_text[:400], 'why': why if mode == 'self' else None,
+                    'text': body_text[:400], 'why': why if mode == 'self' else None, 'doc': doc, 'context': ctx,
                 })
     items.sort(key=lambda it: it['id'])
     with open(os.path.join(outdir, 'items.json'), 'w', encoding='utf-8') as f:

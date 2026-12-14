@@ -1,0 +1,92 @@
+'use client';
+import type { DocBlock, DocLine, Token } from '@/lib/grade';
+import type { PublicProblem } from '@/lib/grade';
+
+type Props = {
+  p: PublicProblem;
+  values: string[];
+  setValue: (i: number, v: string) => void;
+  onFocus: (i: number) => void;
+  marks?: boolean[];
+  locked: boolean;
+};
+
+function BlankInput({ i, p, values, setValue, onFocus, marks, locked, style, className }: Props & { i: number; style?: React.CSSProperties; className?: string }) {
+  const b = p.blanks[i];
+  const mark = marks ? (marks[i] ? ' ok' : ' no') : '';
+  return (
+    <input
+      className={`dv-blank${className ?? ''}${mark}`}
+      style={style ?? { width: `${Math.max(2.4, (b?.len ?? 2) * 0.72 + 1.3)}em` }}
+      value={values[i] ?? ''}
+      inputMode={b?.numeric ? 'decimal' : 'text'}
+      disabled={locked}
+      aria-label={`${i + 1}번째 칸`}
+      autoComplete="off"
+      onFocus={() => onFocus(i)}
+      onChange={(e) => setValue(i, e.target.value)}
+    />
+  );
+}
+
+function Tok({ t, ...props }: Props & { t: Token }) {
+  if ('s' in t) return <>{t.s}</>;
+  if ('gap' in t) return <span style={{ display: 'inline-block', width: `${t.gap}em` }} />;
+  if ('box' in t) return <span className="dv-sq" />;
+  if ('f' in t)
+    return (
+      <span className="dv-frac">
+        <span>{t.f[0] || <span className="dv-sq" />}</span>
+        <span>{t.f[1] || <span className="dv-sq" />}</span>
+      </span>
+    );
+  return <BlankInput i={t.b} {...props} />;
+}
+
+function Line({ l, ...props }: Props & { l: DocLine }) {
+  return (
+    <div className={`dv-line${l.right ? ' right' : ''}`} style={l.indent ? { paddingLeft: `${l.indent}%` } : undefined}>
+      {l.tokens.map((t, k) => <Tok key={k} t={t} {...props} />)}
+    </div>
+  );
+}
+
+function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase: number }) {
+  let band = bandBase - 1;
+  return (
+    <>
+      {doc.map((b, k) => {
+        if (b.t === 'line') return <Line key={k} l={b} {...props} />;
+        if (b.t === 'frame') return <div key={k} className="dv-frame">{b.lines.map((l, j) => <Line key={j} l={l} {...props} />)}</div>;
+        band++;
+        const me = band;
+        return (
+          <div key={k} className="dv-fig" style={{ width: `${(b.wpt / 12.9).toFixed(2)}em`, marginLeft: `${b.left}%` }}>
+            <div dangerouslySetInnerHTML={{ __html: b.svg }} />
+            {props.p.blanks.map((bl, i) =>
+              bl.pos && 'band' in bl.pos && bl.pos.band === me ? (
+                <BlankInput key={i} i={i} {...props} className=" ov"
+                  style={{ left: `${bl.pos.x}%`, top: `${bl.pos.y}%`, width: `${bl.pos.w}%`, height: `${bl.pos.h}%` }} />
+              ) : null,
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+/** 글자 + 선그림 문항 */
+export default function DocView(props: Props) {
+  const { p } = props;
+  return (
+    <div className="dv">
+      {p.context && (
+        <div className="dv-ctx">
+          <Blocks doc={p.context} bandBase={-1000} {...props} />
+        </div>
+      )}
+      <Blocks doc={p.doc!} bandBase={0} {...props} />
+    </div>
+  );
+}

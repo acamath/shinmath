@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { PublicProblem } from '@/lib/grade';
+import DocView from './DocView';
 
 export type Answer = { blanks: string[]; pairs: [number, number][]; choice: number[] };
 export type Result = { correct: boolean; blanks?: boolean[] } | null;
@@ -40,6 +41,22 @@ export default function ProblemView({
     blanks[focus] = (blanks[focus] ?? '') + sym;
     setAnswer({ ...answer, blanks });
   };
+
+  if (p.doc) {
+    return (
+      <div className="pv">
+        <DocView p={p} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus}
+          setValue={(i, v) => { const blanks = [...answer.blanks]; blanks[i] = v; setAnswer({ ...answer, blanks }); }} />
+        {p.mode === 'input' && !locked && (
+          <div className="pv-keys" aria-label="기호 넣기">
+            {SYMBOLS.map((s) => (
+              <button type="button" key={s} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSymbol(s)}>{s}</button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="pv">
