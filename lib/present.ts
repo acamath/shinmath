@@ -10,6 +10,7 @@ export type Presented = {
   cols?: number;
   answerBlank: number | null; // 아래 '답' 칸으로 옮긴 빈칸이 하나일 때
   answerRow: Token[] | null; // 아래 '답' 칸들 ({b} 또는 분수 {fb})
+  figChoice?: boolean; // 그림 속 ①~⑤를 눌러 고름
 };
 
 const plain = (l: DocLine) => l.tokens.filter((t) => !('gap' in t) && !('s' in t && !t.s.trim()));
@@ -101,9 +102,15 @@ export function present(p: PublicProblem): Presented {
       }
     }
   }
+  // 그림 속에 ①~⑤가 있고 답이 번호 하나면 그림에서 고르기
+  let figChoice = false;
+  if (!choices && answerBlank === 0 && (p.blanks[0]?.len ?? 9) <= 1 && p.blanks[0]?.sym && blocks.some((b) => b.t === 'svg' && (b.marks?.length ?? 0) >= 2)) {
+    figChoice = true;
+    answerRow = null;
+  }
   const longest = Math.max(0, ...(choices ?? []).map((o) => o.reduce((n, t) => n + ('s' in t ? t.s.length : 'f' in t ? 3 : 1), 0)));
   const cols = longest <= 9 ? 5 : longest <= 20 ? 2 : 1;
-  return { doc: blocks, choices, answerBlank, answerRow, cols, markers };
+  return { doc: blocks, choices, answerBlank, answerRow, cols, markers, figChoice };
 }
 
 export const CIRCLED = CIRC;

@@ -10,6 +10,7 @@ type Props = {
   marks?: boolean[];
   locked: boolean;
   match?: { pairs: [number, number][]; pick: number | null; tap: (i: number) => void; color: string };
+  figPick?: boolean; // 그림 속 번호를 눌러 빈칸 0에 넣음
 };
 
 function BlankInput({ i, p, values, setValue, onFocus, marks, locked, style, className }: Props & { i: number; style?: React.CSSProperties; className?: string }) {
@@ -99,8 +100,18 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
         band++;
         const me = band;
         return (
-          <div key={k} className="dv-fig" style={{ width: `${(b.wpt / (b.fs ?? 12.9)).toFixed(2)}em`, marginLeft: `${b.left}%` }}>
+          <div key={k} className="dv-fig" style={{ width: `min(100%, ${((b.wpt / (b.fs ?? 12.9)) * 1.25).toFixed(2)}em)`, marginLeft: `${Math.min(b.left, 20)}%` }}>
             <div dangerouslySetInnerHTML={{ __html: b.svg }} />
+            {b.marks?.map((m, j) => {
+              const on = props.figPick && props.values[0] === m.m;
+              const mark = props.marks ? (props.marks[0] ? ' ok' : ' no') : '';
+              return props.figPick ? (
+                <button key={j} type="button" className={`dv-mark${on ? ' on' + mark : ''}`} style={{ left: `${m.x}%`, top: `${m.y}%` }}
+                  disabled={props.locked} aria-label={m.m} aria-pressed={on} onClick={() => props.setValue(0, on ? '' : m.m)}>{m.m}</button>
+              ) : (
+                <span key={j} className="dv-mark static" style={{ left: `${m.x}%`, top: `${m.y}%` }}>{m.m}</span>
+              );
+            })}
             {props.match && props.p.dots && props.p.dots[0]?.band === me && (
               <>
                 <svg className="dv-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -118,7 +129,8 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
             {props.p.blanks.map((bl, i) =>
               bl.pos && 'band' in bl.pos && bl.pos.band === me ? (
                 <BlankInput key={i} i={i} {...props} className=" ov"
-                  style={{ left: `${bl.pos.x}%`, top: `${bl.pos.y}%`, width: `${bl.pos.w}%`, height: `${bl.pos.h}%` }} />
+                  style={{ left: `${bl.pos.x + bl.pos.w / 2}%`, top: `${bl.pos.y + bl.pos.h / 2}%`,
+                    width: `min(${bl.pos.w}%, ${Math.max(2.2, bl.len * 0.7 + 1.2)}em)`, height: `min(${bl.pos.h}%, 1.8em)` }} />
               ) : null,
             )}
           </div>

@@ -105,7 +105,7 @@ def font_css(f):
     return fam, (700 if bold else 400)
 
 
-def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts, norm=None):
+def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts, norm=None, marks=None):
     w, h = bx1 - bx0, by1 - by0
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{bx0:.1f} {by0:.1f} {w:.1f} {h:.1f}">']
     for r in img_rects:  # 삽화는 깨끗한 래스터를 잘라 넣음
@@ -131,7 +131,10 @@ def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts, norm=None
             attrs.append('fill-rule="evenodd"')
         col = d.get('color')
         if col and d.get('type') in ('s', 'fs'):
-            attrs.append(f'stroke="{rgb(col)}" stroke-width="{(d.get("width") or 1):.2f}"')
+            sc = rgb(col)
+            if d.get('dashes') and d['dashes'] not in ('[] 0', '[ ] 0') and col[2] > 0.8 and col[0] < 0.3:
+                sc = '#cfd3da'  # 하늘색 보조 점선은 연한 회색으로
+            attrs.append(f'stroke="{sc}" stroke-width="{(d.get("width") or 1):.2f}"')
             if d.get('stroke_opacity', 1) < 1:
                 attrs.append(f'stroke-opacity="{d["stroke_opacity"]:.2f}"')
             lc = d.get('lineCap')
@@ -163,6 +166,12 @@ def band_svg(bx0, by0, bx1, by1, drawings, img_rects, clean, S, texts, norm=None
                 continue
             t = esc(tk['s'].strip())
             if not t:
+                continue
+            if marks is not None and re.fullmatch(r'[①-⑩\s]+', t):  # 그림 속 선지 번호 → 누르는 단추
+                cs = [c for c in t if c.strip()]
+                step = (tx1 - tx0) / len(cs)
+                for k_, c in enumerate(cs):
+                    marks.append((c, tx0 + step * (k_ + 0.5), oy - 0.36 * size))
                 continue
             bw = tx1 - tx0
             tl = f' textLength="{bw:.1f}" lengthAdjust="spacingAndGlyphs"' if len(t) > 1 and bw > 4 else ''
@@ -414,11 +423,18 @@ def line_box(l):
 def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, extra_graphic=(), points=()):
     """body: 문항 영역의 본문 글자(선생님 색 제외). blanks: blanks_from 결과(정답 칸, pt 좌표).
     반환: (doc 블록 목록, 빈칸별 위치, svg 목록)"""
+    anchors = [s for s in body if s['t'].strip() in ('시험에', '틀리는', '나오는')]
     BADGE_RECTS[:] = [b['bbox'] for b in body if b['t'].strip() in BADGE or 'Namoogulrim' in b['font'] or 'Hayanbunpil' in b['font']]
     body = [dict(s, t=CTRL.sub('', s.get('raw', s['t'])).replace('\u2006', ' ').replace('`', ' ').replace('^2', '²').replace('^3', '³')) for s in body]
     body = [s for s in body if 'Namoogulrim' not in s['font'] and 'Hayanbunpil' not in s['font'] and s['size'] >= 7.5]
     body = [s for s in body if s['t'].strip() and not (s['size'] < 9 and s['t'].strip() in BADGE) and s['t'].strip() not in ('풀이', '풀이|')]
+    body = [s for s in body if not (s['t'].strip() in BADGE and any(abs(s['oy'] - a_['oy']) < 4 for a_ in anchors))]
     small, frames, graphics, img_rects = classify(drawings, images, x0, x1, y0, y1, blanks)
+    _sm = []
+    for r in small:  # 같은 네모가 두 번(채우기+테두리) 그려진 것은 하나로
+        if not any(abs(r.x0 - q.x0) < 2 and abs(r.y0 - q.y0) < 2 and abs(r.x1 - q.x1) < 2 for q in _sm):
+            _sm.append(r)
+    small = _sm
     graphics = graphics + list(extra_graphic) + [pymupdf.Rect(px - 3, py - 3, px + 3, py + 3) for px, py in points]
     lines = lines_of(body)
     for l in lines:
@@ -510,6 +526,8 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         drawn = [d for d in drawings if not is_teacher(d) and not is_badge_fill(d)
                  and within(d['rect'], x0, x1, y0, y1) and a - 1 <= (d['rect'].y0 + d['rect'].y1) / 2 <= b + 1
                  and not (d['rect'].height < 1.5 and d['rect'].width > 150)]
+        # 빈칸 자리의 네모는 그리지 않음 (입력칸이 그 자리를 대신)
+        drawn = [d for d in drawn if not any(abs(d['rect'].x0 - rx0) < 1.5 and abs(d['rect'].y0 - ry0) < 1.5 and abs(d['rect'].x1 - rx1) < 1.5 and abs(d['rect'].y1 - ry1) < 1.5 for _, rx0, ry0, rx1, ry1 in bb)]
         imgs = [r for r in img_rects if overlaps(r.y0, r.y1, a, b, 0)]
         tb = None if any(a <= py <= b for _px, py in points) else table_from(a, b, drawn, texts, bb, blanks, small, imgs)
         if tb is not None:
@@ -519,9 +537,11 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
             continue
         sizes = sorted(s_['size'] for s_ in flat if s_['size'] >= 8)
         norm = sizes[len(sizes) // 2] if sizes else None
-        svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm)
+        mk = []
+        svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm, mk)
         if len(svg) > 120000:  # 선이 너무 많은 그림은 깨끗한 사진으로
             svg = band_svg(bx0, a, bx1, b, [], [pymupdf_rect(bx0, a, bx1, b)], clean, S, [])
+            mk = []
         W, H = bx1 - bx0, b - a
         for i, rx0, ry0, rx1, ry1 in bb:
             blank_pos[i] = {'band': len(svgs), 'x': round((rx0 - bx0) / W * 100, 2), 'y': round((ry0 - a) / H * 100, 2),
@@ -529,8 +549,11 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         for k2, (px, py) in enumerate(points):
             if a <= py <= b:
                 point_pos[k2] = {'band': len(svgs), 'x': round((px - bx0) / W * 100, 2), 'y': round((py - a) / H * 100, 2)}
-        blocks.append((a, {'t': 'svg', 'i': len(svgs), 'ratio': round(W / H, 4), 'wpt': round(W, 1), 'fs': round(norm or 12.9, 1),
-                           'left': round((bx0 - x0) / (x1 - x0) * 100, 2)}))
+        blk = {'t': 'svg', 'i': len(svgs), 'ratio': round(W / H, 4), 'wpt': round(W, 1), 'fs': round(norm or 12.9, 1),
+               'left': round((bx0 - x0) / (x1 - x0) * 100, 2)}
+        if len(mk) >= 2:
+            blk['marks'] = [{'m': c, 'x': round((mx - bx0) / W * 100, 2), 'y': round((my - a) / H * 100, 2)} for c, mx, my in mk]
+        blocks.append((a, blk))
         svgs.append(svg)
     # 글자 줄
     for l, g in zip(lines, gline):
@@ -549,6 +572,8 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
                     toks.append((bl['x0'], bl['x1'], {'b': i}))
                     blank_pos[i] = {'inline': True}
         for r in small:
+            if in_band((r.y0 + r.y1) / 2) is not None and not (l['top'] - 2 <= (r.y0 + r.y1) / 2 <= l['bot'] + 2):
+                continue
             if abs((r.y0 + r.y1) / 2 - (l['top'] + l['bot']) / 2) < 8:
                 if not any(('b' in t[2] or 'fb' in t[2]) and t[0] < r.x1 and r.x0 < t[1] for t in toks):
                     toks.append((r.x0, r.x1, {'box': 1}))

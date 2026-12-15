@@ -53,6 +53,7 @@ export default function ProblemView({
     return (
       <div className="pv">
         <DocView p={{ ...p, doc: pr.doc }} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus} setValue={setValue}
+          figPick={pr.figChoice}
           match={p.mode === 'match' && p.dots ? { pairs: answer.pairs, pick, tap: tapAnchor, color: result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391' } : undefined} />
         {pr.choices && (
           <div className={`ml-choices c${pr.cols}`} role="radiogroup" aria-label="선지">
@@ -99,7 +100,7 @@ export default function ProblemView({
             </div>
           </div>
         )}
-        {p.mode === 'input' && !locked && !pr.choices && p.blanks.some((b) => b.sym) && (
+        {p.mode === 'input' && !locked && !pr.choices && !pr.figChoice && p.blanks.some((b) => b.sym) && (
           <div className="pv-keys" aria-label="기호 넣기">
             {SYMBOLS.map((s) => (
               <button type="button" key={s} onMouseDown={(e) => e.preventDefault()} onClick={() => insertSymbol(s)}>{s}</button>

@@ -79,7 +79,10 @@ export async function startBank(form: FormData) {
   const pool: { id: string; unit: string; grade: string; term: number; unit_no: number }[] = [];
   for (const [k, nos] of groups) {
     const [g, t] = k.split('|');
-    const { data } = await db.from('problems').select('id, unit, grade, term, unit_no').eq('grade', g).eq('term', Number(t)).in('unit_no', nos).neq('mode', 'self').limit(5000);
+    const base = () => db.from('problems').select('id, unit, grade, term, unit_no').eq('grade', g).eq('term', Number(t)).in('unit_no', nos).neq('mode', 'self').limit(5000);
+    // '수정필요'로 체크한 문제는 빼고 (검수 열이 아직 없으면 그냥)
+    let { data, error } = await base().or('review.is.null,review.eq.ok');
+    if (error) ({ data } = await base());
     pool.push(...(data ?? []));
   }
   if (!pool.length) redirect('/solve');

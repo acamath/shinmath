@@ -49,7 +49,6 @@ export default function Runner({ sid, name, problems, done: initial }: { sid: st
         <span className="ml-count"><small>문제</small> <b>{i + 1}</b> / {problems.length}</span>
       </div>
       <div className="ml-card">
-        {p.label && <div className="ml-title">{p.label}</div>}
         <ProblemView key={p.id} p={p} src={`/solve/img/${encodeURIComponent(p.id)}?k=q`} answer={answer}
           setAnswer={(a) => setAnswers({ ...answers, [p.id]: a })} result={null} locked={pending || !!done[p.id]} />
       </div>
