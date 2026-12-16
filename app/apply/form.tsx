@@ -3,11 +3,20 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, TARGET_YEAR, schoolSuffix } from '@/lib/questions';
 import { submitInquiry, type SubmitState } from './actions';
 
+/** 숫자만 받아 010-1234-5678 꼴로 (하이픈 자동) */
+function fmtPhone(v: string) {
+  const d = v.replace(/\D/g, '').slice(0, 11);
+  if (d.length <= 3) return d.length === 3 ? d + '-' : d;
+  if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}${d.length === 7 ? '-' : ''}`;
+  return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+}
+
 type Edit = 'name' | 'grade' | 'school' | null;
 const gradeNum = (g: string) => g.slice(1); // 초4 → 4
 
 export default function ApplyForm() {
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitInquiry, {});
+  const [phone, setPhone] = useState('010-');
   const [name, setName] = useState('');
   const [grade, setGrade] = useState('');
   const [school, setSchool] = useState('');
@@ -152,7 +161,8 @@ export default function ApplyForm() {
               return (
                 <label className="field" key={q.id}>
                   <span className="label">{q.label}</span>
-                  <input type="tel" name={q.id} required maxLength={20} inputMode="tel" autoComplete="tel" />
+                  <input type="tel" name={q.id} required maxLength={13} inputMode="numeric" autoComplete="tel"
+                    value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value))} />
                 </label>
               );
             return null;
