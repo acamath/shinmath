@@ -433,3 +433,6 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .db-note button { height: 30px; padding: 0 12px; border: 1px solid #d5d8de; background: #fff; border-radius: 6px; cursor: pointer; }
 .db-card .ans-img { display: block; max-width: 100%; padding: 0 14px 14px; }
 @media (max-width: 800px) { .db { grid-template-columns: 1fr; } .db-side { position: static; max-height: none; border-right: 0; } }
+
+.db-tag.off { background: #fdecec; color: #b3261e; }
+.db-card.self .db-body { opacity: .55; }

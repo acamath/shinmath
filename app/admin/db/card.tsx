@@ -20,10 +20,11 @@ export default function Card({ p, label, answer, review: r0, note: n0 }: { p: Pu
     setErr(''); setR(rv); setSaved(nt);
   });
   return (
-    <article className={`db-card${review ? ' ' + review : ''}`} id={p.id}>
+    <article className={`db-card${review ? ' ' + review : ''}${p.mode === 'self' ? ' self' : ''}`} id={p.id}>
       <header className="db-card-head">
         <b>{label}</b>
         <span className="db-tag">{MODE[p.mode]}</span>
+        {p.mode === 'self' && <span className="db-tag off">학생에게 안 나옴</span>}
         <span className="db-id">{p.id}</span>
         <div className="db-btns">
           <button className={`db-ok${review === 'ok' ? ' on' : ''}`} disabled={pending} title="괜찮음" onClick={() => save(review === 'ok' ? null : 'ok')}>✓ 괜찮음</button>
