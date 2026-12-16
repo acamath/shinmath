@@ -47,13 +47,16 @@ export default async function MfaPage() {
       <Header />
       <h1 className="page">2단계 인증 등록</h1>
       <ol className="mfa-steps">
-        <li>휴대폰 인증 앱에서 <b>+</b>(계정 추가) → <b>QR 코드 스캔</b>을 누르세요.</li>
+        <li>휴대폰 인증 앱에서 <b>+</b>(계정 추가) → <b>QR 코드 스캔</b>을 누르세요. 휴대폰으로 이 화면을 보고 계시면 QR 아래 버튼을 누르세요.</li>
         <li>아래 QR을 찍으면 <b>신수학</b> 항목이 생깁니다.</li>
         <li>앱에 보이는 6자리 숫자를 입력하세요.</li>
       </ol>
       <div className="mfa-qr">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={enrolled.totp.qr_code} alt="인증 앱 등록 QR" width={200} height={200} />
+        <p className="mfa-mobile">
+          <a className="btn ghost" href={enrolled.totp.uri}>이 휴대폰의 인증 앱에 바로 추가</a>
+        </p>
         <details>
           <summary>QR이 안 찍히면</summary>
           <p>앱에서 &lsquo;설정 키 입력&rsquo;을 고르고 이 키를 넣으세요.</p>

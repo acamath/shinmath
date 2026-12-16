@@ -525,3 +525,4 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .mfa-qr code { display: inline-block; word-break: break-all; background: var(--navy-soft); padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); }
 .mfa-form { max-width: 320px; margin: 0 auto; }
 .mfa-code { text-align: center; font-size: 28px !important; letter-spacing: .4em; }
+.mfa-mobile { margin: 10px 0 0; }
