@@ -514,3 +514,5 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .free-day li + li { margin-top: 4px; }
 .free-day li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .free-day li.first { font-weight: 700; color: var(--navy); }
+.trash-link { text-align: right; margin: -8px 0 12px; font-size: 14px; }
+.trash-link a { color: var(--muted); text-decoration: none; }

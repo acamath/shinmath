@@ -9,13 +9,14 @@ const fmt = (d: string) =>
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
   const { s } = await searchParams;
   const admin = (await requireAdmin())!;
-  let query = admin.supabase.from('inquiries').select('id, created_at, student_name, grade, parent_phone, status, answers').order('created_at', { ascending: false }).limit(300);
+  let query = admin.supabase.from('inquiries').select('id, created_at, student_name, grade, parent_phone, status, answers').is('deleted_at', null).order('created_at', { ascending: false }).limit(300);
   if (s && (STATUSES as readonly string[]).includes(s)) query = query.eq('status', s);
   const { data: rows, error } = await query;
 
   return (
     <>
       <h1 className="page">입학 상담 신청</h1>
+      <p className="trash-link"><Link href="/admin/trash">휴지통 →</Link></p>
       <div className="filters">
         <Link href="/admin" className={!s ? 'on' : ''}>전체</Link>
         {STATUSES.map((st) => (
