@@ -2,6 +2,7 @@
 
 export const GRADES = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
 export const STUDY_KINDS = ['교과', '사고력', '경시'];
+export const SEMESTERS = ['1', '2'];
 export const TARGET_YEAR = 2027;
 
 /** 초3 → 초등학교 */
@@ -15,6 +16,7 @@ export type Question =
   | { id: string; label: string; type: 'text' | 'tel' | 'textarea'; required?: boolean; placeholder?: string }
   | { id: string; label: string; type: 'grade'; required?: boolean }
   | { id: string; label: string; type: 'school' }
+  | { id: string; label: string; type: 'course' }
   | { id: string; label: string; type: 'history'; hint?: string };
 
 export const QUESTIONS: Question[] = [
@@ -22,18 +24,26 @@ export const QUESTIONS: Question[] = [
   { id: 'grade', label: `${TARGET_YEAR}년 학년`, type: 'grade', required: true },
   { id: 'school', label: '학교', type: 'school' },
   { id: 'history', label: '현재까지 했던 수학공부', type: 'history' },
+  { id: 'course', label: '원하는 수업과정', type: 'course' },
   { id: 'parent_phone', label: '학부모 연락처', type: 'tel', required: true, placeholder: '010-0000-0000' },
   { id: 'message', label: '선생님께 하고 싶은 말', type: 'textarea', placeholder: '아이의 성향, 걱정되는 점 등 편하게 적어 주세요' },
 ];
 
-/** ['초3 교과', '초3 사고력', '초4 교과'] → '초3: 교과, 사고력 / 초4: 교과' */
+/** ['초3 교과 1', '초3 교과 2', '초3 사고력 1'] → '초3: 교과(1·2학기), 사고력(1학기)' (예전 '초3 교과' 형식도 그대로 표시) */
 export function formatHistory(items: string[]) {
-  const by = new Map<string, string[]>();
+  const by = new Map<string, Map<string, string[]>>();
   for (const it of items) {
-    const [g, k] = it.split(' ');
-    by.set(g, [...(by.get(g) ?? []), k]);
+    const [g, k, sem] = it.split(' ');
+    const kinds = by.get(g) ?? new Map<string, string[]>();
+    kinds.set(k, [...(kinds.get(k) ?? []), ...(sem ? [sem] : [])]);
+    by.set(g, kinds);
   }
-  return GRADES.filter((g) => by.has(g)).map((g) => `${g}: ${by.get(g)!.join(', ')}`).join('\n');
+  return GRADES.filter((g) => by.has(g))
+    .map((g) => `${g}: ${STUDY_KINDS.filter((k) => by.get(g)!.has(k)).map((k) => {
+      const sems = by.get(g)!.get(k)!.sort();
+      return sems.length ? `${k}(${sems.join('·')}학기)` : k;
+    }).join(', ')}`)
+    .join('\n');
 }
 
 export const CONSENT_TEXT = '상담을 위해 학생 이름·학년·학교, 학부모 연락처를 받고, 상담이 끝나면 1년 안에 삭제합니다.';

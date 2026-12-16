@@ -1,8 +1,9 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
-import { QUESTIONS, GRADES, STUDY_KINDS, schoolSuffix } from '@/lib/questions';
+import { QUESTIONS, GRADES, STUDY_KINDS, SEMESTERS, schoolSuffix } from '@/lib/questions';
 import { notifyNewInquiry } from '@/lib/notify';
+import { CLASSES } from '@/lib/schedule';
 
 export type SubmitState = { error?: string };
 
@@ -13,9 +14,14 @@ export async function submitInquiry(_prev: SubmitState, form: FormData): Promise
   const answers: Record<string, string | string[]> = {};
   for (const q of QUESTIONS) {
     if (q.type === 'history') {
-      const allowed = new Set(GRADES.flatMap((g) => STUDY_KINDS.map((k) => `${g} ${k}`)));
+      const allowed = new Set(GRADES.flatMap((g) => STUDY_KINDS.flatMap((k) => SEMESTERS.map((sem) => `${g} ${k} ${sem}`))));
       const vals = form.getAll(q.id).map(String).filter((v) => allowed.has(v));
       if (vals.length) answers[q.id] = vals;
+      continue;
+    }
+    if (q.type === 'course') {
+      const c = String(form.get('course') ?? '');
+      if (CLASSES.includes(c)) answers.course = c;
       continue;
     }
     if (q.type === 'school') {

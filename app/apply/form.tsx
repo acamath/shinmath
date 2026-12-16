@@ -1,7 +1,9 @@
 'use client';
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, TARGET_YEAR, schoolSuffix } from '@/lib/questions';
+import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, SEMESTERS, TARGET_YEAR, schoolSuffix } from '@/lib/questions';
 import { submitInquiry, type SubmitState } from './actions';
+import ScheduleTables from '../schedule/tables';
+import { CLASSES } from '@/lib/schedule';
 
 
 type Edit = 'name' | 'grade' | 'school' | null;
@@ -18,6 +20,19 @@ export default function ApplyForm() {
   const [unassigned, setUnassigned] = useState(false);
   const [schoolDone, setSchoolDone] = useState(false);
   const [edit, setEdit] = useState<Edit>('name');
+  const [hist, setHist] = useState<Set<string>>(new Set());
+  // 체크하면 같은 과목의 앞 학년·학기도 모두 체크, 체크된 칸을 누르면 그 칸만 해제
+  const toggleHist = (gi: number, k: string, si: number) => {
+    const key = `${GRADES[gi]} ${k} ${SEMESTERS[si]}`;
+    const next = new Set(hist);
+    if (next.has(key)) next.delete(key);
+    else
+      GRADES.forEach((g, i) => SEMESTERS.forEach((sem, j) => {
+        if (i < gi || (i === gi && j <= si)) next.add(`${g} ${k} ${sem}`);
+      }));
+    setHist(next);
+  };
+  const [course, setCourse] = useState<string | null>(null); // null = 아직 안 누름 → 학년과 같은 반을 기본으로
   const focusRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
 
   useEffect(() => { focusRef.current?.focus(); }, [edit]);
@@ -27,6 +42,7 @@ export default function ApplyForm() {
   const step: Edit = !nameOk || edit === 'name' ? 'name' : !grade || edit === 'grade' ? 'grade' : !schoolDone || edit === 'school' ? 'school' : null;
   const complete = step === null;
   const level = schoolSuffix(grade); // 초등학교/중학교/고등학교
+  const picked = course ?? (CLASSES.includes(grade) ? grade : '');
 
   const confirmName = () => { if (nameOk) setEdit(grade ? null : 'grade'); };
   const confirmSchool = (asUnassigned: boolean) => {
@@ -124,25 +140,42 @@ export default function ApplyForm() {
 
       {complete && (
         <div className="fade" style={{ display: 'grid', gap: 22 }}>
-          {QUESTIONS.filter((q) => q.type === 'history' || q.type === 'tel' || q.type === 'textarea').map((q) => {
+          {QUESTIONS.filter((q) => q.type === 'history' || q.type === 'course' || q.type === 'tel' || q.type === 'textarea').map((q) => {
             if (q.type === 'history')
               return (
                 <fieldset className="field history" key={q.id}>
                   <legend className="label">{q.label} <span className="hint">(중복체크가능)</span></legend>
                   <div className="pick" role="group" aria-label={q.label}>
                     <div className="r head"><span />{STUDY_KINDS.map((k) => <span key={k}>{k}</span>)}</div>
-                    {GRADES.map((g) => (
+                    <div className="r sub"><span />{STUDY_KINDS.map((k) => <span key={k}>{SEMESTERS.map((sem) => <i key={sem}>{sem}학기</i>)}</span>)}</div>
+                    {GRADES.map((g, gi) => (
                       <div key={g} className={`r${/^(중1|고1)$/.test(g) ? ' sep' : ''}`}>
                         <span className="g">{g}</span>
                         {STUDY_KINDS.map((k) => (
-                          <label key={k}>
-                            <input type="checkbox" name="history" value={`${g} ${k}`} aria-label={`${g} ${k}`} />
-                            <span className="dot" />
-                          </label>
+                          <span key={k} className="semi">
+                            {SEMESTERS.map((sem, si) => {
+                              const v = `${g} ${k} ${sem}`;
+                              return (
+                                <label key={sem}>
+                                  <input type="checkbox" name="history" value={v} aria-label={`${g} ${k} ${sem}학기`}
+                                    checked={hist.has(v)} onChange={() => toggleHist(gi, k, si)} />
+                                  <span className="dot" />
+                                </label>
+                              );
+                            })}
+                          </span>
                         ))}
                       </div>
                     ))}
                   </div>
+                </fieldset>
+              );
+            if (q.type === 'course')
+              return (
+                <fieldset className="field course" key={q.id}>
+                  <legend className="label">{q.label}</legend>
+                  <ScheduleTables headings={false} picked={picked} onPick={setCourse} />
+                  <input type="hidden" name="course" value={picked} />
                 </fieldset>
               );
             if (q.type === 'textarea')
