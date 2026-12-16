@@ -22,4 +22,7 @@ export const FEES: { grades: string; days: string; perWeek: number; minutes: num
 export const feeCap = (f: (typeof FEES)[number]) => f.perMinute * f.minutes * f.perWeek * WEEKS;
 
 /** 시간표에 나오는 반 이름 (초1, 초2, …, 중1) */
-export const CLASSES = [...new Set(SLOTS.flatMap((s) => s.classes).filter(Boolean))].sort();
+const ORDER = '초중고';
+export const CLASSES = [...new Set(SLOTS.flatMap((s) => s.classes).filter(Boolean))].sort(
+  (a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]) || a.localeCompare(b),
+);
