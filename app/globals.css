@@ -446,7 +446,7 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 
 /* 첫 화면 버튼: 연한 회색 바탕 + 검정 글자, 글자는 왼쪽 */
 .home-btns { display: grid; gap: 14px; margin: 48px 0 40px; }
-.home-btn { display: flex; align-items: center; height: 76px; padding: 0 28px; border-radius: 16px; background: #eceef1; color: #1f2229; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; border: 1.5px solid #e2e5e9; transition: background .15s; }
+.home-btn { display: flex; align-items: center; height: 76px; padding: 0 28px; border-radius: 16px; background: #eceef1; color: #1f2229; font-family: var(--font-display), sans-serif; font-size: 23px; font-weight: 400; letter-spacing: -0.02em; text-decoration: none; border: 1.5px solid #e2e5e9; transition: background .15s; }
 .home-btn:hover { background: #e2e5e9; }
 .home-btn.soft { background: #eceef1; color: #1f2229; border-color: #e2e5e9; }
 .home-btn.soft:hover { background: #e2e5e9; }

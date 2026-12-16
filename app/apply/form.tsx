@@ -169,7 +169,7 @@ export default function ApplyForm() {
           </div>
 
           {state.error && <p className="error" role="alert">{state.error}</p>}
-          <button className="btn block" type="submit" disabled={pending}>{pending ? '보내는 중…' : '상담 신청하기'}</button>
+          <button className="btn block" type="submit" disabled={pending}>{pending ? '보내는 중…' : '선생님께 위의 사항을 전달하겠습니다'}</button>
         </div>
       )}
     </form>
