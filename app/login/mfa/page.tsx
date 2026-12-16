@@ -4,7 +4,7 @@ import Header from '../../header';
 import { supabaseServer } from '@/lib/supabase-server';
 import MfaForm from './form';
 
-export const metadata: Metadata = { title: '인증 앱' };
+export const metadata: Metadata = { title: 'Authenticator 앱' };
 export const dynamic = 'force-dynamic';
 
 export default async function MfaPage() {
@@ -22,13 +22,13 @@ export default async function MfaPage() {
       <main className="wrap">
         <Header />
         <h1 className="page">관리자</h1>
-        <p className="lead" style={{ textAlign: 'center' }}>휴대폰 인증 앱에 보이는 <b>신수학</b> 6자리 숫자를 입력하세요.</p>
+        <p className="lead" style={{ textAlign: 'center' }}>휴대폰 Authenticator 앱에 보이는 <b>신수학</b> 6자리 숫자를 입력하세요.</p>
         <MfaForm factorId={verified.id} />
       </main>
     );
   }
 
-  // 처음 한 번: 관리자만 인증 앱 등록
+  // 처음 한 번: 관리자만 Authenticator 앱 등록
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
   if (profile?.role !== 'admin') redirect('/login');
   for (const f of factors?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
@@ -38,24 +38,24 @@ export default async function MfaPage() {
       <main className="wrap">
         <Header />
         <h1 className="page">관리자</h1>
-        <p className="error">인증 앱 등록을 시작하지 못했습니다: {error?.message}</p>
+        <p className="error">Authenticator 앱 등록을 시작하지 못했습니다: {error?.message}</p>
       </main>
     );
   }
   return (
     <main className="wrap">
       <Header />
-      <h1 className="page">인증 앱 등록</h1>
+      <h1 className="page">Authenticator 앱 등록</h1>
       <ol className="mfa-steps">
-        <li>휴대폰 인증 앱에서 <b>+</b>(계정 추가) → <b>QR 코드 스캔</b>을 누르세요. 휴대폰으로 이 화면을 보고 계시면 QR 아래 버튼을 누르세요.</li>
+        <li>휴대폰 Authenticator 앱에서 <b>+</b>(계정 추가) → <b>QR 코드 스캔</b>을 누르세요. 휴대폰으로 이 화면을 보고 계시면 QR 아래 버튼을 누르세요.</li>
         <li>아래 QR을 찍으면 <b>신수학</b> 항목이 생깁니다.</li>
         <li>앱에 보이는 6자리 숫자를 입력하세요.</li>
       </ol>
       <div className="mfa-qr">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={enrolled.totp.qr_code} alt="인증 앱 등록 QR" width={200} height={200} />
+        <img src={enrolled.totp.qr_code} alt="Authenticator 앱 등록 QR" width={200} height={200} />
         <p className="mfa-mobile">
-          <a className="btn ghost" href={enrolled.totp.uri}>이 휴대폰의 인증 앱에 바로 추가</a>
+          <a className="btn ghost" href={enrolled.totp.uri}>이 휴대폰의 Authenticator 앱에 바로 추가</a>
         </p>
         <details>
           <summary>QR이 안 찍히면</summary>

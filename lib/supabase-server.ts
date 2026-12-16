@@ -21,7 +21,7 @@ export async function supabaseServer() {
   );
 }
 
-/** 관리자 + 2단계 인증(aal2)까지 통과했는지. login: 로그인 필요, mfa: 인증 앱 코드 필요(또는 처음 등록) */
+/** 관리자 + 2단계 인증(aal2)까지 통과했는지. login: 로그인 필요, mfa: Authenticator 앱 코드 필요(또는 처음 등록) */
 export async function adminGate() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();

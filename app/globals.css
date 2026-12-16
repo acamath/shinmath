@@ -524,5 +524,7 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .mfa-qr details { margin-top: 8px; font-size: 13px; color: var(--muted); }
 .mfa-qr code { display: inline-block; word-break: break-all; background: var(--navy-soft); padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); }
 .mfa-form { max-width: 320px; margin: 0 auto; }
-.mfa-code { text-align: center; font-size: 28px !important; letter-spacing: .4em; }
+.otp { display: flex; justify-content: center; gap: 8px; margin: 0 0 16px; }
+.otp-box { width: 44px !important; height: 52px; padding: 0 !important; text-align: center; font-size: 24px !important; font-weight: 700; border: 1.5px solid var(--line); border-radius: 10px; }
+.otp-box:focus { border-color: #4a2391; outline: none; box-shadow: 0 0 0 3px rgba(74,35,145,.12); }
 .mfa-mobile { margin: 10px 0 0; }
