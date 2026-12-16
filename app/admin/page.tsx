@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/supabase-server';
 import { STATUSES } from '@/lib/questions';
+import InquiryList from './inquiry-list';
 
 const fmt = (d: string) =>
   new Date(d).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -24,34 +25,9 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {error && <p className="error">불러오기 실패: {error.message}</p>}
       {rows && rows.length === 0 && <p className="muted">아직 신청이 없습니다.</p>}
       {rows && rows.length > 0 && (
-        <>
-          <table className="table responsive">
-            <thead><tr><th>접수</th><th>학생</th><th>2027 학년</th><th>연락처</th><th>학교</th><th>상태</th></tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>{fmt(r.created_at)}</td>
-                  <td><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
-                  <td>{r.grade}</td>
-                  <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
-                  <td>{r.answers?.school ?? ''}</td>
-                  <td><span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <div className="mobile-list">
-            {rows.map((r) => (
-              <Link key={r.id} className="card" href={`/admin/inquiries/${r.id}`}>
-                <div className="row" style={{ justifyContent: 'space-between' }}>
-                  <h2>{r.student_name} · {r.grade}</h2>
-                  <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>
-                </div>
-                <p>{fmt(r.created_at)} · {r.parent_phone}</p>
-              </Link>
-            ))}
-          </div>
-        </>
+        <InquiryList
+          rows={rows.map((r) => ({ id: r.id, created: fmt(r.created_at), student_name: r.student_name, grade: r.grade, parent_phone: r.parent_phone, school: r.answers?.school ?? '', status: r.status }))}
+        />
       )}
     </>
   );

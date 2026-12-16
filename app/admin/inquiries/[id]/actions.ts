@@ -22,3 +22,11 @@ export async function deleteInquiry(form: FormData) {
   revalidatePath('/admin');
   redirect('/admin');
 }
+
+export async function deleteInquiries(form: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) redirect('/login');
+  const ids = form.getAll('id').map(String).filter(Boolean).slice(0, 300);
+  if (ids.length) await admin.supabase.from('inquiries').delete().in('id', ids);
+  revalidatePath('/admin');
+}

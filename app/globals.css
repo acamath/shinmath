@@ -252,6 +252,17 @@ h2.sec { font-size: 17px; color: var(--navy); margin: 28px 0 10px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .muted { color: var(--muted); font-size: 14px; }
 .mobile-list { display: none; }
+.bulk { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; }
+.bulk .check-all { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--muted); }
+.btn.danger { color: var(--danger); border-color: #f0c8c5; }
+.btn.danger:disabled { opacity: .4; }
+.table .chk { width: 36px; padding-right: 0; }
+.table tr.picked td { background: #fbf8ff; }
+.pick-card { display: flex; gap: 12px; align-items: flex-start; }
+.pick-card > input { margin-top: 6px; width: 18px; height: 18px; flex: none; accent-color: var(--navy); }
+.pick-card > a { flex: 1; text-decoration: none; color: inherit; }
+.pick-card.picked { border-color: var(--navy); }
+.table input[type=checkbox], .bulk input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--navy); }
 
 @media (max-width: 640px) {
   .table.responsive { display: none; }
