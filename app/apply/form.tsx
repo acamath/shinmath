@@ -32,7 +32,7 @@ export default function ApplyForm() {
       }));
     setHist(next);
   };
-  const [course, setCourse] = useState<string | null>(null); // null = 아직 안 누름 → 학년과 같은 반을 기본으로
+  const [course, setCourse] = useState<string[]>([]); // 여러 반 고를 수 있음
   const focusRef = useRef<HTMLInputElement | HTMLSelectElement | null>(null);
 
   useEffect(() => { focusRef.current?.focus(); }, [edit]);
@@ -42,7 +42,6 @@ export default function ApplyForm() {
   const step: Edit = !nameOk || edit === 'name' ? 'name' : !grade || edit === 'grade' ? 'grade' : !schoolDone || edit === 'school' ? 'school' : null;
   const complete = step === null;
   const level = schoolSuffix(grade); // 초등학교/중학교/고등학교
-  const picked = course ?? (CLASSES.includes(grade) ? grade : '');
 
   const confirmName = () => { if (nameOk) setEdit(grade ? null : 'grade'); };
   const confirmSchool = (asUnassigned: boolean) => {
@@ -173,9 +172,10 @@ export default function ApplyForm() {
             if (q.type === 'course')
               return (
                 <fieldset className="field course" key={q.id}>
-                  <legend className="label">{q.label}</legend>
-                  <ScheduleTables headings={false} picked={picked} onPick={setCourse} />
-                  <input type="hidden" name="course" value={picked} />
+                  <legend className="label">{q.label} <span className="hint">(중복선택가능)</span></legend>
+                  <ScheduleTables headings={false} picked={course}
+                    onPick={(c) => setCourse(course.includes(c) ? course.filter((x) => x !== c) : CLASSES.filter((x) => x === c || course.includes(x)))} />
+                  {course.map((c) => <input key={c} type="hidden" name="course" value={c} />)}
                 </fieldset>
               );
             if (q.type === 'textarea')

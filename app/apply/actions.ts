@@ -20,8 +20,8 @@ export async function submitInquiry(_prev: SubmitState, form: FormData): Promise
       continue;
     }
     if (q.type === 'course') {
-      const c = String(form.get('course') ?? '');
-      if (CLASSES.includes(c)) answers.course = c;
+      const cs = CLASSES.filter((c) => form.getAll('course').map(String).includes(c));
+      if (cs.length) answers.course = cs;
       continue;
     }
     if (q.type === 'school') {
