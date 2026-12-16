@@ -20,7 +20,7 @@ export async function verifyMfa(_prev: { error?: string; at?: number }, form: Fo
   const code = String(form.get('code') ?? '').replace(/\D/g, '');
   if (code.length !== 6) return { error: '6자리 숫자를 입력해 주세요.' };
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
-  if (error) return { error: '틀렸습니다.', at: Date.now() };
+  if (error) return { error: '틀렸습니다', at: Date.now() };
   redirect('/admin');
 }
 
@@ -49,7 +49,7 @@ export async function signInWithCode(_prev: { error?: string; at?: number }, for
   if (error) {
     await supabase.auth.signOut();
     const r = await recordResult(admin, false);
-    return { error: r.locked ? '여러 번 틀려서 15분 동안 잠겼습니다.' : '틀렸습니다.', at: Date.now() };
+    return { error: r.locked ? '여러 번 틀려서 15분 동안 잠겼습니다.' : '틀렸습니다', at: Date.now() };
   }
   await recordResult(admin, true);
   redirect('/admin');
