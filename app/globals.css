@@ -444,9 +444,9 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .pv-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.5px solid rgba(74,35,145,.28); background: transparent; }
 .pv-dot:hover { border-color: var(--navy); }
 
-/* 첫 화면 버튼: 로고(보라·연두·빨강)와 대조되는 차분한 청록 */
-.home-btns { display: grid; gap: 14px; max-width: 420px; margin: 56px auto 40px; }
-.home-btn { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 14px; background: #2b5d66; color: #fff; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; border: 1.5px solid #2b5d66; transition: background .15s; }
-.home-btn:hover { background: #234e56; }
-.home-btn.soft { background: #eef4f4; color: #2b5d66; border-color: #c9dcdd; }
-.home-btn.soft:hover { background: #e2eded; }
+/* 첫 화면 버튼: 로고(보라·연두·빨강)와 대조되는 맑고 차분한 파랑, 글자는 왼쪽 */
+.home-btns { display: grid; gap: 14px; margin: 48px 0 40px; }
+.home-btn { display: flex; align-items: center; height: 76px; padding: 0 28px; border-radius: 16px; background: #2f6bd8; color: #fff; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; border: 1.5px solid #2f6bd8; transition: background .15s; }
+.home-btn:hover { background: #2a5fc2; }
+.home-btn.soft { background: #fff; color: #2f6bd8; border-color: #c4d6f5; }
+.home-btn.soft:hover { background: #f2f6fe; }
