@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Header from '../header';
-import { CAPACITY, DAYS, FEES, MINUTES, SLOTS, WEEKS, monthlyFee } from '@/lib/schedule';
+import { CAPACITY, DAYS, FEES, SLOTS, monthlyFee } from '@/lib/schedule';
 
 export const metadata: Metadata = { title: '시간표 · 수강료' };
 
 const won = (n: number) => n.toLocaleString('ko-KR');
-const gradeClass = (c: string) => (c ? `g g${c.replace(/\D/g, '')}` : 'g');
+const gradeClass = (c: string) => `g ${c.startsWith('중') ? 'mid' : `g${c.replace(/\D/g, '')}`}`;
 
 export default function SchedulePage() {
   return (
@@ -51,15 +51,21 @@ export default function SchedulePage() {
               <td>{f.grades}</td>
               <td>
                 {f.days}
-                <small>주 {f.perWeek}회</small>
+                <small>
+                  주 {f.perWeek}회 · {f.minutes}분
+                </small>
               </td>
-              <td className="won">{won(monthlyFee(f.perWeek))}원</td>
+              <td className="won">{won(monthlyFee(f))}원</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="sched-note">
-        1회 {MINUTES}분 · {WEEKS}주 기준 · 반 정원 {CAPACITY}명
+        매월 1일 ~ 28일 수업 · 반 정원 {CAPACITY}명
+      </p>
+      <p className="free-day">
+        <b>29 · 30 · 31일은 Free Day</b>
+        휴강 · 특강 · 보강 · 테스트
       </p>
     </main>
   );

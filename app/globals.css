@@ -485,3 +485,6 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
   .sched .brand small.swap > span { animation: none; }
   .sched .brand small.swap > .b { opacity: 0; }
 }
+.tt .mid { background: #ffe9d6; color: #8a3b00; }
+.free-day { margin: 18px auto 0; max-width: 360px; text-align: center; background: #f4fbdc; border: 1px solid #e2f3a8; border-radius: 12px; padding: 12px; font-size: 14px; color: #44513a; }
+.free-day b { display: block; font-family: var(--font-display), sans-serif; font-weight: 400; font-size: 19px; color: var(--navy); }
