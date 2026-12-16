@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </Header>
       {count ? (
         <Link href={`/admin?s=${encodeURIComponent('신규')}`} className="notice no-print">
-          🔔 아직 확인하지 않은 새 상담 신청이 <b>{count}건</b> 있습니다. 연락 후 상태를 &lsquo;연락함&rsquo;으로 바꾸면 이 알림이 사라집니다.
+          🔔 아직 확인하지 않은 새 상담 신청이 <b>{count}건</b> 있습니다. 상태를 눌러 내용을 열어 보면 이 알림이 사라집니다.
         </Link>
       ) : null}
       {children}

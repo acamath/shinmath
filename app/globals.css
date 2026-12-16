@@ -516,3 +516,5 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .free-day li.first { font-weight: 700; color: var(--navy); }
 .trash-link { text-align: right; margin: -8px 0 12px; font-size: 14px; }
 .trash-link a { color: var(--muted); text-decoration: none; }
+.badge.link { text-decoration: none; cursor: pointer; }
+.badge.link:hover { filter: brightness(.95); text-decoration: underline; }
