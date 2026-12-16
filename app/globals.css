@@ -363,7 +363,7 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 
 .dv-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .dv-dot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; }
-.dv-dot i { width: 11px; height: 11px; border-radius: 50%; background: #2b2b33; transition: transform .1s; }
+.dv-dot i { width: 9px; height: 9px; border-radius: 50%; background: #2b2b33; transition: transform .1s; }
 .dv-dot:hover i { transform: scale(1.3); }
 .dv-dot.on i { background: var(--navy); box-shadow: 0 0 0 4px rgba(201, 238, 74, .9); transform: scale(1.3); }
 .ml-nav { display: flex; gap: 10px; }
@@ -436,3 +436,10 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 
 .db-tag.off { background: #fdecec; color: #b3261e; }
 .db-card.self .db-body { opacity: .55; }
+
+/* 선 누르면 지우기 */
+.dv-lines .dv-hit, .pv-svg .dv-hit { pointer-events: stroke; cursor: pointer; }
+.dv-lines, .pv-svg { pointer-events: none; }
+
+.pv-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.5px solid rgba(74,35,145,.28); background: transparent; }
+.pv-dot:hover { border-color: var(--navy); }

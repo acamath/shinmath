@@ -436,7 +436,7 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
             _sm.append(r)
     small = _sm
     graphics = graphics + list(extra_graphic) + [pymupdf.Rect(px - 3, py - 3, px + 3, py + 3) for px, py in points]
-    lines = lines_of(body)
+    lines = [l for l in lines_of(body) if not re.fullmatch(r'(시험에|꼭|나오는|잘|틀리는|문제|\s)+', ''.join(s_['t'] for s_ in l['items']))]
     for l in lines:
         l['top'], l['bot'] = line_box(l)
 
@@ -448,12 +448,23 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
     for l in lines:
         g = any(overlaps(l['top'], l['bot'], r.y0, r.y1) and overlaps(l['items'][0]['bbox'][0], l['items'][-1]['bbox'][2], r.x0, r.x1, 30) for r in graphics)
         gline.append(g)
-    # 띠 만들기: 그림 사각형 + 그림 줄
-    spans_y = [(r.y0, r.y1) for r in graphics] + [(l['top'], l['bot']) for l, g in zip(lines, gline) if g]
+    # 네모 칸만 늘어선 줄(그림 아래 답 칸 줄)은 위 그림과 한 띠로 → 칸이 그림과 줄이 맞음
+    rowbox = []
+    for k, l in enumerate(lines):
+        cy = (l['top'] + l['bot']) / 2
+        nb = sum(1 for r in small if abs((r.y0 + r.y1) / 2 - cy) < 8) + sum(1 for bl in blanks if abs(bl['oy'] - l['oy']) < 8)
+        txt = re.sub(r'[\d\s□]', '', ''.join(s_['t'] for s_ in l['items']))
+        if nb >= 2 and len(txt) <= 2:
+            ys = [r.y0 for r in small if abs((r.y0 + r.y1) / 2 - cy) < 8] + [l['top']]
+            ye = [r.y1 for r in small if abs((r.y0 + r.y1) / 2 - cy) < 8] + [l['bot']]
+            rowbox.append((min(ys), max(ye)))
+            gline[k] = True
+    spans_y = [(r.y0, r.y1) for r in graphics] + [(l['top'], l['bot']) for l, g in zip(lines, gline) if g] + rowbox
     spans_y.sort()
     bands = []
     for a, b in spans_y:
-        if bands and a <= bands[-1][1] + 3:
+        near_row = any(abs(a - r0) < 0.5 for r0, _ in rowbox)
+        if bands and a <= bands[-1][1] + (35 if near_row else 3):
             bands[-1][1] = max(bands[-1][1], b)
         else:
             bands.append([a, b])
@@ -538,10 +549,15 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
         sizes = sorted(s_['size'] for s_ in flat if s_['size'] >= 8)
         norm = sizes[len(sizes) // 2] if sizes else None
         mk = []
-        svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm, mk)
-        if len(svg) > 120000:  # 선이 너무 많은 그림은 깨끗한 사진으로
+        raster = False
+        if imgs:  # 삽화가 든 복잡한 그림은 책 그림 그대로(정답 지운 것)
             svg = band_svg(bx0, a, bx1, b, [], [pymupdf_rect(bx0, a, bx1, b)], clean, S, [])
-            mk = []
+            raster = True
+        else:
+            svg = band_svg(bx0, a, bx1, b, drawn, imgs, clean, S, texts, norm, mk)
+        if len(svg) > 120000 and not raster:  # 선이 너무 많은 그림도 그대로
+            svg = band_svg(bx0, a, bx1, b, [], [pymupdf_rect(bx0, a, bx1, b)], clean, S, [])
+            mk = []; raster = True
         W, H = bx1 - bx0, b - a
         for i, rx0, ry0, rx1, ry1 in bb:
             blank_pos[i] = {'band': len(svgs), 'x': round((rx0 - bx0) / W * 100, 2), 'y': round((ry0 - a) / H * 100, 2),
@@ -551,6 +567,8 @@ def build(body, blanks, drawings, images, x0, x1, y0, y1, clean, S, lines_of, ex
                 point_pos[k2] = {'band': len(svgs), 'x': round((px - bx0) / W * 100, 2), 'y': round((py - a) / H * 100, 2)}
         blk = {'t': 'svg', 'i': len(svgs), 'ratio': round(W / H, 4), 'wpt': round(W, 1), 'fs': round(norm or 12.9, 1),
                'left': round((bx0 - x0) / (x1 - x0) * 100, 2)}
+        if raster:
+            blk['raster'] = True
         if len(mk) >= 2:
             blk['marks'] = [{'m': c, 'x': round((mx - bx0) / W * 100, 2), 'y': round((my - a) / H * 100, 2)} for c, mx, my in mk]
         blocks.append((a, blk))

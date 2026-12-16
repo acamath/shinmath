@@ -9,7 +9,7 @@ type Props = {
   onFocus: (i: number) => void;
   marks?: boolean[];
   locked: boolean;
-  match?: { pairs: [number, number][]; pick: number | null; tap: (i: number) => void; color: string };
+  match?: { pairs: [number, number][]; pick: number | null; tap: (i: number) => void; color: string; remove?: (j: number) => void };
   figPick?: boolean; // 그림 속 번호를 눌러 빈칸 0에 넣음
 };
 
@@ -100,7 +100,7 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
         band++;
         const me = band;
         return (
-          <div key={k} className="dv-fig" style={{ width: `min(100%, ${((b.wpt / (b.fs ?? 12.9)) * 1.25).toFixed(2)}em)`, marginLeft: `${Math.min(b.left, 20)}%` }}>
+          <div key={k} className="dv-fig" style={{ width: `min(100%, ${((b.wpt / (b.fs ?? 12.9)) * (b.raster ? 1 : 1.25)).toFixed(2)}em)`, marginLeft: `${Math.min(b.left, 20)}%` }}>
             <div dangerouslySetInnerHTML={{ __html: b.svg }} />
             {b.marks?.map((m, j) => {
               const on = props.figPick && props.values[0] === m.m;
@@ -117,7 +117,15 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
                 <svg className="dv-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
                   {props.match.pairs.map(([a, c], j) => {
                     const A = props.p.dots![a], C = props.p.dots![c];
-                    return <line key={j} x1={A.x} y1={A.y} x2={C.x} y2={C.y} stroke={props.match!.color} vectorEffect="non-scaling-stroke" style={{ strokeWidth: 2.5 }} />;
+                    return (
+                      <g key={j}>
+                        <line x1={A.x} y1={A.y} x2={C.x} y2={C.y} stroke={props.match!.color} vectorEffect="non-scaling-stroke" style={{ strokeWidth: 2.5 }} />
+                        {!props.locked && props.match!.remove && (
+                          <line className="dv-hit" x1={A.x} y1={A.y} x2={C.x} y2={C.y} stroke="transparent" vectorEffect="non-scaling-stroke"
+                            style={{ strokeWidth: 16 }} onClick={() => props.match!.remove!(j)}><title>눌러서 선 지우기</title></line>
+                        )}
+                      </g>
+                    );
                   })}
                 </svg>
                 {props.p.dots.map((d, j) => (
@@ -129,8 +137,10 @@ function Blocks({ doc, bandBase, ...props }: Props & { doc: DocBlock[]; bandBase
             {props.p.blanks.map((bl, i) =>
               bl.pos && 'band' in bl.pos && bl.pos.band === me ? (
                 <BlankInput key={i} i={i} {...props} className=" ov"
-                  style={{ left: `${bl.pos.x + bl.pos.w / 2}%`, top: `${bl.pos.y + bl.pos.h / 2}%`,
-                    width: `min(${bl.pos.w}%, ${Math.max(2.2, bl.len * 0.7 + 1.2)}em)`, height: `min(${bl.pos.h}%, 1.8em)` }} />
+                  style={b.raster
+                    ? { left: `${bl.pos.x + bl.pos.w / 2}%`, top: `${bl.pos.y + bl.pos.h / 2}%`, width: `${bl.pos.w}%`, height: `${bl.pos.h}%` }
+                    : { left: `${bl.pos.x + bl.pos.w / 2}%`, top: `${bl.pos.y + bl.pos.h / 2}%`,
+                      width: `min(${bl.pos.w}%, ${Math.max(1.6, bl.len * 0.55 + 1)}em)`, height: `min(${bl.pos.h}%, 1.35em)` }} />
               ) : null,
             )}
           </div>

@@ -54,7 +54,7 @@ export default function ProblemView({
       <div className="pv">
         <DocView p={{ ...p, doc: pr.doc }} values={answer.blanks} locked={locked} marks={result?.blanks} onFocus={setFocus} setValue={setValue}
           figPick={pr.figChoice}
-          match={p.mode === 'match' && p.dots ? { pairs: answer.pairs, pick, tap: tapAnchor, color: result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391' } : undefined} />
+          match={p.mode === 'match' && p.dots ? { pairs: answer.pairs, pick, tap: tapAnchor, remove: (j: number) => setAnswer({ ...answer, pairs: answer.pairs.filter((_, k) => k !== j) }), color: result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391' } : undefined} />
         {pr.choices && (
           <div className={`ml-choices c${pr.cols}`} role="radiogroup" aria-label="선지">
             {pr.choices.map((o, k) => {
@@ -156,9 +156,16 @@ export default function ProblemView({
         {p.mode === 'match' && (
           <svg className="pv-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
             {answer.pairs.map(([a, b], k) => (
-              <line key={k} x1={p.anchors[a][0]} y1={p.anchors[a][1]} x2={p.anchors[b][0]} y2={p.anchors[b][1]}
-                stroke={result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391'} strokeWidth={0.8} vectorEffect="non-scaling-stroke"
-                style={{ strokeWidth: 3 }} />
+              <g key={k}>
+                <line x1={p.anchors[a][0]} y1={p.anchors[a][1]} x2={p.anchors[b][0]} y2={p.anchors[b][1]}
+                  stroke={result ? (result.correct ? '#1a8f3c' : '#d62828') : '#4a2391'} strokeWidth={0.8} vectorEffect="non-scaling-stroke"
+                  style={{ strokeWidth: 3 }} />
+                {!locked && (
+                  <line className="dv-hit" x1={p.anchors[a][0]} y1={p.anchors[a][1]} x2={p.anchors[b][0]} y2={p.anchors[b][1]} stroke="transparent"
+                    vectorEffect="non-scaling-stroke" style={{ strokeWidth: 16 }}
+                    onClick={() => setAnswer({ ...answer, pairs: answer.pairs.filter((_, j) => j !== k) })} />
+                )}
+              </g>
             ))}
           </svg>
         )}

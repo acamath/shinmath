@@ -295,6 +295,22 @@ def main(pdf, outdir, gt, bookname, code):
                         if a != b:
                             pairs.append(sorted([a, b]))
                     match = {'anchors': anchors, 'pairs': pairs}
+                    # 정답 선 끝만 점이 되면 답이 드러남 → 책에 찍힌 모든 점을 후보로
+                    cands = []
+                    for d in alld:
+                        r = d['rect']; f = d.get('fill')
+                        if not inr(tuple(r)) or not f or max(f[:3]) > 0.4 or tuple(round(v, 2) for v in f[:3]) == (1.0, 0.0, 1.0):
+                            continue
+                        if 1.5 <= r.width <= 9 and 1.5 <= r.height <= 9 and abs(r.width - r.height) < 1.5 and any(it[0] == 'c' for it in d['items']):
+                            c = ((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2)
+                            if not any(abs(c[0] - q[0]) < 2 and abs(c[1] - q[1]) < 2 for q in cands):
+                                cands.append(c)
+                    near = []
+                    for ax, ay in anchors:
+                        k = min(range(len(cands)), key=lambda k: (cands[k][0] - ax) ** 2 + (cands[k][1] - ay) ** 2) if cands else None
+                        near.append(k if k is not None and (cands[k][0] - ax) ** 2 + (cands[k][1] - ay) ** 2 < 64 else None)
+                    if cands and None not in near and len(cands) > len(set(near)) - 1 and len(cands) <= 40:
+                        match = {'anchors': cands, 'pairs': [sorted([near[a], near[b]]) for a, b in pairs if near[a] != near[b]]}
                 # ○표 하기: 괄호 ( ) 여러 개 중 선생님 동그라미가 들어간 곳이 정답
                 choice = None
                 if '표' in body_text and not blanks:
