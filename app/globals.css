@@ -518,3 +518,10 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .trash-link a { color: var(--muted); text-decoration: none; }
 .badge.link { text-decoration: none; cursor: pointer; }
 .badge.link:hover { filter: brightness(.95); text-decoration: underline; }
+.mfa-steps { max-width: 360px; margin: 0 auto 16px; padding-left: 20px; line-height: 1.8; }
+.mfa-qr { text-align: center; margin: 0 auto 18px; }
+.mfa-qr img { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.mfa-qr details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.mfa-qr code { display: inline-block; word-break: break-all; background: var(--navy-soft); padding: 6px 10px; border-radius: 8px; font-size: 14px; color: var(--ink); }
+.mfa-form { max-width: 320px; margin: 0 auto; }
+.mfa-code { text-align: center; font-size: 28px !important; letter-spacing: .4em; }
