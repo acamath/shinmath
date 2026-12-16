@@ -69,7 +69,7 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
               <td>{r.grade}</td>
               <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
               <td>{r.school}</td>
-              <td>{trash ? <span className="muted">{r.left}일 후</span> : <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>}</td>
+              <td>{trash ? <span className="muted">{r.left}일 후</span> : <Link href={`/admin/inquiries/${r.id}`} className={`badge link ${r.status === '신규' ? 'new' : ''}`}>{r.status}</Link>}</td>
             </tr>
           ))}
         </tbody>

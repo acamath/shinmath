@@ -9,6 +9,11 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const admin = (await requireAdmin())!;
   const { data: r } = await admin.supabase.from('inquiries').select('*').eq('id', id).maybeSingle();
   if (!r) notFound();
+  // 처음 열어 보면 '신규' → '확인함' (새 신청 알림이 사라짐)
+  if (r.status === '신규') {
+    await admin.supabase.from('inquiries').update({ status: '확인함' }).eq('id', r.id);
+    r.status = '확인함';
+  }
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
 
   return (

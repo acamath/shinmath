@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Header from '../header';
-import { requireAdmin } from '@/lib/supabase-server';
+import { adminGate } from '@/lib/supabase-server';
 import { signOut } from '../login/actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  const admin = await adminGate();
+  if (admin.state === 'mfa') redirect('/login/mfa');
+  if (admin.state !== 'ok') redirect('/login');
   await admin.supabase.rpc('purge_deleted_inquiries'); // 휴지통 30일 지난 것 완전 삭제
   const { count } = await admin.supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', '신규').is('deleted_at', null);
   return (
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </Header>
       {count ? (
         <Link href={`/admin?s=${encodeURIComponent('신규')}`} className="notice no-print">
-          🔔 아직 확인하지 않은 새 상담 신청이 <b>{count}건</b> 있습니다. 연락 후 상태를 &lsquo;연락함&rsquo;으로 바꾸면 이 알림이 사라집니다.
+          🔔 아직 확인하지 않은 새 상담 신청이 <b>{count}건</b> 있습니다. 상태를 눌러 내용을 열어 보면 이 알림이 사라집니다.
         </Link>
       ) : null}
       {children}

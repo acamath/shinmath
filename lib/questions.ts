@@ -48,4 +48,4 @@ export function formatHistory(items: string[]) {
 
 export const CONSENT_TEXT = '상담을 위해 학생 이름·학년·학교, 학부모 연락처를 받고, 상담이 끝나면 1년 안에 삭제합니다.';
 
-export const STATUSES = ['신규', '연락함', '상담완료', '등록', '보류'] as const;
+export const STATUSES = ['신규', '확인함', '연락함', '상담완료', '등록', '보류'] as const;
