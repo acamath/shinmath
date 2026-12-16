@@ -12,7 +12,7 @@ export default async function Db({ searchParams }: { searchParams: Promise<Sp> }
   const sp = await searchParams;
   const st = sp.st && STATUS[sp.st] ? sp.st : 'all';
   const q = (sp.q ?? '').trim().slice(0, 40);
-  const { data: sets } = await supabase.from('problem_sets').select('grade, term, unit_no, unit, kind, n').limit(5000);
+  const { data: sets } = await supabase.from('problem_sets').select('grade, term, unit_no, unit, kind, n, auto_n').limit(5000);
   // 학년·학기 → 단원
   const tree = new Map<string, Map<number, { unit: string; n: number }>>();
   for (const s of sets ?? []) {
@@ -21,13 +21,13 @@ export default async function Db({ searchParams }: { searchParams: Promise<Sp> }
     const m = tree.get(k)!;
     const unit = s.kind === 'final' ? '학업 성취도 평가' : String(s.unit).replace(/\s*:\s*$/, '');
     const v = m.get(s.unit_no) ?? { unit, n: 0 };
-    v.n += s.n; m.set(s.unit_no, v);
+    v.n += s.auto_n ?? s.n; m.set(s.unit_no, v);
   }
   const keys = [...tree.keys()].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
   const g = sp.g && tree.has(sp.g) ? sp.g : keys[0];
   const u = sp.u ? Number(sp.u) : null;
 
-  let qr = supabase.from('problems').select('*').order('id').limit(400);
+  let qr = supabase.from('problems').select('*').neq('mode', 'self').order('id').limit(400); // 자기채점은 나중에
   if (q) qr = qr.or(`text.ilike.%${q.replace(/[%,()]/g, '')}%,id.ilike.%${q.replace(/[%,()]/g, '')}%`);
   else if (g) {
     const [gg, tt] = g.split('|');
