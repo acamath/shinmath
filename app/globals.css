@@ -450,3 +450,9 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .home-btn:hover { background: #e2e5e9; }
 .home-btn.soft { background: #eceef1; color: #1f2229; border-color: #e2e5e9; }
 .home-btn.soft:hover { background: #e2e5e9; }
+
+/* 연락처: 010 - [    ] - [    ] */
+.phone3 { display: flex; align-items: center; gap: 8px; }
+.phone3 b { font-weight: 400; font-size: 18px; padding: 0 2px; }
+.phone3 i { font-style: normal; color: #888; }
+.phone3 input { width: 5.2em; text-align: center; letter-spacing: .08em; font-size: 18px; }

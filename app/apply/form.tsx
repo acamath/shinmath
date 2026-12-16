@@ -3,21 +3,15 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { QUESTIONS, CONSENT_TEXT, GRADES, STUDY_KINDS, TARGET_YEAR, schoolSuffix } from '@/lib/questions';
 import { submitInquiry, type SubmitState } from './actions';
 
-/** 숫자만 받아 010-1234-5678 꼴로 (하이픈 자동) */
-function fmtPhone(v: string, prev = '') {
-  const d = v.replace(/\D/g, '').slice(0, 11);
-  const grow = v.length > prev.length; // 지울 때는 끝 하이픈을 다시 붙이지 않음
-  if (d.length <= 3) return d.length === 3 && grow ? d + '-' : d;
-  if (d.length <= 7) return `${d.slice(0, 3)}-${d.slice(3)}${d.length === 7 && grow ? '-' : ''}`;
-  return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
-}
 
 type Edit = 'name' | 'grade' | 'school' | null;
 const gradeNum = (g: string) => g.slice(1); // 초4 → 4
 
 export default function ApplyForm() {
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitInquiry, {});
-  const [phone, setPhone] = useState('010-');
+  const [ph, setPh] = useState(['', '']);
+  const p1 = useRef<HTMLInputElement>(null);
+  const p2 = useRef<HTMLInputElement>(null);
   const [name, setName] = useState('');
   const [grade, setGrade] = useState('');
   const [school, setSchool] = useState('');
@@ -162,8 +156,16 @@ export default function ApplyForm() {
               return (
                 <label className="field" key={q.id}>
                   <span className="label">{q.label}</span>
-                  <input type="tel" name={q.id} required maxLength={13} inputMode="numeric" autoComplete="tel"
-                    value={phone} onChange={(e) => setPhone(fmtPhone(e.target.value, phone))} />
+                  <span className="phone3">
+                    <b>010</b><i>-</i>
+                    <input ref={p1} type="text" required minLength={3} maxLength={4} inputMode="numeric" pattern="[0-9]{3,4}" aria-label="가운데 네 자리"
+                      value={ph[0]} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 4); setPh([v, ph[1]]); if (v.length === 4) p2.current?.focus(); }} />
+                    <i>-</i>
+                    <input ref={p2} type="text" required minLength={4} maxLength={4} inputMode="numeric" pattern="[0-9]{4}" aria-label="끝 네 자리"
+                      value={ph[1]} onChange={(e) => setPh([ph[0], e.target.value.replace(/\D/g, '').slice(0, 4)])}
+                      onKeyDown={(e) => { if (e.key === 'Backspace' && !ph[1]) p1.current?.focus(); }} />
+                    <input type="hidden" name={q.id} value={`010-${ph[0]}-${ph[1]}`} />
+                  </span>
                 </label>
               );
             return null;
