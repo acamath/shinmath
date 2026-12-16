@@ -45,7 +45,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
 
       <form className="no-print" action={deleteInquiry} style={{ marginTop: 28 }}>
         <input type="hidden" name="id" value={r.id} />
-        <p className="muted">학부모가 삭제를 요청하거나 보관 기간이 지나면 지워 주세요.</p>
+        <p className="muted">삭제하면 휴지통에 30일 동안 보관된 뒤 자동으로 완전히 지워집니다.</p>
         <button className="btn ghost small" style={{ color: 'var(--danger)' }}>이 신청 삭제</button>
       </form>
     </>

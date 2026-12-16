@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { deleteInquiries } from './inquiries/[id]/actions';
+import { deleteInquiries, purgeInquiries, restoreInquiries } from './inquiries/[id]/actions';
 
-export type InquiryRow = { id: string; created: string; student_name: string; grade: string; parent_phone: string; school: string; status: string };
+export type InquiryRow = { id: string; created: string; student_name: string; grade: string; parent_phone: string; school: string; status: string; left?: number };
 
-export default function InquiryList({ rows }: { rows: InquiryRow[] }) {
+/** trash = 휴지통 화면 (되살리기 / 완전 삭제) */
+export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[]; trash?: boolean }) {
   const [sel, setSel] = useState<Set<string>>(new Set());
   const toggle = (id: string) => {
     const next = new Set(sel);
@@ -19,11 +20,18 @@ export default function InquiryList({ rows }: { rows: InquiryRow[] }) {
   return (
     <form
       action={async (fd) => {
-        await deleteInquiries(fd);
+        if (fd.get('do') === 'restore') await restoreInquiries(fd);
+        else if (trash) await purgeInquiries(fd);
+        else await deleteInquiries(fd);
         setSel(new Set());
       }}
       onSubmit={(e) => {
-        if (!confirm(`선택한 ${sel.size}건을 삭제할까요? 되돌릴 수 없습니다.`)) e.preventDefault();
+        const btn = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+        if (btn?.value === 'restore') return;
+        const msg = trash
+          ? `선택한 ${sel.size}건을 완전히 삭제할까요? 되돌릴 수 없습니다.`
+          : `선택한 ${sel.size}건을 삭제할까요? 휴지통에 30일 동안 보관됩니다.`;
+        if (!confirm(msg)) e.preventDefault();
       }}
     >
       {[...sel].map((id) => (
@@ -33,16 +41,23 @@ export default function InquiryList({ rows }: { rows: InquiryRow[] }) {
         <label className="check-all">
           <input type="checkbox" checked={all} onChange={toggleAll} /> 전체 선택
         </label>
-        <button className="btn ghost small danger" disabled={sel.size === 0}>
-          선택 삭제{sel.size ? ` (${sel.size})` : ''}
-        </button>
+        <span className="row" style={{ gap: 8 }}>
+          {trash && (
+            <button className="btn ghost small" name="do" value="restore" disabled={sel.size === 0}>
+              되살리기{sel.size ? ` (${sel.size})` : ''}
+            </button>
+          )}
+          <button className="btn ghost small danger" name="do" value="delete" disabled={sel.size === 0}>
+            {trash ? '완전 삭제' : '선택 삭제'}{sel.size ? ` (${sel.size})` : ''}
+          </button>
+        </span>
       </div>
 
       <table className="table responsive">
         <thead>
           <tr>
             <th className="chk"><input type="checkbox" checked={all} onChange={toggleAll} aria-label="전체 선택" /></th>
-            <th>접수</th><th>학생</th><th>2027 학년</th><th>연락처</th><th>학교</th><th>상태</th>
+            <th>접수</th><th>학생</th><th>2027 학년</th><th>연락처</th><th>학교</th><th>{trash ? '자동 삭제' : '상태'}</th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +69,7 @@ export default function InquiryList({ rows }: { rows: InquiryRow[] }) {
               <td>{r.grade}</td>
               <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
               <td>{r.school}</td>
-              <td><span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span></td>
+              <td>{trash ? <span className="muted">{r.left}일 후</span> : <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>}</td>
             </tr>
           ))}
         </tbody>
@@ -67,7 +82,7 @@ export default function InquiryList({ rows }: { rows: InquiryRow[] }) {
             <Link href={`/admin/inquiries/${r.id}`}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
                 <h2>{r.student_name} · {r.grade}</h2>
-                <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>
+                {trash ? <span className="muted">{r.left}일 후 삭제</span> : <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>}
               </div>
               <p>{r.created} · {r.parent_phone}</p>
             </Link>
