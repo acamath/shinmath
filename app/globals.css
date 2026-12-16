@@ -528,3 +528,38 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .otp-box { width: 44px !important; height: 52px; padding: 0 !important; text-align: center; font-size: 24px !important; font-weight: 700; border: 1.5px solid var(--line); border-radius: 10px; }
 .otp-box:focus { border-color: #4a2391; outline: none; box-shadow: 0 0 0 3px rgba(74,35,145,.12); }
 .mfa-mobile { margin: 10px 0 0; }
+
+/* 상담 예약 달력 */
+.cal-wrap { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .cal-wrap { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+.cal { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.cal-head { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 10px; font-size: 18px; }
+.cal-head a { font-size: 24px; color: var(--navy); text-decoration: none; padding: 0 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-w { text-align: center; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.cal-w.sun, .cal-d.sun .n { color: #d33; }
+.cal-w.sat, .cal-d.sat .n { color: #4a2391; }
+.cal-d { min-height: 74px; border-radius: 8px; background: #f7f5fb; padding: 5px; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.cal-d.empty { background: transparent; }
+.cal-d .n { font-size: 13px; font-weight: 700; }
+.cal-d.today { box-shadow: inset 0 0 0 2px #c9ee4a; }
+.cal-d.on { background: #efe9f8; box-shadow: inset 0 0 0 2px #4a2391; }
+.cal-b { font-size: 11.5px; background: #4a2391; color: #fff; border-radius: 5px; padding: 2px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slots { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.slots h2 { margin: 0 0 10px; font-size: 18px; color: var(--navy); }
+.slot-list { list-style: none; margin: 0; padding: 0; }
+.slot-list li { display: flex; align-items: center; gap: 12px; min-height: 40px; border-top: 1px solid #f0edf5; }
+.slot-list li:nth-child(even) { background: #fbfafd; }
+.slot-list .t { width: 74px; flex: none; font-size: 13px; color: var(--muted); padding-left: 4px; }
+.slot-list .free { flex: 1; color: #b9b1c9; text-decoration: none; font-size: 18px; padding: 6px 0; }
+.slot-list .free:hover { color: var(--navy); }
+.slot-list li.booked { background: #f0eafa; border-left: 4px solid #4a2391; align-items: flex-start; padding: 8px 0; }
+.slot-list .who { flex: 1; font-size: 14px; }
+.slot-list .who p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.slot-list .who .len { color: var(--muted); font-size: 12.5px; }
+.slot-list .who form { margin-top: 6px; }
+.slot-form { display: grid; gap: 8px; background: #f7f5fb; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.slot-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.slot-form input, .slot-form select, .slot-form textarea { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.slot-when { margin: 0; font-weight: 700; color: var(--navy); }
+.slot-actions { display: flex; gap: 8px; }
