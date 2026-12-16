@@ -4,7 +4,7 @@ import { supabaseAdmin } from './supabase-admin';
 const MAX_FAILS = 5;
 const LOCK_MIN = 15;
 
-/** 원장님(관리자) 계정과, 등록된 인증 앱(검증 완료)이 있는지 */
+/** 원장님(관리자) 계정과, 등록된 Authenticator 앱(검증 완료)이 있는지 */
 export async function findAdmin() {
   const db = supabaseAdmin();
   const { data: p } = await db.from('profiles').select('id').eq('role', 'admin').order('created_at').limit(1).maybeSingle();
