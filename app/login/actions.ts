@@ -14,13 +14,13 @@ export async function signIn(_prev: { error?: string }, form: FormData) {
 }
 
 /** Authenticator 앱 6자리 코드 확인 (처음 등록할 때도 같음) */
-export async function verifyMfa(_prev: { error?: string }, form: FormData) {
+export async function verifyMfa(_prev: { error?: string; at?: number }, form: FormData) {
   const supabase = await supabaseServer();
   const factorId = String(form.get('factorId') ?? '');
   const code = String(form.get('code') ?? '').replace(/\D/g, '');
   if (code.length !== 6) return { error: '6자리 숫자를 입력해 주세요.' };
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
-  if (error) return { error: '코드가 맞지 않습니다. Authenticator 앱의 새 숫자로 다시 입력해 주세요.' };
+  if (error) return { error: '틀렸습니다', at: Date.now() };
   redirect('/admin');
 }
 
@@ -31,7 +31,7 @@ export async function signOut() {
 }
 
 /** Authenticator 앱 6자리 숫자만으로 원장님 계정 로그인 (Authenticator 앱 등록 후) */
-export async function signInWithCode(_prev: { error?: string }, form: FormData) {
+export async function signInWithCode(_prev: { error?: string; at?: number }, form: FormData) {
   const code = String(form.get('code') ?? '').replace(/\D/g, '');
   if (code.length !== 6) return { error: '6자리 숫자를 입력해 주세요.' };
   const admin = await findAdmin();
@@ -49,7 +49,7 @@ export async function signInWithCode(_prev: { error?: string }, form: FormData) 
   if (error) {
     await supabase.auth.signOut();
     const r = await recordResult(admin, false);
-    return { error: r.locked ? '여러 번 틀려서 15분 동안 잠겼습니다.' : `숫자가 맞지 않습니다. (${r.left}번 더 틀리면 15분 잠김)` };
+    return { error: r.locked ? '여러 번 틀려서 15분 동안 잠겼습니다.' : '틀렸습니다', at: Date.now() };
   }
   await recordResult(admin, true);
   redirect('/admin');
