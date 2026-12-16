@@ -456,3 +456,32 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .phone3 b { font-weight: 400; font-size: 18px; padding: 0 2px; }
 .phone3 i { font-style: normal; color: #888; }
 .phone3 input { width: 5.2em; text-align: center; letter-spacing: .08em; font-size: 18px; }
+
+/* 시간표 · 수강료 (/schedule) */
+.sched h1.page { margin-top: 8px; }
+.sched .fee-title { margin-top: 40px; }
+.tt, .fee { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+.tt th, .tt td, .fee th, .fee td { padding: 12px 6px; text-align: center; }
+.tt thead th, .fee thead th { background: var(--navy); color: #fff; font-family: var(--font-display), sans-serif; font-weight: 400; font-size: 18px; padding: 10px 6px; }
+.tt tbody tr:nth-child(even), .fee tbody tr:nth-child(even) { background: #f6f2fc; }
+.tt .time { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; line-height: 1.35; width: 22%; }
+.tt .time span { display: block; }
+.tt .g { display: inline-block; min-width: 44px; padding: 4px 8px; border-radius: 999px; font-family: var(--font-display), sans-serif; font-size: 18px; color: var(--navy); background: var(--navy-soft); }
+.tt .g1, .tt .g2, .tt .g3 { background: #eef9cc; color: #3d5200; }
+.fee td { font-size: 16px; }
+.fee td small { display: block; font-size: 12px; color: var(--muted); }
+.fee .won { font-family: var(--font-display), sans-serif; font-size: 21px; color: var(--navy); white-space: nowrap; }
+.sched-note { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+@media (max-width: 420px) {
+  .tt th, .tt td { padding: 10px 2px; }
+  .tt .g { min-width: 0; padding: 3px 6px; font-size: 16px; }
+  .tt .time { font-size: 11px; }
+}
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body { background: #fff; }
+  .sched { max-width: none; padding: 0; }
+  .sched, .sched * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sched .brand small.swap > span { animation: none; }
+  .sched .brand small.swap > .b { opacity: 0; }
+}
