@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { GRADES, STUDY_KINDS, SEMESTERS } from '@/lib/questions';
 
 /** '현재까지 했던 수학공부' 표 (상담 질문지·무료수업 신청 공용) */
-export default function HistoryPick({ label }: { label: string }) {
-  const [hist, setHist] = useState<Set<string>>(new Set());
+export default function HistoryPick({ label, initial, readOnly }: { label: string; initial?: string[]; readOnly?: boolean }) {
+  const [hist, setHist] = useState<Set<string>>(new Set(initial));
   // 체크하면 같은 과목의 앞 학년·학기도 모두 체크, 체크된 칸을 누르면 그 칸만 해제
   const toggleHist = (gi: number, k: string, si: number) => {
+    if (readOnly) return;
     const key = `${GRADES[gi]} ${k} ${SEMESTERS[si]}`;
     const next = new Set(hist);
     if (next.has(key)) next.delete(key);
@@ -31,7 +32,7 @@ export default function HistoryPick({ label }: { label: string }) {
                   const v = `${g} ${k} ${sem}`;
                   return (
                     <label key={sem}>
-                      <input type="checkbox" name="history" value={v} aria-label={`${g} ${k} ${sem}학기`}
+                      <input type="checkbox" name={readOnly ? undefined : 'history'} tabIndex={readOnly ? -1 : undefined} value={v} aria-label={`${g} ${k} ${sem}학기`}
                         checked={hist.has(v)} onChange={() => toggleHist(gi, k, si)} />
                       <span className="dot" />
                     </label>
