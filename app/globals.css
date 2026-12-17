@@ -567,3 +567,13 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .home-foot { text-align: right; margin: 40px 0 0; }
 .back-home { display: inline-block; padding: 9px 18px; border-radius: 999px; background: #eceef1; border: 1px solid #e2e5e9; color: #1f2229; font-family: var(--font-display), sans-serif; font-size: 15px; text-decoration: none; }
 .back-home:hover { background: #e2e5e9; }
+
+/* 12월 무료수업 시간표 */
+.free-pick { max-width: 420px; }
+.free-pick .r { grid-template-columns: 56px repeat(5, 1fr); }
+.free-pick .r.sub { font-size: 11px; }
+.free-slots { border-collapse: collapse; font-size: 14px; background: #fff; }
+.free-slots th, .free-slots td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.free-slots th { background: var(--navy); color: #fff; font-weight: 400; font-family: var(--font-display), sans-serif; }
+.free-slots td.t { font-weight: 700; color: var(--navy); white-space: nowrap; }
+.free-slots td span { display: block; white-space: nowrap; }

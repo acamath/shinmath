@@ -27,7 +27,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       {rows && rows.length === 0 && <p className="muted">아직 신청이 없습니다.</p>}
       {rows && rows.length > 0 && (
         <InquiryList
-          rows={rows.map((r) => ({ id: r.id, created: fmt(r.created_at), student_name: r.student_name, grade: r.grade, parent_phone: r.parent_phone, school: r.answers?.school ?? '', status: r.status }))}
+          rows={rows.map((r) => ({ id: r.id, created: fmt(r.created_at), student_name: r.student_name, grade: r.grade, parent_phone: r.parent_phone, school: r.answers?.kind ?? r.answers?.school ?? '', status: r.status }))}
         />
       )}
     </>
