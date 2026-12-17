@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
+import { formatFree } from '@/lib/free';
 import { updateInquiry, deleteInquiry } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +26,12 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
       <dl className="dl">
+        {answers.free && (
+          <>
+            <dt>{answers.kind ?? '무료수업'}</dt>
+            <dd>{formatFree(([] as string[]).concat(answers.free))}</dd>
+          </>
+        )}
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
           <div key={q.id} style={{ display: 'contents' }}>
             <dt>{q.label}</dt>

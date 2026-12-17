@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Header>
         <nav className="no-print">
           <Link href="/admin">상담 신청{count ? <span className="badge new" style={{ marginLeft: 6 }}>{count}</span> : null}</Link>
+          <Link href="/admin/free">무료수업</Link>
           <Link href="/admin/calendar">상담 예약</Link>
           <Link href="/admin/students">학생</Link>
           <Link href="/admin/assign">숙제 지정</Link>
