@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: '입학 상담 신청' };
 export default function ApplyPage() {
   return (
     <main className="wrap">
-      <Header />
+      <Header home />
       <h1 className="page">입학 상담 신청</h1>
       <ApplyForm />
     </main>

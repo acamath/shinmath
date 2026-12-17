@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: '시간표 및 수업료' };
 export default function SchedulePage() {
   return (
     <main className="wrap sched">
-      <Header />
+      <Header home />
       <ScheduleTables />
     </main>
   );
