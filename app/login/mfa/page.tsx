@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import Header from '../../header';
+import Header, { HomeFoot } from '../../header';
 import { supabaseServer } from '@/lib/supabase-server';
 import MfaForm from './form';
 
@@ -24,6 +24,7 @@ export default async function MfaPage() {
         <h1 className="page">관리자</h1>
         <p className="lead" style={{ textAlign: 'center' }}>휴대폰 Authenticator 앱에 보이는 <b>신수학</b> 6자리 숫자를 입력하세요.</p>
         <MfaForm factorId={verified.id} />
+        <HomeFoot />
       </main>
     );
   }
@@ -39,6 +40,7 @@ export default async function MfaPage() {
         <Header />
         <h1 className="page">관리자</h1>
         <p className="error">Authenticator 앱 등록을 시작하지 못했습니다: {error?.message}</p>
+        <HomeFoot />
       </main>
     );
   }
@@ -64,6 +66,7 @@ export default async function MfaPage() {
         </details>
       </div>
       <MfaForm factorId={enrolled.id} />
+      <HomeFoot />
     </main>
   );
 }
