@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import Header from '../header';
+import Header, { HomeFoot } from '../header';
 import { adminGate } from '@/lib/supabase-server';
 import { signOut } from '../login/actions';
 import { dayLabel, timeLabel, todayKST } from '@/lib/bookings';
@@ -46,6 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </Link>
       ) : null}
       {children}
+      <HomeFoot />
     </main>
   );
 }

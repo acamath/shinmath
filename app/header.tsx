@@ -14,3 +14,8 @@ export default function Header({ children }: { children?: React.ReactNode }) {
     </header>
   );
 }
+
+/** 페이지 맨 아래 오른쪽 '처음으로' 버튼 */
+export function HomeFoot() {
+  return <p className="home-foot no-print"><Link href="/" className="back-home">처음으로</Link></p>;
+}

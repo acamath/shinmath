@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Header from '../header';
+import Header, { HomeFoot } from '../header';
 import LoginForm from './form';
 import CodeForm from './code-form';
 import { findAdmin } from '@/lib/admin-code-login';
@@ -16,6 +16,7 @@ export default async function LoginPage() {
         <h1 className="page">관리자</h1>
         <p className="lead" style={{ textAlign: 'center' }}>Authenticator 앱의 <b>신수학</b> 6자리 숫자를 입력하세요.</p>
         <CodeForm />
+        <HomeFoot />
       </main>
     );
   }
@@ -26,6 +27,7 @@ export default async function LoginPage() {
       <h1 className="page">로그인</h1>
       <p className="lead">처음 한 번만 원장님 이메일과 비밀번호로 로그인한 뒤 Authenticator 앱을 등록합니다.</p>
       <LoginForm />
+      <HomeFoot />
     </main>
   );
 }

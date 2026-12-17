@@ -182,7 +182,7 @@ export default function ApplyForm() {
               return (
                 <label className="field" key={q.id}>
                   <span className="label">{q.label}</span>
-                  <textarea name={q.id} maxLength={2000} />
+                  <textarea name={q.id} maxLength={2000} placeholder={q.placeholder} />
                 </label>
               );
             if (q.type === 'tel')

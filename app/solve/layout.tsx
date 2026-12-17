@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Header from '../header';
+import Header, { HomeFoot } from '../header';
 
 export const metadata: Metadata = {
   title: { default: '신수학 문제풀이', template: '%s · 신수학 문제풀이' },
@@ -13,6 +13,7 @@ export default function SolveLayout({ children }: { children: React.ReactNode })
     <main className="wrap wide">
       <Header />
       {children}
+      <HomeFoot />
     </main>
   );
 }
