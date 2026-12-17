@@ -4,8 +4,8 @@ import { createPortal } from 'react-dom';
 import HistoryPick from '../apply/history-pick';
 import SlotPick from './slot-pick';
 
-// 예시: 홍길동, 2027년 초4, 22일 2:00~3:00 · 28일 4:00~4:30 · 30일 5:30~6:00, 초1~초3 교과
-const EX_SLOTS = { '12-22': [0, 1], '12-28': [4], '12-30': [7] };
+// 예시: 홍길동, 2027년 초4, 22일 2:00~3:00 · 28일 4:00~4:30 · 30일 5:00~5:30, 초1~초3 교과
+const EX_SLOTS = { '12-22': [0, 1], '12-28': [4], '12-30': [6] };
 const EX_HIST = ['초1', '초2', '초3'].flatMap((g) => [`${g} 교과 1`, `${g} 교과 2`]);
 
 export default function Example() {
