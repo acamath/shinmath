@@ -26,7 +26,7 @@ export const QUESTIONS: Question[] = [
   { id: 'history', label: '현재까지 했던 수학공부', type: 'history' },
   { id: 'course', label: '원하는 수업과정', type: 'course' },
   { id: 'parent_phone', label: '학부모 연락처', type: 'tel', required: true, placeholder: '010-0000-0000' },
-  { id: 'message', label: '선생님께 하고 싶은 말', type: 'textarea', placeholder: '아이의 성향, 걱정되는 점 등 편하게 적어 주세요' },
+  { id: 'message', label: '선생님께 하고 싶은 말', type: 'textarea', placeholder: '예) 대면상담하고 싶습니다. 2시~5시 사이에 잡아주세요.' },
 ];
 
 /** ['초3 교과 1', '초3 교과 2', '초3 사고력 1'] → '초3: 교과(1·2학기), 사고력(1학기)' (예전 '초3 교과' 형식도 그대로 표시) */
