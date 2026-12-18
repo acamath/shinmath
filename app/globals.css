@@ -585,3 +585,10 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .ex-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-family: var(--font-display), sans-serif; font-size: 20px; color: var(--navy); }
 .ex-top b { font-weight: 400; }
 .ex-body { display: grid; gap: 22px; }
+
+/* 첫 화면 무료수업 안내 */
+.free-note { margin-top: -24px; font-size: 16px; line-height: 1.7; color: #2a2533; word-break: keep-all; }
+.free-note p { margin: 0; }
+.free-note ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.free-note li { display: flex; gap: 10px; }
+.free-note li b { flex: none; color: var(--navy); font-weight: 700; }
