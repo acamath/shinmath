@@ -2,6 +2,7 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { GRADES, TARGET_YEAR } from '@/lib/questions';
 import SlotPick from './slot-pick';
+import { FREE_TIMES } from '@/lib/free';
 import HistoryPick from '../apply/history-pick';
 import { submitFree, type FreeState } from './actions';
 
@@ -26,7 +27,9 @@ export default function FreeForm() {
   const toggle = (day: string, i: number) => {
     const cur = slots[day] ?? [];
     let next: number[];
-    if (cur.includes(i)) next = cur.filter((x) => x !== i);
+    const last = FREE_TIMES.length - 1; // 5:30 칸은 5:00 시작 1시간의 뒤 30분으로만 (시작은 5시까지)
+    if (cur.includes(i)) next = i === last - 1 && cur.includes(last) ? [] : cur.filter((x) => x !== i);
+    else if (i === last) next = [last - 1, last];
     else if (cur.length === 1 && Math.abs(cur[0] - i) === 1) next = [cur[0], i].sort((a, b) => a - b);
     else next = [i];
     setSlots({ ...slots, [day]: next });

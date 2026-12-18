@@ -592,3 +592,4 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .free-note ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
 .free-note li { display: flex; gap: 10px; }
 .free-note li b { flex: none; color: var(--navy); font-weight: 700; }
+.home-btn.center { justify-content: center; }
