@@ -9,6 +9,7 @@ export default function Home() {
       <Header />
       <nav className="home-btns">
         <Link className="home-btn center" href="/free">12월 무료수업 신청</Link>
+        <Link className="home-btn center" href="/free/check">무료수업 신청 확인·변경</Link>
       </nav>
       <div className="free-note">
         <p>12월이 얼마 남지 않아, 며칠간 무료 수업을 열려고 합니다.</p>
