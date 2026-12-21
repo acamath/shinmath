@@ -593,3 +593,8 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .free-note li { display: flex; gap: 10px; }
 .free-note li b { flex: none; color: var(--navy); font-weight: 700; }
 .home-btn.center { justify-content: center; }
+
+/* 무료수업 신청 확인·변경 */
+.free-now { margin: -8px 0 0; font-size: 16px; color: #2a2533; word-break: keep-all; }
+.ok { color: #2e7d32; font-size: 15px; margin: 0; }
+.phone3 b.muted { color: #aaa; letter-spacing: .1em; font-size: 14px; }

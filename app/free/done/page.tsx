@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Header from '../../header';
 
 export default function Done() {
@@ -5,6 +6,7 @@ export default function Done() {
     <main className="wrap">
       <Header />
       <h1 className="page">무료수업 신청이 저장되었습니다</h1>
+      <p><Link href="/free/check">신청 시간 확인·변경</Link></p>
     </main>
   );
 }

@@ -29,3 +29,29 @@ export function formatFree(slots: string[]) {
     return `${d.label}(${d.dow}) ${ranges.map(([a, b]) => `${hm(a)}~${endOf(b)}`).join(', ')}`;
   }).filter(Boolean).join(', ');
 }
+
+/** 한 날짜에 30분(1칸) 또는 1시간(이어진 2칸). 붙은 칸을 누르면 1시간, 떨어진 칸을 누르면 그 칸으로 바뀜 */
+export function toggleSlot(slots: Record<string, number[]>, day: string, i: number) {
+  const cur = slots[day] ?? [];
+  let next: number[];
+  if (cur.includes(i)) next = cur.filter((x) => x !== i);
+  else if (cur.length === 1 && Math.abs(cur[0] - i) === 1) next = [cur[0], i].sort((a, b) => a - b);
+  else next = [i];
+  return { ...slots, [day]: next };
+}
+
+/** ['12-22 14:00', …] → { '12-22': [0], … } */
+export function toPicked(list: string[]) {
+  const out: Record<string, number[]> = {};
+  list.forEach((v) => {
+    const [d, t] = v.split(' ');
+    const i = FREE_TIMES.indexOf(t);
+    if (i >= 0 && FREE_DAYS.some((x) => x.key === d)) (out[d] ??= []).push(i);
+  });
+  Object.values(out).forEach((a) => a.sort((x, y) => x - y));
+  return out;
+}
+
+/** { '12-22': [0], … } → ['12-22 14:00', …] */
+export const fromPicked = (p: Record<string, number[]>) =>
+  FREE_DAYS.flatMap((d) => (p[d.key] ?? []).map((i) => `${d.key} ${FREE_TIMES[i]}`));
