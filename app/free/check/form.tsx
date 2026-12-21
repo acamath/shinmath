@@ -1,6 +1,6 @@
 'use client';
 import { useState, useTransition } from 'react';
-import { formatFree, fromPicked, toPicked, toggleSlot } from '@/lib/free';
+import { formatFreeLines, fromPicked, toPicked, toggleSlot } from '@/lib/free';
 import SlotPick from '../slot-pick';
 import HistoryPick from '../../apply/history-pick';
 import { lookupFree, saveFree } from './actions';
@@ -64,7 +64,7 @@ export default function CheckForm() {
       <p className="sentence fade">
         <span className="nw"><span className="tok">{found.name}</span> 학생의</span> <span className="nw">무료수업 시간</span>
       </p>
-      <p className="free-now">{formatFree(found.saved) || '없음'}</p>
+      <p className="free-now">{formatFreeLines(found.saved).map((l) => <span key={l}>{l}<br /></span>)}</p>
       <SlotPick slots={slots} onToggle={(d, i) => { setMsg(''); setSlots(toggleSlot(slots, d, i)); }} />
       <HistoryPick label="현재까지 했던 수학공부" initial={found.hist} onChange={(v) => { setMsg(''); setHist(v); }} />
       <label className="field">
