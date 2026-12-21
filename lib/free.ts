@@ -75,3 +75,8 @@ export function freeClassOf(history: string[] | undefined) {
   const name = (i: number) => (i < 6 ? `초${i + 1}` : i < 9 ? `중${i - 5}` : `고${i - 8}`);
   return { done, next: name(Math.min(g, 11)), rank: g };
 }
+
+/** 한국 시간 오늘 'MM-DD' */
+export const todayKST = (now = new Date()) => new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(5, 10);
+/** 수업 전날 자정(한국 시간)까지만 신청·변경 가능 */
+export const isOpenDay = (key: string, now = new Date()) => key > todayKST(now);
