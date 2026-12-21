@@ -58,3 +58,20 @@ export function toPicked(list: string[]) {
 /** { '12-22': [0], … } → ['12-22 14:00', …] */
 export const fromPicked = (p: Record<string, number[]>) =>
   FREE_DAYS.flatMap((d) => (p[d.key] ?? []).map((i) => `${d.key} ${FREE_TIMES[i]}`));
+
+/** 수학공부 표 값('초5 교과 1')에서 교과를 어디까지 했는지 → { done: '초6-2', next: '중1' } (학년 무관, 다음 학기 과정으로 반 구성) */
+export function freeClassOf(history: string[] | undefined) {
+  let best = -1;
+  let done = '';
+  (history ?? []).forEach((v) => {
+    const m = /^(초|중|고)(\d) 교과 ([12])$/.exec(v);
+    if (!m) return;
+    const ord = ({ 초: 0, 중: 6, 고: 9 } as Record<string, number>)[m[1]] * 2 + (Number(m[2]) - 1) * 2 + Number(m[3]);
+    if (ord > best) { best = ord; done = `${m[1]}${m[2]}-${m[3]}`; }
+  });
+  if (best < 0) return { done: '', next: '', rank: -1 };
+  // 다음 학기: best+1 → 학년 번호
+  const g = Math.floor(best / 2); // 0=초1 … 5=초6, 6=중1 …
+  const name = (i: number) => (i < 6 ? `초${i + 1}` : i < 9 ? `중${i - 5}` : `고${i - 8}`);
+  return { done, next: name(Math.min(g, 11)), rank: g };
+}
