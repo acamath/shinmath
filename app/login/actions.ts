@@ -1,7 +1,16 @@
 'use server';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { supabaseServer } from '@/lib/supabase-server';
 import { findAdmin, lockedMinutes, recordResult } from '@/lib/admin-code-login';
+
+/** 로그인 뒤 갈 곳: 로그인 전에 열려던 관리자 화면(있으면), 아니면 /admin */
+async function afterLogin() {
+  const jar = await cookies();
+  const to = jar.get('after_login')?.value ?? '';
+  jar.delete('after_login');
+  return /^\/admin(\/[\w\-/%]*)?$/.test(to) ? to : '/admin';
+}
 
 export async function signIn(_prev: { error?: string }, form: FormData) {
   const supabase = await supabaseServer();
@@ -21,7 +30,7 @@ export async function verifyMfa(_prev: { error?: string; at?: number }, form: Fo
   if (code.length !== 6) return { error: '6자리 숫자를 입력해 주세요.' };
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return { error: '틀렸습니다', at: Date.now() };
-  redirect('/admin');
+  redirect(await afterLogin());
 }
 
 export async function signOut() {
@@ -52,5 +61,5 @@ export async function signInWithCode(_prev: { error?: string; at?: number }, for
     return { error: r.locked ? '여러 번 틀려서 15분 동안 잠겼습니다.' : '틀렸습니다', at: Date.now() };
   }
   await recordResult(admin, true);
-  redirect('/admin');
+  redirect(await afterLogin());
 }
