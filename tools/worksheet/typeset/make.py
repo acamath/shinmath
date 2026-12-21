@@ -10,12 +10,22 @@ def qr(text):
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=1); q.add_data(text); q.make(fit=True)
     b = io.BytesIO(); q.make_image().save(b, format='PNG'); return b64png(b.getvalue())
 
+def trim(im, pad=6):
+    from PIL import ImageOps
+    g = ImageOps.invert(im.convert('L')).point(lambda v: 255 if v > 22 else 0)
+    b = g.getbbox()
+    if not b: return im
+    return im.crop((max(b[0] - pad, 0), max(b[1] - pad, 0), min(b[2] + pad, im.width), min(b[3] + pad, im.height)))
+
 def fig_img(d, which, answer=False, scale=1, rect=None):
     if rect:
         u = pymupdf.Rect(rect)
         src = crop.doc(d['key'])
         pix = src[d['page']].get_pixmap(dpi=300, clip=u)
-        return f'<img class="fig" src="{b64png(pix.tobytes("png"))}" style="width:{u.width * scale:.1f}pt">'
+        from PIL import Image as _I
+        im = _I.open(io.BytesIO(pix.tobytes('png'))).convert('RGB'); w0 = im.width; im = trim(im)
+        bio = io.BytesIO(); im.save(bio, 'PNG')
+        return f'<img class="fig" src="{b64png(bio.getvalue())}" style="width:{u.width * scale:.1f}pt">'
     rs = [pymupdf.Rect(d['figs'][i]) for i in which]
     u = rs[0]
     for r in rs[1:]: u |= r
@@ -92,7 +102,8 @@ def q_html(no, sp, d):
     if sp.get('img'):
         from PIL import Image as _I
         p, fr, wpt = sp['img']; im = _I.open(p).convert('RGB'); W, H = im.size
-        im = im.crop((int(fr[0] * W), int(fr[1] * H), int(fr[2] * W), int(fr[3] * H))); bio = io.BytesIO(); im.save(bio, 'PNG')
+        im = im.crop((int(fr[0] * W), int(fr[1] * H), int(fr[2] * W), int(fr[3] * H)))
+        im = trim(im); bio = io.BytesIO(); im.save(bio, 'PNG')
         h.append(f'<div class="figwrap"><img class="fig" src="{b64png(bio.getvalue())}" style="width:{wpt}pt"></div>')
     if sp.get('rect'): h.append(f'<div class="figwrap">{fig_img(d, None, scale=sp.get("scale", 1), rect=sp["rect"])}</div>')
     if sp.get('html') and not sp.get('html_after'): h.append(sp['html'])
@@ -102,6 +113,7 @@ def q_html(no, sp, d):
     if sp.get('html') and sp.get('html_after'): h.append(sp['html'])
     if sp.get('ans') == 'paren': h.append('<div class="paren">(<span></span>)</div>')
     h.append('</div></div><div class="sol">풀이</div>')
+    h = [re.sub(r'<p>(?![\s]*(?:[•·㉠-㉿①-⑳]|\(\d))', '<p class="pl">', x) for x in h]
     return ''.join(h)
 
 def build(name, grade, code, specs, drafts, out_pdf):

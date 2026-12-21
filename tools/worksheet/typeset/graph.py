@@ -31,11 +31,11 @@ def freq_poly(pts, x0=7, x1=26, ymax=0.3, ystep=0.1, yminor=0.02, xlabels=range(
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}pt" height="{h}pt" viewBox="0 0 {w} {h}">' + ''.join(s) + '</svg>'
 
 def line_graph(pts, xmax, xstep, xlab, ymax, ystep, ylab, xu, yu, ux=1.9, uy=9.0, color='#d63aa0'):
-    L, T, B, R = 30, 26, 22, 40
+    L, T, B, R = 30, 28, 24, 60
     W = xmax * ux; H = ymax * uy
     X = lambda x: L + x * ux
     Y = lambda y: T + H - y * uy
-    f = 'font-family="KaTeX_Main" font-size="9"'
+    f = 'font-family="KaTeX_Main" font-size="10.5"'
     s = []
     x = xstep
     while x <= xmax + 1e-9:
@@ -48,8 +48,8 @@ def line_graph(pts, xmax, xstep, xlab, ymax, ystep, ylab, xu, yu, ux=1.9, uy=9.0
     for v in xlab: s.append(f'<text x="{X(v):.1f}" y="{Y(0) + 12}" text-anchor="middle" {f}>{v}</text>')
     for v in ylab: s.append(f'<text x="{X(0) - 4}" y="{Y(v) + 3:.1f}" text-anchor="end" {f}>{v}</text>')
     s.append(f'<text x="{X(0) - 4}" y="{Y(0) + 12}" text-anchor="end" {f}>O</text>')
-    s.append(f'<text x="{X(xmax) + 10}" y="{Y(0) + 3}" font-family="Pretendard" font-size="8.5">{xu}</text>')
-    s.append(f'<text x="{X(0)}" y="{T - 12}" text-anchor="middle" font-family="Pretendard" font-size="8.5">{yu}</text>')
+    s.append(f'<text x="{X(xmax) + 10}" y="{Y(0) + 3}" font-family="Pretendard" font-size="10">{xu}</text>')
+    s.append(f'<text x="{X(0)}" y="{T - 12}" text-anchor="middle" font-family="Pretendard" font-size="10">{yu}</text>')
     s.append('<polyline points="' + ' '.join(f'{X(a):.1f},{Y(b):.1f}' for a, b in pts) + f'" fill="none" stroke="{color}" stroke-width="1.4"/>')
     w = L + W + R; h = T + H + B
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}pt" height="{h}pt" viewBox="0 0 {w} {h}">' + ''.join(s) + '</svg>'

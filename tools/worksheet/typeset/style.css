@@ -112,3 +112,8 @@ body { margin: 0; font-family: P, sans-serif; color: #111; }
 .vgw { display: inline-block; border: 1px solid #aaa; border-radius: 6px; padding: 2px 12px 6px; }
 
 .eqg p { line-height: 2.3; } .eqg .box.d { width: 1.05em; height: 1.3em; vertical-align: middle; margin: 0 1px; }
+
+.qt u, .ch u { text-decoration: none; border-bottom: 1px solid #222; padding-bottom: 1px; }
+.bogi p.who { display: flex; padding-left: 0; text-indent: 0; }
+.bogi p.who b { font-weight: 400; white-space: nowrap; margin-right: .35em; }
+.bogi p.pl { padding-left: 0; text-indent: 0; }
