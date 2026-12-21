@@ -70,13 +70,13 @@ def am(t):
 def q_html(no, sp, d):
     sp = dict(sp)  # SQ_FIX
     for k in ('text', 'note', 'mathbox', 'html'):
-        if isinstance(sp.get(k), str): sp[k] = sp[k].replace('\\square', '\\boxed{\\phantom{0}}')
+        if isinstance(sp.get(k), str): sp[k] = sp[k].replace('$\\square$', '<span class="box"></span>').replace('\\square', '\\boxed{\\phantom{0}}')
     if sp.get('choices'): sp['choices'] = [c.replace('\\square', '\\boxed{\\phantom{0}}') for c in sp['choices']]
     for k in ('text', 'note'):
         if sp.get(k): sp[k] = am(sp[k])
     if sp.get('choices'): sp['choices'] = [am(c) for c in sp['choices']]
     h = [f'<div class="q"><div class="no">{no}</div><div class="body">']
-    h.append(f'<p>{sp["text"]}</p>')
+    h.append(f'<p class="qt">{sp["text"]}</p>')
     if sp.get('note'): h.append(f'<p class="note">{sp["note"]}</p>')
     if sp.get('box'): h.append('<div class="bogi"><span>보기</span>' + ''.join(f'<p>{l}</p>' for l in sp['box']) + '</div>')
     if sp.get('mathbox'): h.append(f'<div class="mathbox">${sp["mathbox"]}$</div>')

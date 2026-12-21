@@ -94,3 +94,21 @@ body { margin: 0; font-family: P, sans-serif; color: #111; }
 .vcol { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .big { font-size: 14pt; }
 .tight .box { width: 2em; margin: 0 2px; } .row { flex-wrap: wrap; }
+
+/* 12-21 v5: 문장 속 네모는 작게, 식 줄은 연산기호와 같은 높이 */
+.qt .box { width: 1.45em; height: 1.15em; vertical-align: -0.22em; margin: 0 3px; border-width: 1px; }
+.qt .circ { width: 1.2em; height: 1.2em; vertical-align: -0.22em; margin: 0 3px; }
+.eq { display: block; text-align: center; font-size: 13pt; line-height: 2.3; margin: 8px 0 2px; white-space: nowrap; }
+.eq .box { width: 2.1em; height: 1.45em; vertical-align: middle; margin: 0 5px; }
+.eq .box.d { width: 1.05em; height: 1.3em; margin: 0 1px; }
+.eq .circ { width: 1.45em; height: 1.45em; vertical-align: middle; margin: 0 8px; }
+.eq.sm .box { width: 1.8em; margin: 0 3px; }
+.vg { border-collapse: collapse; margin: 6px auto 0; font-family: KaTeX_Main, serif; font-size: 15pt; }
+.vg td:first-child { padding-right: 0.35em; }
+.vg td { width: 0.82em; height: 1.45em; padding: 0 1px; text-align: center; vertical-align: middle; }
+.vg tr.ln td { border-bottom: 1.3px solid #222; }
+.vg tr.rs td { height: 1.7em; }
+.vg .box { display: inline-block; width: 0.9em; height: 1.2em; border: 1px solid #333; vertical-align: middle; margin: 0; }
+.vgw { display: inline-block; border: 1px solid #aaa; border-radius: 6px; padding: 2px 12px 6px; }
+
+.eqg p { line-height: 2.3; } .eqg .box.d { width: 1.05em; height: 1.3em; vertical-align: middle; margin: 0 1px; }
