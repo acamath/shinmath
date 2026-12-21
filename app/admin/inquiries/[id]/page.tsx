@@ -30,6 +30,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           <>
             <dt>{answers.kind ?? '무료수업'}</dt>
             <dd>{formatFree(([] as string[]).concat(answers.free))}</dd>
+            {answers.parent_memo && (<><dt>학부모 메모</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{answers.parent_memo}</dd></>)}
           </>
         )}
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (

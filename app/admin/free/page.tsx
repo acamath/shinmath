@@ -24,7 +24,7 @@ export default async function FreeAdmin() {
                 {FREE_DAYS.map((d) => (
                   <td key={d.key}>
                     {at(`${d.key} ${t}`).map((r) => (
-                      <span key={r.id}><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small></span>
+                      <span key={r.id}><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small>{r.answers?.parent_memo ? ' 📝' : ''}</span>
                     ))}
                   </td>
                 ))}
@@ -33,6 +33,19 @@ export default async function FreeAdmin() {
           </tbody>
         </table>
       </div>
+      {(rows ?? []).some((r) => r.answers?.parent_memo) && (
+        <>
+          <h2 style={{ marginTop: 28 }}>학부모 메모</h2>
+          <dl className="dl">
+            {(rows ?? []).filter((r) => r.answers?.parent_memo).map((r) => (
+              <div key={r.id} style={{ display: 'contents' }}>
+                <dt><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></dt>
+                <dd style={{ whiteSpace: 'pre-wrap' }}>{r.answers.parent_memo}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
     </>
   );
 }
