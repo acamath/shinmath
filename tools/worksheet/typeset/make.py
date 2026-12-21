@@ -68,7 +68,10 @@ def am(t):
     return ''.join(out)
 
 def q_html(no, sp, d):
-    sp = dict(sp)
+    sp = dict(sp)  # SQ_FIX
+    for k in ('text', 'note', 'mathbox', 'html'):
+        if isinstance(sp.get(k), str): sp[k] = sp[k].replace('\\square', '\\boxed{\\phantom{0}}')
+    if sp.get('choices'): sp['choices'] = [c.replace('\\square', '\\boxed{\\phantom{0}}') for c in sp['choices']]
     for k in ('text', 'note'):
         if sp.get(k): sp[k] = am(sp[k])
     if sp.get('choices'): sp['choices'] = [am(c) for c in sp['choices']]

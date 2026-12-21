@@ -27,6 +27,11 @@ b['parts'] = [(p, ('초1' if p == '사고력' else r), x) for p, r, x in b['part
 plan = plan + [a, b]
 REP = {'김가린': {12: dict(book='개념플러스유형 평가책', grade='초3', term=2, unit='5. 들이와 무게', page=38, no='3-2-eval-05-u2-13', answer='사탕 상자/850g')},
        '양소은': {8: dict(book='개념플러스유형 평가책', grade='초2', term=2, unit='2. 곱셈구구', page=12, no='2-2-eval-04-u1-18', answer='4개')}}
+def IT(i, ans):
+    it = json.load(open(f'/tmp/items/{i[:3]}-eval/items.json')); x = [y for y in it if y['id'] == i][0]
+    return dict(book=x['book'], grade=x['grade'], term=x['term'], unit=x['unit'], page=x['page'], no=i, answer=ans)
+REP['김가린'][8] = IT('2-2-eval-02-u1-17', '30개')
+REP['안다연'] = {1: IT('1-1-eval-01-u1-16', '1,2,3,4'), 2: IT('1-1-eval-01-u2-05', '0'), 12: IT('3-1-eval-05-u2-05', '150')}
 REP['김윤찬'] = REP['양소은']
 ANS = {'김민호': {9: '36<4□', 11: '4995', 12: '2,3,4,3,4,5,4'}, '양소은': {9: '13번', 10: '11', 11: '25,45,65,85', 12: '다'}}
 ANS['김승찬'] = ANS['김민호']; ANS['김윤찬'] = ANS['양소은']

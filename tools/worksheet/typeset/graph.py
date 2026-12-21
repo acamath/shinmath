@@ -53,3 +53,28 @@ def line_graph(pts, xmax, xstep, xlab, ymax, ystep, ylab, xu, yu, ux=1.9, uy=9.0
     s.append('<polyline points="' + ' '.join(f'{X(a):.1f},{Y(b):.1f}' for a, b in pts) + f'" fill="none" stroke="{color}" stroke-width="1.4"/>')
     w = L + W + R; h = T + H + B
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}pt" height="{h}pt" viewBox="0 0 {w} {h}">' + ''.join(s) + '</svg>'
+
+def pie(parts, r=58, fs=10.5):
+    # parts: [(이름, 비율, 색, 글자(None=밖에), 밖 글자 위치 dx,dy)]
+    import math
+    cx, cy = 125, 80; a = -90.0; s = []
+    for name, p, col, lab, out in parts:
+        b = a + p * 360
+        x1, y1 = cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))
+        x2, y2 = cx + r * math.cos(math.radians(b)), cy + r * math.sin(math.radians(b))
+        s.append(f'<path d="M{cx},{cy} L{x1:.1f},{y1:.1f} A{r},{r} 0 {1 if p > .5 else 0},1 {x2:.1f},{y2:.1f} Z" fill="{col}" stroke="#666" stroke-width="0.6"/>')
+        m = math.radians((a + b) / 2)
+        if lab:
+            tx, ty = cx + r * .6 * math.cos(m), cy + r * .6 * math.sin(m)
+            lines = lab.split('|')
+            for k, t in enumerate(lines):
+                s.append(f'<text x="{tx:.1f}" y="{ty + (k - (len(lines) - 1) / 2) * (fs + 2) + 3:.1f}" font-family="Pretendard" font-size="{fs}" text-anchor="middle">{t}</text>')
+        else:
+            px, py = cx + r * .75 * math.cos(m), cy + r * .75 * math.sin(m)
+            ox, oy = cx + (r + 22) * math.cos(m) + out[0], cy + (r + 22) * math.sin(m) + out[1]
+            s.append(f'<path d="M{ox + 14:.1f},{oy + 2:.1f} L{px:.1f},{py:.1f}" stroke="#555" stroke-width="0.6" fill="none"/>')
+            lines = name.split('|')
+            for k, t in enumerate(lines):
+                s.append(f'<text x="{ox:.1f}" y="{oy + k * (fs + 2):.1f}" font-family="Pretendard" font-size="{fs}" text-anchor="middle">{t}</text>')
+        a = b
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="230pt" height="160pt" viewBox="10 0 230 160">' + ''.join(s) + '</svg>'
