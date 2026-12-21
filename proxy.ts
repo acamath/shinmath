@@ -22,7 +22,11 @@ export async function proxy(request: NextRequest) {
   if (!user && request.nextUrl.pathname.startsWith('/admin')) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    return NextResponse.redirect(url);
+    url.search = '';
+    const res = NextResponse.redirect(url);
+    // 로그인 후 원래 가려던 관리자 화면으로 (예: 문제지 QR 채점 화면)
+    res.cookies.set('after_login', request.nextUrl.pathname, { path: '/', maxAge: 600, httpOnly: true, sameSite: 'lax' });
+    return res;
   }
   return response;
 }
