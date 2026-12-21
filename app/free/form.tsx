@@ -1,6 +1,7 @@
 'use client';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { GRADES, TARGET_YEAR } from '@/lib/questions';
+import { toggleSlot } from '@/lib/free';
 import SlotPick from './slot-pick';
 import HistoryPick from '../apply/history-pick';
 import { submitFree, type FreeState } from './actions';
@@ -22,15 +23,7 @@ export default function FreeForm() {
   const step = !nameOk || edit === 'name' ? 'name' : !grade || edit === 'grade' ? 'grade' : null;
   const confirmName = () => { if (nameOk) setEdit(grade ? null : 'grade'); };
 
-  // 한 날짜에 30분(1칸) 또는 1시간(이어진 2칸). 붙은 칸을 누르면 1시간, 떨어진 칸을 누르면 그 칸으로 바뀜
-  const toggle = (day: string, i: number) => {
-    const cur = slots[day] ?? [];
-    let next: number[];
-    if (cur.includes(i)) next = cur.filter((x) => x !== i);
-    else if (cur.length === 1 && Math.abs(cur[0] - i) === 1) next = [cur[0], i].sort((a, b) => a - b);
-    else next = [i];
-    setSlots({ ...slots, [day]: next });
-  };
+  const toggle = (day: string, i: number) => setSlots(toggleSlot(slots, day, i));
 
   return (
     <form className="q" action={action}>
