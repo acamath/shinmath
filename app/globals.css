@@ -599,3 +599,5 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .ok { color: #2e7d32; font-size: 15px; margin: 0; }
 .phone3 b.muted { color: #aaa; letter-spacing: .1em; font-size: 14px; }
 .reset-btn { margin-left: 8px; padding: 2px 10px; font: inherit; font-size: 13px; color: #555; background: #eceef1; border: 0; border-radius: 6px; cursor: pointer; vertical-align: 1px; }
+.free-classes td span { display: inline; }
+.free-classes td { white-space: nowrap; }
