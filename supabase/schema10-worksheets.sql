@@ -10,9 +10,11 @@ create table if not exists public.worksheets (
   results jsonb not null default '{}'::jsonb,  -- {"1": "O", "2": "X", ...}
   score int,
   scored_at timestamptz,
+  scanned_at timestamptz,                      -- QR을 처음 찍은 때 = 수업 날짜
   memo text,
   created_at timestamptz not null default now()
 );
+alter table public.worksheets add column if not exists scanned_at timestamptz;
 alter table public.worksheets enable row level security;
 drop policy if exists worksheets_admin on public.worksheets;
 create policy worksheets_admin on public.worksheets for all using (public.is_admin()) with check (public.is_admin());
