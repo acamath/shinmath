@@ -15,7 +15,8 @@ export const hm = (t: string) => { const [h, m] = t.split(':').map(Number); retu
 export const endOf = (t: string) => { const [h, m] = t.split(':').map(Number); const e = h * 60 + m + 30; return hm(`${Math.floor(e / 60)}:${e % 60}`); };
 
 /** ['12-22 14:00', '12-22 14:30', '12-28 16:00'] → '22일(화) 2:00~3:00, 28일(월) 4:00~4:30' */
-export function formatFree(slots: string[]) {
+/** 날짜별 한 줄씩 */
+export function formatFreeLines(slots: string[]) {
   return FREE_DAYS.map((d) => {
     const ts = FREE_TIMES.filter((t) => slots.includes(`${d.key} ${t}`));
     if (!ts.length) return '';
@@ -27,8 +28,10 @@ export function formatFree(slots: string[]) {
       else ranges.push([t, t]);
     });
     return `${d.label}(${d.dow}) ${ranges.map(([a, b]) => `${hm(a)}~${endOf(b)}`).join(', ')}`;
-  }).filter(Boolean).join(', ');
+  }).filter(Boolean);
 }
+
+export const formatFree = (slots: string[]) => formatFreeLines(slots).join(', ');
 
 /** 한 날짜에 30분(1칸) 또는 1시간(이어진 2칸). 붙은 칸을 누르면 1시간, 떨어진 칸을 누르면 그 칸으로 바뀜 */
 export function toggleSlot(slots: Record<string, number[]>, day: string, i: number) {
