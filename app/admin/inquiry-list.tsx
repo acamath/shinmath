@@ -56,6 +56,7 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
       <table className="table responsive">
         <thead>
           <tr>
+            <th className="rowno" />
             <th className="chk"><input type="checkbox" checked={all} onChange={toggleAll} aria-label="전체 선택" /></th>
             <th>접수</th><th>학생</th><th>2027 학년</th><th>연락처</th><th>학교</th><th>{trash ? '자동 삭제' : '상태'}</th>
           </tr>
@@ -63,9 +64,10 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
         <tbody>
           {rows.map((r, i) => (
             <tr key={r.id} className={sel.has(r.id) ? 'picked' : ''}>
+              <td className="rowno">{rows.length - i}</td>
               <td className="chk"><input type="checkbox" checked={sel.has(r.id)} onChange={() => toggle(r.id)} aria-label={`${r.student_name} 선택`} /></td>
               <td>{r.created}</td>
-              <td><span className="num">{rows.length - i}</span><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
+              <td><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
               <td>{r.grade}</td>
               <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
               <td>{r.school}</td>
@@ -78,10 +80,11 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
       <div className="mobile-list">
         {rows.map((r, i) => (
           <div key={r.id} className={`card pick-card${sel.has(r.id) ? ' picked' : ''}`}>
+            <span className="rowno">{rows.length - i}</span>
             <input type="checkbox" checked={sel.has(r.id)} onChange={() => toggle(r.id)} aria-label={`${r.student_name} 선택`} />
             <Link href={`/admin/inquiries/${r.id}`}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <h2><span className="num">{rows.length - i}</span>{r.student_name} · {r.grade}</h2>
+                <h2>{r.student_name} · {r.grade}</h2>
                 {trash ? <span className="muted">{r.left}일 후 삭제</span> : <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>}
               </div>
               <p>{r.created} · {r.parent_phone}</p>
