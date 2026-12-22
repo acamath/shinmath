@@ -607,5 +607,5 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .absent-form { display: inline; margin-left: 4px; }
 .absent-btn { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid #ddd; border-radius: 5px; background: #fff; color: #b5b0bd; cursor: pointer; }
 .absent-btn.on { background: #d93a3a; border-color: #d93a3a; color: #fff; }
-.free-slots .absent > a { text-decoration: line-through; color: #999; }
+.free-slots .absent > a, .free-slots .absent > small { color: #c4c0cb; }
 .absent-note { color: #d93a3a; }
