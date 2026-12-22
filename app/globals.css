@@ -602,7 +602,9 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .free-classes td span { display: inline; }
 .free-classes td { white-space: nowrap; }
 .pick label.closed { cursor: not-allowed; opacity: .35; }
-.num { display: inline-block; min-width: 1.8em; margin-right: 6px; color: #8a8496; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }
+.rowno { width: 2.2em; color: #8a8496; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.table .rowno { text-align: right; padding-right: 4px; color: #8a8496; }
+.pick-card > .rowno { flex: none; width: 1.8em; margin-top: 3px; font-size: 15px; }
 /* 관리자 무료수업 결석 표시 */
 .absent-form { display: inline; margin-left: 4px; }
 .absent-btn { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid #ddd; border-radius: 5px; background: #fff; color: #b5b0bd; cursor: pointer; }
