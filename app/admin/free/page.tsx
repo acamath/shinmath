@@ -1,12 +1,15 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/supabase-server';
-import { FREE_DAYS, FREE_TIMES, freeClassOf, hm } from '@/lib/free';
+import { FREE_DAYS, FREE_TIMES, freeClassOf, hm, todayKST } from '@/lib/free';
+import { toggleAbsent } from '../inquiries/[id]/actions';
 
 /** 무료수업 신청을 날짜×시간 표로 (같은 칸에 여러 명 가능) */
 export default async function FreeAdmin() {
   const admin = (await requireAdmin())!;
   const { data: rows, error } = await admin.supabase.from('inquiries').select('id, student_name, grade, parent_phone, answers')
     .eq('answers->>kind', '12월 무료수업').is('deleted_at', null).order('created_at');
+  const today = todayKST();
+  const isAbsent = (r: { answers?: { absent?: string[] } }, day: string) => (r.answers?.absent ?? []).includes(day);
   const at = (slot: string) => (rows ?? []).filter((r) => ((r.answers?.free ?? []) as string[]).includes(slot));
   // 반 구성: 같은 학생(이름+연락처)은 가장 최근 신청 하나만, 교과 진도의 다음 학기 과정으로 묶음
   const latest = new Map<string, NonNullable<typeof rows>[number]>();
@@ -36,7 +39,16 @@ export default async function FreeAdmin() {
                 {FREE_DAYS.map((d) => (
                   <td key={d.key}>
                     {at(`${d.key} ${t}`).map((r) => (
-                      <span key={r.id}><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small>{r.answers?.parent_memo ? ' 📝' : ''}</span>
+                      <span key={r.id} className={isAbsent(r, d.key) ? 'absent' : undefined}>
+                        <Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small>{r.answers?.parent_memo ? ' 📝' : ''}
+                        {d.key <= today && (
+                          <form action={toggleAbsent} className="absent-form">
+                            <input type="hidden" name="id" value={r.id} />
+                            <input type="hidden" name="day" value={d.key} />
+                            <button type="submit" className={isAbsent(r, d.key) ? 'absent-btn on' : 'absent-btn'} title="결석 표시 켜기/끄기">결석</button>
+                          </form>
+                        )}
+                      </span>
                     ))}
                   </td>
                 ))}

@@ -51,3 +51,21 @@ export async function purgeInquiries(form: FormData) {
   if (ids.length) await admin.supabase.from('inquiries').delete().in('id', ids).not('deleted_at', 'is', null);
   revalidatePath('/admin', 'layout');
 }
+
+/** 무료수업 결석 표시 켜기/끄기 (answers.absent = ['12-22', …]). 관리자 화면에만 보임 */
+export async function toggleAbsent(form: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) redirect('/login');
+  const id = String(form.get('id'));
+  const day = String(form.get('day'));
+  if (!/^\d{2}-\d{2}$/.test(day)) return;
+  const { data: r } = await admin.supabase.from('inquiries').select('answers').eq('id', id).maybeSingle();
+  if (!r) return;
+  const answers = (r.answers ?? {}) as Record<string, unknown>;
+  const cur = new Set(((answers.absent ?? []) as string[]));
+  if (cur.has(day)) cur.delete(day);
+  else cur.add(day);
+  await admin.supabase.from('inquiries').update({ answers: { ...answers, absent: [...cur].sort() } }).eq('id', id);
+  revalidatePath('/admin/free');
+  revalidatePath(`/admin/inquiries/${id}`);
+}
