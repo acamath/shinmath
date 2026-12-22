@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { supabaseServer } from '@/lib/supabase-server';
 import { GRADES, STUDY_KINDS, SEMESTERS } from '@/lib/questions';
-import { FREE_DAYS, FREE_TIMES, isOpenDay } from '@/lib/free';
+import { FREE_DAYS, FREE_TIMES, isOpenDay, isOpenSlot } from '@/lib/free';
 
 export type FreeState = { error?: string };
 
@@ -18,6 +18,7 @@ export async function submitFree(_prev: FreeState, form: FormData): Promise<Free
   const free = [...new Set(form.getAll('free').map(String))].filter((v) => ALLOWED_SLOTS.has(v)).sort();
   if (!free.length) return { error: '무료수업 시간을 골라 주세요.' };
   if (free.some((v) => !isOpenDay(v.slice(0, 5)))) return { error: '수업 전날 밤 12시에 신청이 마감됩니다. 마감된 날짜를 빼고 다시 골라 주세요.' };
+  if (free.some((v) => !isOpenSlot(v))) return { error: '고를 수 없는 시간이 있습니다. 다시 골라 주세요.' };
   const history = form.getAll('history').map(String).filter((v) => ALLOWED_HIST.has(v));
   const digits = String(form.get('parent_phone') ?? '').replace(/\D/g, '');
   if (!/^010\d{8}$/.test(digits)) return { error: '연락처를 다시 확인해 주세요.' };
