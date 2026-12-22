@@ -1,6 +1,6 @@
 'use server';
 import { supabaseServer } from '@/lib/supabase-server';
-import { FREE_DAYS, FREE_TIMES, isOpenDay } from '@/lib/free';
+import { FREE_DAYS, FREE_TIMES, isOpenSlot } from '@/lib/free';
 import { GRADES, STUDY_KINDS, SEMESTERS } from '@/lib/questions';
 
 const ALLOWED_SLOTS = new Set(FREE_DAYS.flatMap((d) => FREE_TIMES.map((t) => `${d.key} ${t}`)));
@@ -28,9 +28,10 @@ export async function saveFree(nameIn: string, last4In: string, freeIn: string[]
   const { name, last4 } = clean(nameIn, last4In);
   const found = await lookupFree(name, last4);
   if (!found.ok) return { ok: false, error: found.error };
-  // 마감된 날짜(수업 전날 자정 지남)는 원래 신청 그대로, 열린 날짜만 바꿀 수 있음
-  const kept = found.free.filter((v) => !isOpenDay(v.slice(0, 5)));
-  const free = [...new Set([...kept, ...freeIn.filter((v) => ALLOWED_SLOTS.has(v) && isOpenDay(v.slice(0, 5)))])].sort();
+  // 마감된 날짜(수업 전날 자정 지남)·막아 둔 칸은 원래 신청 그대로, 열린 칸만 바꿀 수 있음
+  // 막아 둔 칸은 이미 신청한 경우에만 그대로 남김
+  const kept = found.free.filter((v) => !isOpenSlot(v));
+  const free = [...new Set([...kept, ...freeIn.filter((v) => ALLOWED_SLOTS.has(v) && isOpenSlot(v))])].sort();
   if (!free.length) return { ok: false, error: '무료수업 시간을 골라 주세요.' };
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc('free_update', { p_name: name, p_last4: last4, p_free: free, p_memo: memoIn.trim().slice(0, 1000), p_history: [...new Set(histIn)].filter((v) => ALLOWED_HIST.has(v)) });

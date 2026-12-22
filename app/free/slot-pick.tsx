@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { FREE_DAYS, FREE_TIMES, hm, todayKST } from '@/lib/free';
+import { BLOCKED_SLOTS, FREE_DAYS, FREE_TIMES, hm, todayKST } from '@/lib/free';
 
 /** 무료수업 시간표 (날짜 × 30분 칸) */
 export default function SlotPick({ slots, onToggle, readOnly }: { slots: Record<string, number[]>; onToggle?: (day: string, i: number) => void; readOnly?: boolean }) {
@@ -24,8 +24,8 @@ export default function SlotPick({ slots, onToggle, readOnly }: { slots: Record<
           <div key={t} className="r">
             <span className="g">{hm(t)}</span>
             {FREE_DAYS.map((d) => (
-              <label key={d.key} className={closed(d.key) ? 'closed' : undefined}>
-                <input type="checkbox" disabled={closed(d.key)} name={readOnly ? undefined : 'free'} value={`${d.key} ${t}`} aria-label={`${d.label} ${hm(t)}`}
+              <label key={d.key} className={closed(d.key) || (!readOnly && BLOCKED_SLOTS.has(`${d.key} ${t}`)) ? 'closed' : undefined}>
+                <input type="checkbox" disabled={closed(d.key) || (!readOnly && BLOCKED_SLOTS.has(`${d.key} ${t}`))} name={readOnly ? undefined : 'free'} value={`${d.key} ${t}`} aria-label={`${d.label} ${hm(t)}`}
                   tabIndex={readOnly ? -1 : undefined} checked={(slots[d.key] ?? []).includes(i)} onChange={() => onToggle?.(d.key, i)} />
                 <span className="dot" />
               </label>

@@ -80,3 +80,13 @@ export function freeClassOf(history: string[] | undefined) {
 export const todayKST = (now = new Date()) => new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(5, 10);
 /** 수업 전날 자정(한국 시간)까지만 신청·변경 가능 */
 export const isOpenDay = (key: string, now = new Date()) => key > todayKST(now);
+
+/** 원장 휴식: 더 이상 새로 신청 받지 않는 칸 (이미 신청한 사람은 그대로) */
+export const BLOCKED_SLOTS = new Set([
+  '12-23 16:00', '12-23 16:30',
+  '12-28 15:00', '12-28 15:30',
+  '12-29 15:00', '12-29 15:30',
+  '12-30 16:00', '12-30 16:30',
+]);
+/** 새로 고를 수 있는 칸인지 ('12-23 16:00') */
+export const isOpenSlot = (v: string, now = new Date()) => isOpenDay(v.slice(0, 5), now) && !BLOCKED_SLOTS.has(v);
