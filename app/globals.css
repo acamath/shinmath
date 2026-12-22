@@ -602,3 +602,4 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .free-classes td span { display: inline; }
 .free-classes td { white-space: nowrap; }
 .pick label.closed { cursor: not-allowed; opacity: .35; }
+.num { display: inline-block; min-width: 1.8em; margin-right: 6px; color: #8a8496; font-weight: 400; font-variant-numeric: tabular-nums; text-align: right; }

@@ -61,11 +61,11 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
+          {rows.map((r, i) => (
             <tr key={r.id} className={sel.has(r.id) ? 'picked' : ''}>
               <td className="chk"><input type="checkbox" checked={sel.has(r.id)} onChange={() => toggle(r.id)} aria-label={`${r.student_name} 선택`} /></td>
               <td>{r.created}</td>
-              <td><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
+              <td><span className="num">{rows.length - i}</span><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></td>
               <td>{r.grade}</td>
               <td><a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a></td>
               <td>{r.school}</td>
@@ -76,12 +76,12 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
       </table>
 
       <div className="mobile-list">
-        {rows.map((r) => (
+        {rows.map((r, i) => (
           <div key={r.id} className={`card pick-card${sel.has(r.id) ? ' picked' : ''}`}>
             <input type="checkbox" checked={sel.has(r.id)} onChange={() => toggle(r.id)} aria-label={`${r.student_name} 선택`} />
             <Link href={`/admin/inquiries/${r.id}`}>
               <div className="row" style={{ justifyContent: 'space-between' }}>
-                <h2>{r.student_name} · {r.grade}</h2>
+                <h2><span className="num">{rows.length - i}</span>{r.student_name} · {r.grade}</h2>
                 {trash ? <span className="muted">{r.left}일 후 삭제</span> : <span className={`badge ${r.status === '신규' ? 'new' : ''}`}>{r.status}</span>}
               </div>
               <p>{r.created} · {r.parent_phone}</p>
