@@ -611,3 +611,6 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .absent-btn.on { background: #d93a3a; border-color: #d93a3a; color: #fff; }
 .free-slots .absent > a, .free-slots .absent > small { color: #c4c0cb; }
 .absent-note { color: #d93a3a; }
+.tt-note { margin: 8px 2px 0; font-size: 12.5px; letter-spacing: -0.02em; color: var(--muted); }
+.tt .g { white-space: nowrap; }
+@media (max-width: 520px) { .tt .g { font-size: 14px; padding: 3px 5px; } .pickable .tt button.g { font-size: 14px; } }
