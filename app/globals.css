@@ -206,7 +206,7 @@ h2.sec { font-size: 17px; color: var(--navy); margin: 28px 0 10px; }
 .run-bar span { display: block; height: 100%; background: var(--navy); transition: width .3s; }
 .run-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .run-actions .btn { flex: 1; min-width: 100px; }
-.btn.ok { background: #1a8f3c; } .btn.no { background: #d62828; }
+.btn.ok { background: #1a8f3c; color: #fff; } .btn.no { background: #d62828; } .btn.skip { background: #6b7280; }
 .verdict { text-align: center; font-weight: 700; padding: 10px; border-radius: 10px; }
 .verdict.ok { background: #eefaf0; color: #1a8f3c; } .verdict.no { background: #fff0f0; color: #d62828; }
 .ans-img { width: 100%; border: 2px solid var(--gold); border-radius: 12px; background: #fff; }
