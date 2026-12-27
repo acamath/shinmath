@@ -1,5 +1,5 @@
 'use client';
-import { DAYS, FEES, GROUPS, SLOTS, courseName, feeOfCourse, groupOf, type GroupKey } from '@/lib/schedule';
+import { DAYS, GROUPS, SLOTS, courseName, feeOfCourse, groupOf, slotGroups, type GroupKey } from '@/lib/schedule';
 
 const won = (n: number) => n.toLocaleString('ko-KR');
 const groupOfDay = (d: string) => GROUPS.find((g) => (g.days as readonly string[]).includes(d))!.key;
@@ -16,8 +16,6 @@ export default function ScheduleTables({
   headings?: boolean;
 }) {
   const dim = (on: boolean) => (picked.length && !on ? ' dim' : '');
-  const pickedGroup = (g: GroupKey, level: string) =>
-    picked.some((c) => c.endsWith(` ${g}`) && (c.startsWith('중') ? '중등' : '초등') === level);
   return (
     <div className={`sched-tables${onPick ? ' pickable' : ''}${headings ? '' : ' compact'}`}>
       {headings && <h1 className="page">시간표</h1>}
@@ -40,7 +38,7 @@ export default function ScheduleTables({
               </th>
               {DAYS.map((d) => {
                 const g = groupOfDay(d);
-                if (!s.groups.includes(g)) return <td key={d} />;
+                if (!slotGroups(s).includes(g)) return <td key={d} />;
                 const c = courseName(s.label, g);
                 const on = picked.includes(c);
                 return (
@@ -66,22 +64,24 @@ export default function ScheduleTables({
       <table className="fee">
         <thead>
           <tr>
-            <th>과정</th>
-            <th>요일</th>
-            <th>월 수강료</th>
+            <th>반</th>
+            {GROUPS.map((g) => (
+              <th key={g.key}>{g.label}<small>주 {g.perWeek}회</small></th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {FEES.map((f) => (
-            <tr key={f.level + f.group} className={dim(pickedGroup(f.group, f.level)).trim()}>
-              <td>{f.level}</td>
+          {SLOTS.map((s) => (
+            <tr key={s.label} className={dim(picked.some((c) => c.startsWith(`${s.label} `))).trim()}>
               <td>
-                {groupOf(f.group).label}
-                <small>
-                  주 {groupOf(f.group).perWeek}회 · {f.minutes}분
-                </small>
+                {s.label}
+                <small>{s.minutes}분</small>
               </td>
-              <td className="won">{won(f.fee)}원</td>
+              {GROUPS.map((g) => {
+                const f = s.fee[g.key];
+                const off = picked.length > 0 && !picked.includes(courseName(s.label, g.key));
+                return <td key={g.key} className={f ? `won${off ? ' dim' : ''}` : 'none'}>{f ? `${won(f)}원` : '–'}</td>;
+              })}
             </tr>
           ))}
         </tbody>

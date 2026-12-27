@@ -10,29 +10,24 @@ export const GROUPS = [
 ] as const;
 export type GroupKey = (typeof GROUPS)[number]['key'];
 
-// 시간대별 반(권장 학년). groups = 그 시간에 여는 요일 묶음
-export const SLOTS: { time: string; minutes: number; label: string; groups: GroupKey[] }[] = [
-  { time: '2:30 ~ 4:00', minutes: 90, label: '초1~3', groups: ['월수금', '화목'] },
-  { time: '4:15 ~ 5:45', minutes: 90, label: '초3~5', groups: ['월수금', '화목'] },
-  { time: '6:00 ~ 7:30', minutes: 90, label: '초5~6', groups: ['월수금', '화목'] },
-  { time: '7:45 ~ 9:45', minutes: 120, label: '중등', groups: ['월수금'] },
-];
-
-// perMinute = 교육청 교습비 기준 분당 단가(원, 단과), fee = 실제 받는 월 수강료(상한 이하)
-export const FEES: { level: '초등' | '중등'; group: GroupKey; minutes: number; perMinute: number; fee: number }[] = [
-  { level: '초등', group: '월수금', minutes: 90, perMinute: 195, fee: 210000 },
-  { level: '초등', group: '화목', minutes: 90, perMinute: 195, fee: 140000 },
-  { level: '중등', group: '월수금', minutes: 120, perMinute: 212, fee: 300000 },
+// 시간대별 반(권장 학년). fee = 요일 묶음별 실제 월 수강료(교육청 상한 이하), 없는 묶음은 열지 않음
+// perMinute = 교육청 교습비 기준 분당 단가(원, 단과): 초등 195, 중등 212
+export const SLOTS: { time: string; minutes: number; label: string; perMinute: number; fee: Partial<Record<GroupKey, number>> }[] = [
+  { time: '2:00 ~ 3:10', minutes: 70, label: '초1~3', perMinute: 195, fee: { 월수금: 163000, 화목: 109000 } },
+  { time: '3:30 ~ 5:00', minutes: 90, label: '초3~5', perMinute: 195, fee: { 월수금: 210000, 화목: 140000 } },
+  { time: '5:30 ~ 7:00', minutes: 90, label: '초5~6', perMinute: 195, fee: { 월수금: 210000, 화목: 140000 } },
+  { time: '7:30 ~ 9:30', minutes: 120, label: '중등', perMinute: 212, fee: { 월수금: 300000 } },
 ];
 
 export const groupOf = (k: GroupKey) => GROUPS.find((g) => g.key === k)!;
+export const slotGroups = (s: (typeof SLOTS)[number]) => GROUPS.map((g) => g.key).filter((k) => s.fee[k]);
 // 교육청 상한(참고용): perMinute × minutes × 주 횟수 × WEEKS
-export const feeCap = (f: (typeof FEES)[number]) => f.perMinute * f.minutes * groupOf(f.group).perWeek * WEEKS;
+export const feeCap = (s: (typeof SLOTS)[number], g: GroupKey) => s.perMinute * s.minutes * groupOf(g).perWeek * WEEKS;
 
 /** 수업과정 이름: "초1~3 월수금" */
 export const courseName = (label: string, g: GroupKey) => `${label} ${g}`;
-export const CLASSES = SLOTS.flatMap((s) => s.groups.map((g) => courseName(s.label, g)));
+export const CLASSES = SLOTS.flatMap((s) => slotGroups(s).map((g) => courseName(s.label, g)));
 export const feeOfCourse = (c: string) => {
   const [label, g] = c.split(' ');
-  return FEES.find((f) => f.group === g && f.level === (label.startsWith('중') ? '중등' : '초등'))?.fee ?? 0;
+  return SLOTS.find((s) => s.label === label)?.fee[g as GroupKey] ?? 0;
 };

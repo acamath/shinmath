@@ -614,3 +614,7 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .tt-note { margin: 8px 2px 0; font-size: 12.5px; letter-spacing: -0.02em; color: var(--muted); }
 .tt .g { white-space: nowrap; }
 @media (max-width: 520px) { .tt .g { font-size: 14px; padding: 3px 5px; } .pickable .tt button.g { font-size: 14px; } }
+.fee thead th small { display: block; font-family: inherit; font-size: 12px; opacity: .8; }
+.fee td.none { color: #c9c4d4; }
+.fee td.won.dim { opacity: .3; }
+@media (max-width: 520px) { .fee .won { font-size: 17px; } }
