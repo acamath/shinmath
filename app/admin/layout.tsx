@@ -1,16 +1,19 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import Header, { HomeFoot } from '../header';
 import { adminGate } from '@/lib/supabase-server';
 import { signOut } from '../login/actions';
+import { adminApp } from '@/lib/admin-app';
 import { dayLabel, timeLabel, todayKST } from '@/lib/bookings';
 
+export const metadata: Metadata = adminApp;
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await adminGate();
-  if (admin.state === 'mfa') redirect('/login/mfa');
-  if (admin.state !== 'ok') redirect('/login');
+  if (admin.state === 'mfa') redirect('/admin/login/mfa');
+  if (admin.state !== 'ok') redirect('/admin/login');
   await admin.supabase.rpc('purge_deleted_inquiries'); // 휴지통 30일 지난 것 완전 삭제
   const { count } = await admin.supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', '신규').is('deleted_at', null);
   const today = todayKST(), tomorrow = todayKST(1), weekLater = todayKST(7);
