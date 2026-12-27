@@ -2,15 +2,32 @@ import Link from 'next/link';
 import Header from './header';
 import FreshStart from './fresh-start';
 
-// 12월 무료수업 기간에는 다른 버튼을 숨겨 둠 (주소로 들어가면 그대로 열림)
-// 되돌릴 때: 입학 상담 신청 /apply, 시간표 및 수업료 /schedule, 문제풀이 /solve 버튼을 다시 넣기
+// 12월 무료수업 기간(12/30까지)에는 무료수업 버튼 + 2027년 1월 시간표만 보이고,
+// 12/31(한국 시간)부터는 자동으로 원래 첫 화면(입학 상담 신청 · 시간표 및 수업료 · 문제풀이)으로 바뀜
+const FREE_UNTIL = Date.parse('2026-12-31T00:00:00+09:00');
+export const revalidate = 300; // 5분마다 다시 확인
+
 export default function Home() {
+  if (Date.now() >= FREE_UNTIL) {
+    return (
+      <main className="wrap">
+        <Header />
+        <nav className="home-btns">
+          <Link className="home-btn" href="/apply">입학 상담 신청</Link>
+          <Link className="home-btn" href="/schedule">시간표 및 수업료</Link>
+          <Link className="home-btn soft" href="/solve">문제풀이</Link>
+        </nav>
+        <FreshStart home />
+      </main>
+    );
+  }
   return (
     <main className="wrap">
       <Header />
       <nav className="home-btns">
         <Link className="home-btn center" href="/free">12월 무료수업 신청</Link>
         <Link className="home-btn center" href="/free/check">무료수업 신청 확인·변경</Link>
+        <Link className="home-btn center" href="/schedule">2027년 1월 시간표</Link>
       </nav>
       <div className="free-note">
         <p>12월이 얼마 남지 않아, 며칠간 무료 수업을 열려고 합니다.</p>
