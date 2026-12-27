@@ -58,6 +58,7 @@ export default function ScheduleTables({
           ))}
         </tbody>
       </table>
+      <p className="tt-note">학년은 권장이며, 진도에 따라 옆 시간대로 옮길 수 있습니다.</p>
 
       {headings && <h1 className="page fee-title">수강료</h1>}
       <table className="fee">
