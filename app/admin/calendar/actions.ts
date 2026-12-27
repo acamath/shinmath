@@ -6,7 +6,7 @@ import { LENGTHS, SLOT_END, SLOT_START, toMin } from '@/lib/bookings';
 
 export async function addBooking(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const day = String(form.get('day') ?? '');
   const time = String(form.get('time') ?? '');
   const minutes = Number(form.get('minutes') ?? 30);
@@ -25,7 +25,7 @@ export async function addBooking(form: FormData) {
 
 export async function deleteBooking(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const day = String(form.get('day') ?? '');
   await admin.supabase.from('bookings').delete().eq('id', String(form.get('id')));
   revalidatePath('/admin', 'layout');
