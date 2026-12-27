@@ -7,7 +7,7 @@ import { GRADES } from '@/lib/questions';
 
 async function admin() {
   const a = await requireAdmin();
-  if (!a) redirect('/login');
+  if (!a) redirect('/admin/login');
   return a.supabase;
 }
 

@@ -19,7 +19,7 @@ export async function signIn(_prev: { error?: string }, form: FormData) {
     password: String(form.get('password') ?? ''),
   });
   if (error) return { error: '이메일 또는 비밀번호가 맞지 않습니다.' };
-  redirect('/login/mfa'); // 다음 단계: Authenticator 앱 6자리 코드
+  redirect('/admin/login/mfa'); // 다음 단계: Authenticator 앱 6자리 코드
 }
 
 /** Authenticator 앱 6자리 코드 확인 (처음 등록할 때도 같음) */
@@ -36,7 +36,7 @@ export async function verifyMfa(_prev: { error?: string; at?: number }, form: Fo
 export async function signOut() {
   const supabase = await supabaseServer();
   await supabase.auth.signOut();
-  redirect('/login');
+  redirect('/admin/login');
 }
 
 /** Authenticator 앱 6자리 숫자만으로 원장님 계정 로그인 (Authenticator 앱 등록 후) */

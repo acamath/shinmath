@@ -5,7 +5,7 @@ import { requireAdmin } from '@/lib/supabase-server';
 
 export async function createAssignments(_prev: { error?: string; ok?: string }, form: FormData) {
   const a = await requireAdmin();
-  if (!a) redirect('/login');
+  if (!a) redirect('/admin/login');
   const students = form.getAll('student').map(String);
   const sets = form.getAll('set').map((s) => JSON.parse(String(s)) as { title: string; ids: string[] });
   const due = String(form.get('due') ?? '') || null;
@@ -24,7 +24,7 @@ export async function createAssignments(_prev: { error?: string; ok?: string }, 
 
 export async function deleteAssignment(form: FormData) {
   const a = await requireAdmin();
-  if (!a) redirect('/login');
+  if (!a) redirect('/admin/login');
   await a.supabase.from('assignments').delete().eq('id', String(form.get('id')));
   revalidatePath('/admin/assign');
 }

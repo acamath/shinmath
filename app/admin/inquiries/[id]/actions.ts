@@ -6,7 +6,7 @@ import { STATUSES } from '@/lib/questions';
 
 export async function updateInquiry(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const id = String(form.get('id'));
   const status = String(form.get('status'));
   if (!(STATUSES as readonly string[]).includes(status)) return;
@@ -17,7 +17,7 @@ export async function updateInquiry(form: FormData) {
 
 export async function deleteInquiry(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   await admin.supabase.from('inquiries').update({ deleted_at: new Date().toISOString() }).eq('id', String(form.get('id')));
   revalidatePath('/admin');
   redirect('/admin');
@@ -28,7 +28,7 @@ const pickIds = (form: FormData) => form.getAll('id').map(String).filter(Boolean
 /** 휴지통으로 (30일 보관) */
 export async function deleteInquiries(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const ids = pickIds(form);
   if (ids.length) await admin.supabase.from('inquiries').update({ deleted_at: new Date().toISOString() }).in('id', ids);
   revalidatePath('/admin', 'layout');
@@ -37,7 +37,7 @@ export async function deleteInquiries(form: FormData) {
 /** 휴지통에서 되살리기 */
 export async function restoreInquiries(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const ids = pickIds(form);
   if (ids.length) await admin.supabase.from('inquiries').update({ deleted_at: null }).in('id', ids);
   revalidatePath('/admin', 'layout');
@@ -46,7 +46,7 @@ export async function restoreInquiries(form: FormData) {
 /** 휴지통에서 바로 완전 삭제 */
 export async function purgeInquiries(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const ids = pickIds(form);
   if (ids.length) await admin.supabase.from('inquiries').delete().in('id', ids).not('deleted_at', 'is', null);
   revalidatePath('/admin', 'layout');
@@ -55,7 +55,7 @@ export async function purgeInquiries(form: FormData) {
 /** 무료수업 결석 표시 켜기/끄기 (answers.absent = ['12-22', …]). 관리자 화면에만 보임 */
 export async function toggleAbsent(form: FormData) {
   const admin = await requireAdmin();
-  if (!admin) redirect('/login');
+  if (!admin) redirect('/admin/login');
   const id = String(form.get('id'));
   const day = String(form.get('day'));
   if (!/^\d{2}-\d{2}$/.test(day)) return;

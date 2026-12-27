@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function MfaPage() {
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
+  if (!user) redirect('/admin/login');
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel === 'aal2') redirect('/admin');
 
@@ -31,7 +31,7 @@ export default async function MfaPage() {
 
   // 처음 한 번: 관리자만 Authenticator 앱 등록
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
-  if (profile?.role !== 'admin') redirect('/login');
+  if (profile?.role !== 'admin') redirect('/admin/login');
   for (const f of factors?.all ?? []) if (f.status !== 'verified') await supabase.auth.mfa.unenroll({ factorId: f.id });
   const { data: enrolled, error } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: '신수학', issuer: '신수학' });
   if (error || !enrolled) {
