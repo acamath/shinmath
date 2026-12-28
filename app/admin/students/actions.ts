@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { randomInt } from 'crypto';
 import { requireAdmin } from '@/lib/supabase-server';
 import { GRADES } from '@/lib/questions';
+import { supabaseAdmin } from '@/lib/supabase-admin';
+import { removeShare } from '@/lib/papers';
 
 async function admin() {
   const a = await requireAdmin();
@@ -56,7 +58,11 @@ export async function updateStudent(form: FormData) {
 
 export async function deleteStudent(form: FormData) {
   const db = await admin();
-  await db.from('students').delete().eq('id', String(form.get('id')));
+  const id = String(form.get('id'));
+  const { data: papers } = await db.from('paper_shares').select('id').eq('student_id', id);
+  const files = supabaseAdmin(); // 풀이 그림은 서버 열쇠로만 지울 수 있음
+  for (const p of papers ?? []) await removeShare(files, p.id);
+  await db.from('students').delete().eq('id', id);
   revalidatePath('/admin/students');
   redirect('/admin/students');
 }

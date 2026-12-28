@@ -617,3 +617,11 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .fee td.none { color: #c9c4d4; }
 .fee td.won.dim { opacity: .3; }
 @media (max-width: 520px) { .fee .won { font-size: 17px; } }
+
+/* 아이 풀이 보기 (학부모) */
+.papers + .papers { margin-top: 32px; }
+.papers .card h2 { font-weight: 700; }
+.papers .tok { cursor: default; }
+.paper-pages { display: grid; gap: 14px; }
+.paper-pages a { display: block; }
+.paper-pages img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
