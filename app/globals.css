@@ -679,3 +679,6 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
   .admin-nav-list, .admin-nav.open .admin-nav-list { display: block; border-top: 0; }
   .admin-nav-list a, .admin-nav-out { min-height: 36px; padding: 5px 14px; font-size: 15px; }
 }
+.gchip.day { width: 42px; }
+.gchip:disabled { opacity: .35; cursor: default; }
+.enroll-list td .badge { display: inline-block; margin-left: 0; }

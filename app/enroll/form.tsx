@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { startTransition, useActionState, useState } from 'react';
 import { CLASSES } from '@/lib/schedule';
 import { BOOK_NOTE, ENROLL_CONSENT, JUST_FULL, WAIT_NOTE } from '@/lib/enroll';
 import ScheduleTables from '../schedule/tables';
@@ -15,12 +15,15 @@ export default function EnrollForm({ full: initialFull }: { full: string[] }) {
   const [course, setCourse] = useState<string[]>([]);
   const [next, setNext] = useState(false);
   const [started, setStarted] = useState(false); // 수업을 다시 고르러 가도 적어 둔 내용은 그대로
+  const [message, setMessage] = useState('');
+  const [agree, setAgree] = useState(false);
   const full = state.full ?? initialFull;
   const waiting = course.filter((c) => full.includes(c));
   const go = (v: boolean) => { setNext(v); if (v) setStarted(true); window.scrollTo(0, 0); };
 
+  // action= 으로 보내면 오류가 났을 때 고른 값이 화면에서 지워져서 직접 보냄
   return (
-    <form className="q" action={action}>
+    <form className="q" onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => action(fd)); }}>
       {course.map((c) => <input key={c} type="hidden" name="course" value={c} />)}
       {waiting.map((c) => <input key={c} type="hidden" name="waiting" value={c} />)}
 
@@ -48,14 +51,14 @@ export default function EnrollForm({ full: initialFull }: { full: string[] }) {
               </label>
               <label className="field">
                 <span className="label">선생님께 하고 싶은 말</span>
-                <textarea name="message" maxLength={2000} />
+                <textarea name="message" maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} />
               </label>
               <div className="hp" aria-hidden="true">
                 <label>홈페이지<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
               </div>
               <div className="consent">
                 <div>{ENROLL_CONSENT}</div>
-                <label><input type="checkbox" name="consent" value="yes" required /> 개인정보 수집·이용에 동의합니다</label>
+                <label><input type="checkbox" name="consent" value="yes" required checked={agree} onChange={(e) => setAgree(e.target.checked)} /> 개인정보 수집·이용에 동의합니다</label>
               </div>
               {state.error && <p className="error" role="alert">{state.error}</p>}
               {state.full && <p className="error" role="alert">{JUST_FULL}</p>}

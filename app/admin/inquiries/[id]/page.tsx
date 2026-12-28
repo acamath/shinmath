@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree } from '@/lib/free';
-import { ENROLL_KIND } from '@/lib/enroll';
+import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import CourseSummary from '../../../enroll/summary';
 import ContactLogs from '../../contact-logs';
@@ -26,6 +26,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   }
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
   const waiting = answers.kind === ENROLL_KIND && !r.deleted_at ? (await loadSeats(admin.supabase)).waitingOf(r.id) : [];
+  const custom = r.answers?.custom as Custom | undefined;
   const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')
@@ -54,6 +55,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
             <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).join(', ')}</dd>
           </div>
         ))}
+        {custom && (<><dt>상담 수업</dt><dd>{custom.label} {customDays(custom.days)}</dd></>)}
         {changes.length > 0 && (
           <>
             <dt>바꾸기 전 수업</dt>

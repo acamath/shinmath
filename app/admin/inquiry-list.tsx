@@ -20,7 +20,10 @@ export default function InquiryList({ rows, trash = false }: { rows: InquiryRow[
   return (
     <form
       action={async (fd) => {
-        if (fd.get('do') === 'restore') await restoreInquiries(fd);
+        if (fd.get('do') === 'restore') {
+          const problem = await restoreInquiries(fd);
+          if (problem) alert(problem);
+        }
         else if (trash) await purgeInquiries(fd);
         else await deleteInquiries(fd);
         setSel(new Set());
