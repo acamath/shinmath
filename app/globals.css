@@ -618,6 +618,71 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .fee td.won.dim { opacity: .3; }
 @media (max-width: 520px) { .fee .won { font-size: 17px; } }
 
+/* 정규수업 신청 */
+.enroll-step { display: grid; gap: 22px; }
+.enroll-step[hidden] { display: none; }
+.enroll-guide { margin: 0; text-align: center; color: #2a2533; }
+.enroll-go { margin-top: 28px; }
+.course-sum { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; white-space: normal; }
+.course-sum .ln { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; word-break: keep-all; }
+.course-sum .ln + .ln { border-top: 1px solid var(--line); }
+.course-sum .nw { display: inline-block; white-space: nowrap; }
+.course-sum .ln > span > * { margin-right: 6px; }
+.course-sum b { color: var(--navy); }
+.course-sum em { font-style: normal; font-family: var(--font-display), sans-serif; font-size: 19px; color: var(--navy); white-space: nowrap; }
+.book-note { margin: 0; word-break: keep-all; font-size: 15px; color: #2a2533; }
+.enroll-list .badge { margin-left: 6px; }
+.enroll-list td small.muted { display: inline; font-weight: 400; font-size: 12px; }
+.enroll-list td.t small.muted { display: block; }
+.enroll-list td.n { white-space: nowrap; text-align: center; }
+.enroll-list td a.muted { font-size: 13px; text-decoration: none; }
+.wait { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe9d6; color: #8a3b00; font-family: inherit; font-size: 13px; }
+.free-slots td .wait { display: inline-block; font-size: 12px; }
+.tt .g small { display: block; font-size: 11px; line-height: 1.1; color: #8a3b00; }
+
+/* 학부모 연락 기록 (관리자 학생 화면) */
+.contact-logs { margin: 24px 0; }
+.contact-logs h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.contact-logs article { padding: 12px 0; border-top: 1px solid var(--line); }
+.contact-logs h3 { margin: 0 0 4px; font-size: 1rem; }
+.contact-logs h3 small { font-weight: 400; color: var(--muted); }
+.contact-logs p { margin: 0; white-space: pre-wrap; }
+.contact-logs .now { margin-top: 6px; }
+.contact-logs .now b { color: var(--navy); }
+
+/* 관리자 메뉴: PC 왼쪽 박스, 핸드폰 아코디언 */
+.wrap.admin { max-width: 1220px; }
+.admin-body { min-width: 0; }
+.admin-nav { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 20px; }
+.admin-nav-bar, .admin-nav-list a, .admin-nav-out { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; color: var(--ink); text-align: left; text-decoration: none; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.admin-nav-bar { min-height: 50px; padding: 8px 16px; font-weight: 700; color: var(--navy); }
+.admin-nav-bar i { margin-left: auto; width: 9px; height: 9px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.admin-nav-bar[aria-expanded=true] i { transform: translateY(2px) rotate(225deg); }
+.admin-nav-list { display: none; padding: 6px; }
+.admin-nav.open .admin-nav-list { display: block; border-top: 1px solid var(--line); }
+.admin-nav-list a:hover, .admin-nav-out:hover { background: var(--paper); }
+.admin-nav-list a[aria-current] { background: var(--navy-soft); color: var(--navy); font-weight: 700; }
+.admin-nav-list h2 { margin: 0; font: inherit; }
+.admin-nav-list section + section { border-top: 1px solid var(--line); }
+.admin-nav-list h2 .admin-nav-bar { padding: 8px 10px; }
+.admin-nav-name { display: none; }
+.admin-nav-items { display: none; padding: 0 0 6px; }
+.admin-nav-list .on .admin-nav-items { display: block; }
+.admin-nav-list form { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.admin-nav-out { color: var(--muted); }
+@media screen and (min-width: 900px) {
+  .admin-shell { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .admin-nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; margin-bottom: 0; }
+  .admin-nav-bar, .admin-nav-list h2 .admin-nav-bar { display: none; }
+  .admin-nav-name { display: block; padding: 8px 14px 4px; font-family: var(--font-display), sans-serif; font-size: 16px; color: var(--navy); }
+  .admin-nav-items { display: block; }
+  .admin-nav-list, .admin-nav.open .admin-nav-list { display: block; border-top: 0; }
+  .admin-nav-list a, .admin-nav-out { min-height: 36px; padding: 5px 14px; font-size: 15px; }
+}
+.gchip.day { width: 42px; }
+.gchip:disabled { opacity: .35; cursor: default; }
+.enroll-list td .badge { display: inline-block; margin-left: 0; }
+
 /* 아이 풀이 보기 (학부모) */
 .papers + .papers { margin-top: 32px; }
 .papers .card h2 { font-weight: 700; }
