@@ -1,4 +1,4 @@
-import { SLOTS, courseName, feeOfCourse, groupOf, slotGroups } from './schedule';
+import { DAYS, SLOTS, courseName, feeOfCourse, groupOf, slotGroups } from './schedule';
 import type { GroupKey } from './schedule';
 
 // 정규수업 신청 (/enroll). 여기만 고치면 신청·확인 화면과 관리자 화면이 같이 바뀜
@@ -22,3 +22,15 @@ export const courseLines = (courses: string[]) =>
   SLOTS.flatMap((s) => slotGroups(s).map((g: GroupKey) => ({ course: courseName(s.label, g), label: s.label, days: groupOf(g).label, time: s.time })))
     .filter((c) => courses.includes(c.course))
     .map((c) => ({ ...c, fee: feeOfCourse(c.course) }));
+
+/** 상담으로 요일을 따로 정한 학생 (관리자만 넣음. 학부모 화면에는 이런 선택이 있다는 것을 알리지 않음) */
+export const CUSTOM_KIND = '정규수업 상담';
+/** 시간대마다 받는 상담 학생 수 */
+export const CUSTOM_MAX = 2;
+export type Custom = { label: string; days: string[] };
+export const customDays = (days: string[]) => DAYS.filter((d) => days.includes(d)).join('·');
+/** 그 시간대에 수업이 있는 요일 */
+export const slotDays = (label: string) => {
+  const s = SLOTS.find((x) => x.label === label);
+  return s ? DAYS.filter((d) => slotGroups(s).some((g) => (groupOf(g).days as readonly string[]).includes(d))) : [];
+};

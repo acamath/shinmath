@@ -3,6 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { STATUSES } from '@/lib/questions';
+import { CUSTOM_KIND } from '@/lib/enroll';
+import { loadSeats } from '@/lib/enroll-seats';
 
 export async function updateInquiry(form: FormData) {
   const admin = await requireAdmin();
@@ -39,8 +41,18 @@ export async function restoreInquiries(form: FormData) {
   const admin = await requireAdmin();
   if (!admin) redirect('/admin/login');
   const ids = pickIds(form);
-  if (ids.length) await admin.supabase.from('inquiries').update({ deleted_at: null }).in('id', ids);
+  // 상담 학생은 그사이 자리가 찼으면 되살리지 않음(이미 자리를 받은 학생이 대기로 밀리지 않게)
+  const skipped: string[] = [];
+  const { data: rows } = await admin.supabase.from('inquiries').select('id, student_name, answers').in('id', ids);
+  for (const r of rows ?? []) {
+    if (r.answers?.kind === CUSTOM_KIND) {
+      const problem = (await loadSeats(admin.supabase)).customProblem(r.answers.custom);
+      if (problem) { skipped.push(`${r.student_name}: ${problem}`); continue; }
+    }
+    await admin.supabase.from('inquiries').update({ deleted_at: null }).eq('id', r.id);
+  }
   revalidatePath('/admin', 'layout');
+  return skipped.length ? `되살리지 못한 학생이 있습니다.\n${skipped.join('\n')}` : null;
 }
 
 /** 휴지통에서 바로 완전 삭제 */
