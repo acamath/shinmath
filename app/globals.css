@@ -649,3 +649,6 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .contact-logs p { margin: 0; white-space: pre-wrap; }
 .contact-logs .now { margin-top: 6px; }
 .contact-logs .now b { color: var(--navy); }
+.gchip.day { width: 42px; }
+.gchip:disabled { opacity: .35; cursor: default; }
+.enroll-list td .badge { display: inline-block; margin-left: 0; }
