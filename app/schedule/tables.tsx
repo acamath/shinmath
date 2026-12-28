@@ -10,10 +10,15 @@ export default function ScheduleTables({
   picked = [],
   onPick,
   headings = true,
+  showSum = true,
+  full = [],
 }: {
   picked?: string[];
   onPick?: (c: string) => void;
   headings?: boolean;
+  showSum?: boolean;
+  /** 정원이 차서 '마감'으로 보일 반 */
+  full?: string[];
 }) {
   const dim = (on: boolean) => (picked.length && !on ? ' dim' : '');
   return (
@@ -45,8 +50,8 @@ export default function ScheduleTables({
                   <td key={d}>
                     {onPick ? (
                       <button type="button" className={`${tone(s.label, g)}${dim(on)}${on ? ' on' : ''}`} aria-pressed={on}
-                        aria-label={`${s.label} ${groupOf(g).label}`} onClick={() => onPick(c)}>
-                        {s.label}
+                        aria-label={`${s.label} ${groupOf(g).label}${full.includes(c) ? ' 마감' : ''}`} onClick={() => onPick(c)}>
+                        {s.label}{full.includes(c) && <small>마감</small>}
                       </button>
                     ) : (
                       <span className={tone(s.label, g)}>{s.label}</span>
@@ -85,7 +90,7 @@ export default function ScheduleTables({
           ))}
         </tbody>
       </table>
-      {picked.length > 1 && (
+      {showSum && picked.length > 1 && (
         <p className="sum">
           {picked.map((c) => `${c.split(' ')[0]} ${groupOf(c.split(' ')[1] as GroupKey).label.replaceAll(' · ', '')}`).join(' + ')} 합계
           <b>{won(picked.reduce((t, c) => t + feeOfCourse(c), 0))}원</b>
