@@ -6,6 +6,7 @@ import { formatFree } from '@/lib/free';
 import { ENROLL_KIND } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import CourseSummary from '../../../enroll/summary';
+import ContactLogs from '../../contact-logs';
 import { updateInquiry, deleteInquiry } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +27,10 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
   const waiting = answers.kind === ENROLL_KIND && !r.deleted_at ? (await loadSeats(admin.supabase)).waitingOf(r.id) : [];
   const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
+  const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
+    .select('id, day, kind, summary, situation')
+    .eq('phone', String(r.parent_phone).replace(/\D/g, ''))
+    .order('day', { ascending: false }).order('kind').limit(200);
 
   return (
     <>
@@ -56,6 +61,8 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           </>
         )}
       </dl>
+
+      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : <ContactLogs logs={logs ?? []} />}
 
       <form className="panel no-print" action={updateInquiry}>
         <input type="hidden" name="id" value={r.id} />

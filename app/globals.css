@@ -639,3 +639,13 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .wait { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe9d6; color: #8a3b00; font-family: inherit; font-size: 13px; }
 .free-slots td .wait { display: inline-block; font-size: 12px; }
 .tt .g small { display: block; font-size: 11px; line-height: 1.1; color: #8a3b00; }
+
+/* 학부모 연락 기록 (관리자 학생 화면) */
+.contact-logs { margin: 24px 0; }
+.contact-logs h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.contact-logs article { padding: 12px 0; border-top: 1px solid var(--line); }
+.contact-logs h3 { margin: 0 0 4px; font-size: 1rem; }
+.contact-logs h3 small { font-weight: 400; color: var(--muted); }
+.contact-logs p { margin: 0; white-space: pre-wrap; }
+.contact-logs .now { margin-top: 6px; }
+.contact-logs .now b { color: var(--navy); }
