@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree } from '@/lib/free';
+import ContactLogs from '../../contact-logs';
 import { updateInquiry, deleteInquiry } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -16,6 +17,10 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
     r.status = '확인함';
   }
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
+  const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
+    .select('id, day, kind, summary, situation')
+    .eq('phone', String(r.parent_phone).replace(/\D/g, ''))
+    .order('day', { ascending: false }).order('kind').limit(200);
 
   return (
     <>
@@ -40,6 +45,8 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           </div>
         ))}
       </dl>
+
+      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : <ContactLogs logs={logs ?? []} />}
 
       <form className="panel no-print" action={updateInquiry}>
         <input type="hidden" name="id" value={r.id} />

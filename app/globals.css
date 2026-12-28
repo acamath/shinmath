@@ -617,3 +617,13 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .fee td.none { color: #c9c4d4; }
 .fee td.won.dim { opacity: .3; }
 @media (max-width: 520px) { .fee .won { font-size: 17px; } }
+
+/* 학부모 연락 기록 (관리자 학생 화면) */
+.contact-logs { margin: 24px 0; }
+.contact-logs h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.contact-logs article { padding: 12px 0; border-top: 1px solid var(--line); }
+.contact-logs h3 { margin: 0 0 4px; font-size: 1rem; }
+.contact-logs h3 small { font-weight: 400; color: var(--muted); }
+.contact-logs p { margin: 0; white-space: pre-wrap; }
+.contact-logs .now { margin-top: 6px; }
+.contact-logs .now b { color: var(--navy); }
