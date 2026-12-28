@@ -49,7 +49,7 @@ export default function AdminNav({ newCount }: { newCount: number }) {
     <nav className={`admin-nav no-print${open ? ' open' : ''}`} aria-label="관리자 메뉴">
       <button type="button" className="admin-nav-bar" aria-expanded={open} aria-controls="admin-menu" onClick={toggleMenu}>
         <span>{current?.label ?? '메뉴'}</span>
-        {badge}
+        {current?.href === '/admin' ? badge : null}
         <i aria-hidden="true" />
       </button>
       <div id="admin-menu" className="admin-nav-list">
