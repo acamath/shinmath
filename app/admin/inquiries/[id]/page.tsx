@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree } from '@/lib/free';
+import { ENROLL_KIND } from '@/lib/enroll';
+import { loadSeats } from '@/lib/enroll-seats';
+import CourseSummary from '../../../enroll/summary';
 import { updateInquiry, deleteInquiry } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -15,7 +18,14 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
     await admin.supabase.from('inquiries').update({ status: '확인함' }).eq('id', r.id);
     r.status = '확인함';
   }
+  // 학부모가 바꾼 내용을 열어 보면 '변경' 알림이 사라짐
+  if (r.answers?.change_unseen) {
+    const { change_unseen: _seen, ...rest } = r.answers;
+    await admin.supabase.from('inquiries').update({ answers: rest }).eq('id', r.id);
+  }
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
+  const waiting = answers.kind === ENROLL_KIND && !r.deleted_at ? (await loadSeats(admin.supabase)).waitingOf(r.id) : [];
+  const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
 
   return (
     <>
@@ -35,10 +45,16 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         )}
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
           <div key={q.id} style={{ display: 'contents' }}>
-            <dt>{q.label}</dt>
-            <dd>{q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).join(', ')}</dd>
+            <dt>{q.type === 'course' && answers.kind === ENROLL_KIND ? '정규수업 신청' : q.label}</dt>
+            <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).join(', ')}</dd>
           </div>
         ))}
+        {changes.length > 0 && (
+          <>
+            <dt>바꾸기 전 수업</dt>
+            <dd>{changes.map((c) => `${new Date(c.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}까지 ${c.from.join(', ')}`).join('\n')}</dd>
+          </>
+        )}
       </dl>
 
       <form className="panel no-print" action={updateInquiry}>

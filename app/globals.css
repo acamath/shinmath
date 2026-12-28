@@ -617,3 +617,25 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .fee td.none { color: #c9c4d4; }
 .fee td.won.dim { opacity: .3; }
 @media (max-width: 520px) { .fee .won { font-size: 17px; } }
+
+/* 정규수업 신청 */
+.enroll-step { display: grid; gap: 22px; }
+.enroll-step[hidden] { display: none; }
+.enroll-guide { margin: 0; text-align: center; color: #2a2533; }
+.enroll-go { margin-top: 28px; }
+.course-sum { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 16px; white-space: normal; }
+.course-sum .ln { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; word-break: keep-all; }
+.course-sum .ln + .ln { border-top: 1px solid var(--line); }
+.course-sum .nw { display: inline-block; white-space: nowrap; }
+.course-sum .ln > span > * { margin-right: 6px; }
+.course-sum b { color: var(--navy); }
+.course-sum em { font-style: normal; font-family: var(--font-display), sans-serif; font-size: 19px; color: var(--navy); white-space: nowrap; }
+.book-note { margin: 0; word-break: keep-all; font-size: 15px; color: #2a2533; }
+.enroll-list .badge { margin-left: 6px; }
+.enroll-list td small.muted { display: inline; font-weight: 400; font-size: 12px; }
+.enroll-list td.t small.muted { display: block; }
+.enroll-list td.n { white-space: nowrap; text-align: center; }
+.enroll-list td a.muted { font-size: 13px; text-decoration: none; }
+.wait { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 999px; background: #ffe9d6; color: #8a3b00; font-family: inherit; font-size: 13px; }
+.free-slots td .wait { display: inline-block; font-size: 12px; }
+.tt .g small { display: block; font-size: 11px; line-height: 1.1; color: #8a3b00; }
