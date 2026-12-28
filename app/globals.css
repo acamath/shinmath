@@ -649,6 +649,36 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .contact-logs p { margin: 0; white-space: pre-wrap; }
 .contact-logs .now { margin-top: 6px; }
 .contact-logs .now b { color: var(--navy); }
+
+/* 관리자 메뉴: PC 왼쪽 박스, 핸드폰 아코디언 */
+.wrap.admin { max-width: 1220px; }
+.admin-body { min-width: 0; }
+.admin-nav { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 20px; }
+.admin-nav-bar, .admin-nav-list a, .admin-nav-out { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; font: inherit; color: var(--ink); text-align: left; text-decoration: none; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+.admin-nav-bar { min-height: 50px; padding: 8px 16px; font-weight: 700; color: var(--navy); }
+.admin-nav-bar i { margin-left: auto; width: 9px; height: 9px; border: solid var(--navy); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.admin-nav-bar[aria-expanded=true] i { transform: translateY(2px) rotate(225deg); }
+.admin-nav-list { display: none; padding: 6px; }
+.admin-nav.open .admin-nav-list { display: block; border-top: 1px solid var(--line); }
+.admin-nav-list a:hover, .admin-nav-out:hover { background: var(--paper); }
+.admin-nav-list a[aria-current] { background: var(--navy-soft); color: var(--navy); font-weight: 700; }
+.admin-nav-list h2 { margin: 0; font: inherit; }
+.admin-nav-list section + section { border-top: 1px solid var(--line); }
+.admin-nav-list h2 .admin-nav-bar { padding: 8px 10px; }
+.admin-nav-name { display: none; }
+.admin-nav-items { display: none; padding: 0 0 6px; }
+.admin-nav-list .on .admin-nav-items { display: block; }
+.admin-nav-list form { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.admin-nav-out { color: var(--muted); }
+@media screen and (min-width: 900px) {
+  .admin-shell { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .admin-nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; margin-bottom: 0; }
+  .admin-nav-bar, .admin-nav-list h2 .admin-nav-bar { display: none; }
+  .admin-nav-name { display: block; padding: 8px 14px 4px; font-family: var(--font-display), sans-serif; font-size: 16px; color: var(--navy); }
+  .admin-nav-items { display: block; }
+  .admin-nav-list, .admin-nav.open .admin-nav-list { display: block; border-top: 0; }
+  .admin-nav-list a, .admin-nav-out { min-height: 36px; padding: 5px 14px; font-size: 15px; }
+}
 .gchip.day { width: 42px; }
 .gchip:disabled { opacity: .35; cursor: default; }
 .enroll-list td .badge { display: inline-block; margin-left: 0; }
