@@ -18,6 +18,7 @@ const GROUPS = [
   ] },
   { name: '학생 관리', items: [
     { href: '/admin/students', label: '학생' },
+    { href: '/admin/papers', label: '공개한 풀이' },
     { href: '/admin/assign', label: '숙제 지정' },
     { href: '/admin/stats', label: '통계' },
   ] },

@@ -682,3 +682,11 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .gchip.day { width: 42px; }
 .gchip:disabled { opacity: .35; cursor: default; }
 .enroll-list td .badge { display: inline-block; margin-left: 0; }
+
+/* 아이 풀이 보기 (학부모) */
+.papers + .papers { margin-top: 32px; }
+.papers .card h2 { font-weight: 700; }
+.papers .tok { cursor: default; }
+.paper-pages { display: grid; gap: 14px; }
+.paper-pages a { display: block; }
+.paper-pages img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
