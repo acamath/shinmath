@@ -14,7 +14,7 @@ export default function Home() {
         <Header />
         <nav className="home-btns">
           <Link className="home-btn" href="/apply">입학 상담 신청</Link>
-          <Link className="home-btn" href="/enroll">시간표 · 정규수업 신청</Link>
+          <Link className="home-btn" href="/enroll">2027년 정규수업 신청</Link>
           <Link className="home-btn" href="/enroll/check">정규수업 신청 확인·변경</Link>
           <Link className="home-btn soft" href="/solve">문제풀이</Link>
         </nav>
@@ -28,7 +28,7 @@ export default function Home() {
       <nav className="home-btns">
         <Link className="home-btn center" href="/free">12월 무료수업 신청</Link>
         <Link className="home-btn center" href="/free/check">무료수업 신청 확인·변경</Link>
-        <Link className="home-btn center" href="/enroll">시간표 · 정규수업 신청</Link>
+        <Link className="home-btn center" href="/enroll">2027년 정규수업 신청</Link>
         <Link className="home-btn center" href="/enroll/check">정규수업 신청 확인·변경</Link>
       </nav>
       <div className="free-note">
