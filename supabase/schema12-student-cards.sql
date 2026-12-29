@@ -2,6 +2,7 @@
 create table if not exists public.student_cards (
   phone text not null check (phone ~ '^[0-9]{9,11}$'),
   student_name text not null,
+  grade text,                                                    -- 신청서가 없는 학생은 비어 있을 수 있음
   auto_basic text[] not null default '{}',
   auto_study text[] not null default '{}',
   auto_request text[] not null default '{}',

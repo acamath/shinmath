@@ -700,3 +700,4 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .student-card details { margin-top: 10px; }
 .student-card summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .student-card form { display: grid; gap: 12px; margin-top: 10px; }
+.card-logs summary { cursor: pointer; color: var(--muted); font-size: 14px; }

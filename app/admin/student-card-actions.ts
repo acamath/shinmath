@@ -23,5 +23,7 @@ export async function saveCard(form: FormData) {
     own_at: new Date().toISOString(),
   }).eq('phone', phone).eq('student_name', name);
   if (error) throw new Error('정리표를 저장하지 못했습니다.');
-  revalidatePath(`/admin/inquiries/${String(form.get('inquiry'))}`);
+  const inquiry = String(form.get('inquiry') ?? '');
+  if (inquiry) revalidatePath(`/admin/inquiries/${inquiry}`);
+  revalidatePath('/admin/cards');
 }
