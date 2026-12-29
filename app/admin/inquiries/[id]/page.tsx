@@ -5,6 +5,7 @@ import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree, fmtKST } from '@/lib/free';
 import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
+import { loadClassRecords } from '@/lib/class-record';
 import CourseSummary from '../../../enroll/summary';
 import StudentCardView from '../../student-card';
 import ContactLogs from '../../contact-logs';
@@ -33,6 +34,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const { data: card } = await admin.supabase.from('student_cards')
     .select('auto_basic, auto_study, auto_request, auto_todo, own_basic, own_study, own_request, own_todo')
     .eq('phone', phone).eq('student_name', r.student_name).maybeSingle();
+  const record = card ? (await loadClassRecords(admin.supabase))?.(phone, r.student_name) ?? null : null;
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')
     .eq('phone', phone)
@@ -46,7 +48,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
-      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} />}
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} />}
       <dl className="dl">
         {answers.free && (
           <>
@@ -70,7 +72,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         )}
       </dl>
 
-      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : <ContactLogs logs={logs ?? []} />}
+      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : !card && <ContactLogs logs={logs ?? []} />}
 
       <form className="panel no-print" action={updateInquiry}>
         <input type="hidden" name="id" value={r.id} />
