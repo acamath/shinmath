@@ -28,7 +28,7 @@ export default async function FreeAdmin() {
       <h1 className="page">12월 무료수업 <span className="muted">({rows?.length ?? 0}명)</span></h1>
       {error && <p className="error">불러오기 실패: {error.message}</p>}
       <div style={{ overflowX: 'auto' }}>
-        <table className="free-slots">
+        <table className="free-slots free-times">
           <thead>
             <tr><th />{FREE_DAYS.map((d) => <th key={d.key}>{d.label}({d.dow})</th>)}</tr>
           </thead>
