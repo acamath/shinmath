@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
     url.pathname = '/admin/login';
     url.search = '';
     const res = NextResponse.redirect(url);
-    // 로그인 후 원래 가려던 관리자 화면으로 (예: 문제지 QR 채점 화면)
+    // 로그인 후 원래 가려던 관리자 화면으로
     res.cookies.set('after_login', pathname, { path: '/', maxAge: 600, httpOnly: true, sameSite: 'lax' });
     return res;
   }

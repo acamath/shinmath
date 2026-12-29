@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 
-/** 문제지 QR → 관리자 채점 화면 (로그인 안 했으면 로그인 후 이 화면으로 돌아옴) */
-export default async function WorksheetQr({ params }: { params: Promise<{ code: string }> }) {
-  const { code } = await params;
-  redirect(`/admin/w/${encodeURIComponent(code)}`);
+/** 문제지 QR 주소. QR의 번호는 스캔한 답안지를 학생별로 나눌 때 쓰고, 휴대폰으로 찍으면 첫 화면으로 보냄 */
+export default function WorksheetQr() {
+  redirect('/');
 }

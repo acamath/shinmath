@@ -14,7 +14,6 @@ const GROUPS = [
     { href: '/admin/enroll', label: '정규수업' },
     { href: '/admin/free', label: '무료수업' },
     { href: '/admin/schedule', label: '시간표' },
-    { href: '/admin/w', label: '수업자료' },
   ] },
   { name: '학생 관리', items: [
     { href: '/admin/students', label: '학생' },
