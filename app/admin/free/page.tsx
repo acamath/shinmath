@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/supabase-server';
-import { FREE_DAYS, FREE_TIMES, freeClassOf, hm, todayKST } from '@/lib/free';
+import { FREE_DAYS, FREE_TIMES, freeClassOf, hm, todayKST, fmtKST } from '@/lib/free';
 import { toggleAbsent } from '../inquiries/[id]/actions';
 
 /** 무료수업 신청을 날짜×시간 표로 (같은 칸에 여러 명 가능) */
@@ -81,7 +81,7 @@ export default async function FreeAdmin() {
             {(rows ?? []).filter((r) => r.answers?.parent_memo).map((r) => (
               <div key={r.id} style={{ display: 'contents' }}>
                 <dt><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link></dt>
-                <dd style={{ whiteSpace: 'pre-wrap' }}>{r.answers.parent_memo}</dd>
+                <dd style={{ whiteSpace: 'pre-wrap' }}>{r.answers.parent_memo}{r.answers.parent_memo_at && <small className="muted memo-at">{fmtKST(r.answers.parent_memo_at)}</small>}</dd>
               </div>
             ))}
           </dl>
