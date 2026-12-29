@@ -1,6 +1,6 @@
 import { requireAdmin } from '@/lib/supabase-server';
 import StudentCardView, { type StudentCard } from '../student-card';
-import ContactLogs, { type ContactLog } from '../contact-logs';
+import { type ContactLog } from '../contact-logs';
 
 const GRADES = ['초1', '초2', '초3', '초4', '초5', '초6', '중1', '중2', '중3', '고1', '고2', '고3'];
 const order = (g: string | null) => { const i = GRADES.indexOf(g ?? ''); return i < 0 ? GRADES.length : i; };
@@ -20,12 +20,7 @@ export default async function Cards() {
       <h1 className="page">학생 정리표</h1>
       {(cards.error || logs.error) && <p className="error">불러오기 실패: {(cards.error ?? logs.error)!.message}</p>}
       {rows.map((c) => (
-        <div key={`${c.phone}-${c.student_name}`}>
-          <StudentCardView card={c} name={c.student_name} grade={c.grade} phone={c.phone} />
-          {logsOf(c.phone).length > 0 && (
-            <details className="no-print card-logs"><summary>연락 기록 {logsOf(c.phone).length}건</summary><ContactLogs logs={logsOf(c.phone)} /></details>
-          )}
-        </div>
+        <StudentCardView key={`${c.phone}-${c.student_name}`} card={c} name={c.student_name} grade={c.grade} phone={c.phone} logs={logsOf(c.phone)} />
       ))}
     </>
   );

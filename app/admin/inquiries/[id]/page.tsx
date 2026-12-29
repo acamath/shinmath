@@ -46,7 +46,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
-      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} />}
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} />}
       <dl className="dl">
         {answers.free && (
           <>
@@ -70,7 +70,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         )}
       </dl>
 
-      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : <ContactLogs logs={logs ?? []} />}
+      {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : !card && <ContactLogs logs={logs ?? []} />}
 
       <form className="panel no-print" action={updateInquiry}>
         <input type="hidden" name="id" value={r.id} />
