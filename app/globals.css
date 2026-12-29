@@ -689,3 +689,14 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .gchip:disabled { opacity: .35; cursor: default; }
 .enroll-list td .badge { display: inline-block; margin-left: 0; }
 .memo-at { display: block; margin-top: 2px; font-size: 12px; }
+
+/* 학생 정리표 (관리자 학생 화면) */
+.student-card { margin: 20px 0; }
+.student-card h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.student-card table { width: 100%; border-collapse: collapse; background: #fff; }
+.student-card th, .student-card td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: middle; }
+.student-card th { width: 88px; font-weight: 700; white-space: nowrap; }
+.student-card ul { margin: 0; padding-left: 18px; }
+.student-card details { margin-top: 10px; }
+.student-card summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+.student-card form { display: grid; gap: 12px; margin-top: 10px; }
