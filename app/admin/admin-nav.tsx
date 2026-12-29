@@ -12,11 +12,11 @@ const GROUPS = [
   ] },
   { name: '수업', items: [
     { href: '/admin/enroll', label: '정규수업' },
-    { href: '/admin/cards', label: '학생 정리표' },
     { href: '/admin/free', label: '무료수업' },
     { href: '/admin/schedule', label: '시간표' },
   ] },
   { name: '학생 관리', items: [
+    { href: '/admin/cards', label: '학생 정리표' },
     { href: '/admin/students', label: '학생' },
     { href: '/admin/assign', label: '숙제 지정' },
     { href: '/admin/stats', label: '통계' },
