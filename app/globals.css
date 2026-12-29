@@ -661,8 +661,14 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .student-card table { width: 100%; border-collapse: collapse; background: #fff; }
 .student-card th, .student-card td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: middle; }
 .student-card .logs th { vertical-align: top; padding-top: 20px; }
-.student-card th { width: 88px; font-weight: 700; white-space: nowrap; }
+.student-card th { width: 98px; font-weight: 700; white-space: nowrap; }
 .student-card ul { margin: 0; padding-left: 18px; }
 .student-card summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .student-card form { display: grid; gap: 12px; margin-top: 10px; }
 .student-card .todo li { font-weight: 700; text-decoration: underline; text-decoration-color: var(--navy); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.name-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.name-tabs button { font: inherit; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+.name-tabs button small { margin-left: 5px; color: var(--muted); }
+.name-tabs button[aria-selected='true'] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.name-tabs button[aria-selected='true'] small { color: inherit; }
+@media (max-width: 560px) { .name-tabs { display: grid; grid-template-columns: repeat(4, 1fr); } .name-tabs button { padding: 6px 2px; } .name-tabs button small { display: block; margin: 0; } }
