@@ -90,3 +90,14 @@ export const BLOCKED_SLOTS = new Set([
 ]);
 /** 새로 고를 수 있는 칸인지 ('12-23 16:00') */
 export const isOpenSlot = (v: string, now = new Date()) => isOpenDay(v.slice(0, 5), now) && !BLOCKED_SLOTS.has(v);
+
+/** ISO 시각 → '12/28(월) 오후 8:43' (한국 시간) */
+export function fmtKST(iso?: string) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const k = new Date(d.getTime() + 9 * 3600 * 1000);
+  const h = k.getUTCHours(), m = String(k.getUTCMinutes()).padStart(2, '0');
+  const dow = '일월화수목금토'[k.getUTCDay()];
+  return `${k.getUTCMonth() + 1}/${k.getUTCDate()}(${dow}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${m}`;
+}

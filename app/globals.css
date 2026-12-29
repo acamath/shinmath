@@ -688,3 +688,4 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .gchip.day { width: 42px; }
 .gchip:disabled { opacity: .35; cursor: default; }
 .enroll-list td .badge { display: inline-block; margin-left: 0; }
+.memo-at { display: block; margin-top: 2px; font-size: 12px; }

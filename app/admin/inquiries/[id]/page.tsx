@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
-import { formatFree } from '@/lib/free';
+import { formatFree, fmtKST } from '@/lib/free';
 import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import CourseSummary from '../../../enroll/summary';
@@ -46,7 +46,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           <>
             <dt>{answers.kind ?? '무료수업'}</dt>
             <dd>{formatFree(([] as string[]).concat(answers.free))}{answers.absent?.length ? <span className="absent-note"> · 결석 {([] as string[]).concat(answers.absent).map((k) => `${Number(k.slice(3))}일`).join(', ')}</span> : null}</dd>
-            {answers.parent_memo && (<><dt>학부모 메모</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{answers.parent_memo}</dd></>)}
+            {answers.parent_memo && (<><dt>학부모 메모</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{answers.parent_memo}{answers.parent_memo_at && <small className="muted memo-at">{fmtKST(String(answers.parent_memo_at))}</small>}</dd></>)}
           </>
         )}
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
