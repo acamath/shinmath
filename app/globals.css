@@ -577,6 +577,12 @@ a.chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
 .free-slots th { background: var(--navy); color: #fff; font-weight: 400; font-family: var(--font-display), sans-serif; }
 .free-slots td.t { font-weight: 700; color: var(--navy); white-space: nowrap; }
 .free-slots td span { display: block; white-space: nowrap; }
+/* 옆으로 밀어도 왼쪽 시간 열은 고정 (고정 칸의 선이 같이 남도록 separate) */
+.free-times { border-collapse: separate; border-spacing: 0; }
+.free-times th, .free-times td { border-width: 0 1px 1px 0; }
+.free-times th { border-top-width: 1px; }
+.free-times tr > :first-child { position: sticky; left: 0; z-index: 1; border-left-width: 1px; }
+.free-times td.t { background: #fff; }
 h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 10px; }
 .ex-open { font: inherit; font-family: var(--font-display), sans-serif; font-size: 15px; color: var(--navy); background: #fff; border: 1.5px solid var(--line); border-radius: 999px; padding: 3px 12px; cursor: pointer; letter-spacing: 0; }
 .ex-open:hover { background: var(--navy-soft); }
