@@ -6,6 +6,7 @@ import { formatFree, fmtKST } from '@/lib/free';
 import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import CourseSummary from '../../../enroll/summary';
+import StudentCardView from '../../student-card';
 import ContactLogs from '../../contact-logs';
 import { updateInquiry, deleteInquiry } from './actions';
 
@@ -28,9 +29,13 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const waiting = answers.kind === ENROLL_KIND && !r.deleted_at ? (await loadSeats(admin.supabase)).waitingOf(r.id) : [];
   const custom = r.answers?.custom as Custom | undefined;
   const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
+  const phone = String(r.parent_phone).replace(/\D/g, '');
+  const { data: card } = await admin.supabase.from('student_cards')
+    .select('auto_basic, auto_study, auto_request, auto_todo, own_basic, own_study, own_request, own_todo')
+    .eq('phone', phone).eq('student_name', r.student_name).maybeSingle();
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')
-    .eq('phone', String(r.parent_phone).replace(/\D/g, ''))
+    .eq('phone', phone)
     .order('day', { ascending: false }).order('kind').limit(200);
 
   return (
@@ -41,6 +46,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} />}
       <dl className="dl">
         {answers.free && (
           <>
