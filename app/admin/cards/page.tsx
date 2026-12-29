@@ -9,7 +9,7 @@ const order = (g: string | null) => { const i = GRADES.indexOf(g ?? ''); return 
 export default async function Cards() {
   const { supabase } = (await requireAdmin())!;
   const [cards, logs] = await Promise.all([
-    supabase.from('student_cards').select('phone, student_name, grade, auto_basic, auto_study, auto_request, own_basic, own_study, own_request'),
+    supabase.from('student_cards').select('phone, student_name, grade, auto_basic, auto_study, auto_request, auto_todo, own_basic, own_study, own_request, own_todo'),
     supabase.from('contact_logs').select('id, phone, day, kind, summary, situation').order('day', { ascending: false }).limit(1000),
   ]);
   const rows = ((cards.data ?? []) as (StudentCard & { phone: string; student_name: string; grade: string | null })[])

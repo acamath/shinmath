@@ -31,7 +31,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
   const phone = String(r.parent_phone).replace(/\D/g, '');
   const { data: card } = await admin.supabase.from('student_cards')
-    .select('auto_basic, auto_study, auto_request, own_basic, own_study, own_request')
+    .select('auto_basic, auto_study, auto_request, auto_todo, own_basic, own_study, own_request, own_todo')
     .eq('phone', phone).eq('student_name', r.student_name).maybeSingle();
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')

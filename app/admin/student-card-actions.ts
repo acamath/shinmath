@@ -13,13 +13,14 @@ export async function saveCard(form: FormData) {
   const phone = String(form.get('phone'));
   const name = String(form.get('name'));
   const { data: cur } = await admin.supabase.from('student_cards')
-    .select('auto_basic, auto_study, auto_request').eq('phone', phone).eq('student_name', name).maybeSingle();
+    .select('auto_basic, auto_study, auto_request, auto_todo').eq('phone', phone).eq('student_name', name).maybeSingle();
   if (!cur) return;
   const own = (next: string[], auto: string[]) => (next.join('\n') === auto.join('\n') ? null : next);
   const { error } = await admin.supabase.from('student_cards').update({
     own_basic: own(toLines(form.get('basic')), cur.auto_basic),
     own_study: own(toLines(form.get('study')), cur.auto_study),
     own_request: own(toLines(form.get('request')), cur.auto_request),
+    own_todo: own(toLines(form.get('todo')), cur.auto_todo),
     own_at: new Date().toISOString(),
   }).eq('phone', phone).eq('student_name', name);
   if (error) throw new Error('정리표를 저장하지 못했습니다.');

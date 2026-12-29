@@ -6,9 +6,11 @@ create table if not exists public.student_cards (
   auto_basic text[] not null default '{}',
   auto_study text[] not null default '{}',
   auto_request text[] not null default '{}',
+  auto_todo text[] not null default '{}',                       -- 원장님이 챙길 일
   own_basic text[],
   own_study text[],
   own_request text[],
+  own_todo text[],
   auto_at timestamptz,
   own_at timestamptz,
   primary key (phone, student_name)

@@ -1,11 +1,11 @@
 import { saveCard } from './student-card-actions';
 
 export type StudentCard = {
-  auto_basic: string[]; auto_study: string[]; auto_request: string[];
-  own_basic: string[] | null; own_study: string[] | null; own_request: string[] | null;
+  auto_basic: string[]; auto_study: string[]; auto_request: string[]; auto_todo: string[];
+  own_basic: string[] | null; own_study: string[] | null; own_request: string[] | null; own_todo: string[] | null;
 };
 
-const ROWS = [['basic', '기본정보'], ['study', '학습정보'], ['request', '요청사항']] as const;
+const ROWS = [['basic', '기본정보'], ['study', '학습정보'], ['request', '요청사항'], ['todo', '챙길 일']] as const;
 
 /** 학생 정리표. 원장님이 고친 칸은 own_*, 나머지는 자동 정리(auto_*) */
 export default function StudentCardView({ card, name, grade, phone, inquiryId }: {
@@ -17,8 +17,8 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId }:
       <h2>{grade ? `(${grade}) ` : ''}{name}</h2>
       <table>
         <tbody>
-          {ROWS.map(([k, label]) => (
-            <tr key={k}>
+          {ROWS.filter(([k]) => k !== 'todo' || lines(k).length > 0).map(([k, label]) => (
+            <tr key={k} className={k}>
               <th scope="row">{label}</th>
               <td><ul>{lines(k).map((t, i) => <li key={i}>{t}</li>)}</ul></td>
             </tr>
