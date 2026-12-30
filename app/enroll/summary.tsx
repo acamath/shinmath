@@ -10,7 +10,7 @@ export default function CourseSummary({ courses, waiting = [] }: { courses: stri
     <div className="course-sum">
       {lines.map((c) => (
         <div key={c.course} className="ln">
-          <span><b>{c.label}</b> <span className="nw">{c.days}</span> <span className="nw">{c.time}</span></span>
+          <span><b>{c.name}</b> <span className="nw">{c.time}</span></span>
           <em>{waiting.includes(c.course) && <span className="wait">대기</span>}{won(c.fee)}</em>
         </div>
       ))}

@@ -1,4 +1,4 @@
-import { DAYS, SLOTS, courseName, feeOfCourse, groupOf, slotGroups } from './schedule';
+import { DAYS, SLOTS, courseName, courseText, feeOfCourse, groupOf, slotGroups } from './schedule';
 import type { GroupKey } from './schedule';
 
 // 정규수업 신청 (/enroll). 여기만 고치면 신청·확인 화면과 관리자 화면이 같이 바뀜
@@ -19,7 +19,7 @@ export const canChange = (createdAt: string, status: string, now = Date.now()) =
 
 /** 신청한 반 → 화면에 보일 한 줄씩 */
 export const courseLines = (courses: string[]) =>
-  SLOTS.flatMap((s) => slotGroups(s).map((g: GroupKey) => ({ course: courseName(s.label, g), label: s.label, days: groupOf(g).label, time: s.time })))
+  SLOTS.flatMap((s) => slotGroups(s).map((g: GroupKey) => ({ course: courseName(s.label, g), label: s.label, name: courseText(courseName(s.label, g)), period: s.name, days: groupOf(g).label, time: s.time })))
     .filter((c) => courses.includes(c.course))
     .map((c) => ({ ...c, fee: feeOfCourse(c.course) }));
 

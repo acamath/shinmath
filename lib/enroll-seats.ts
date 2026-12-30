@@ -1,6 +1,6 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { CLASSES, DAYS, SLOTS, courseName, slotGroups, groupOf } from './schedule';
+import { CLASSES, DAYS, SLOTS, courseName, slotGroups, slotText, groupOf } from './schedule';
 import { CLASS_SIZE, CUSTOM_KIND, CUSTOM_MAX, ENROLL_KIND, customDays, type Custom } from './enroll';
 
 export type EnrollRow = {
@@ -41,13 +41,13 @@ export async function loadSeats(db: SupabaseClient) {
     waitingOf: (id: string) => CLASSES.filter((c) => lists.get(c)!.findIndex((r) => r.id === id) >= cap(c)),
     /** 상담 학생을 이 요일로 넣을 수 없으면 그 이유. 이미 자리를 받은 학생이 대기로 밀리지 않게 함 */
     customProblem: ({ label, days }: Custom) => {
-      if (customsOf(label).length >= CUSTOM_MAX) return `${label} 시간에는 상담 학생이 이미 ${CUSTOM_MAX}명 있습니다.`;
+      if (customsOf(label).length >= CUSTOM_MAX) return `${slotText(label)}에는 상담 학생이 이미 ${CUSTOM_MAX}명 있습니다.`;
       const slot = SLOTS.find((s) => s.label === label)!;
       const fullDays = DAYS.filter((d) => days.includes(d)).filter((d) => {
         const g = slotGroups(slot).find((k) => (groupOf(k).days as readonly string[]).includes(d))!;
         return Math.min(lists.get(courseName(label, g))!.length, cap(courseName(label, g))) + customOn(label, d) >= CLASS_SIZE;
       });
-      return fullDays.length ? `${label} ${customDays(fullDays)}요일은 ${CLASS_SIZE}명이 다 찼습니다.` : null;
+      return fullDays.length ? `${customDays(fullDays)}요일 ${slotText(label)} 정원 ${CLASS_SIZE}명이 다 찼습니다.` : null;
     },
   };
 }

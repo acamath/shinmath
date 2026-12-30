@@ -6,7 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { CUSTOM_KIND, customDays, slotDays } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import { GRADES } from '@/lib/questions';
-import { DAYS, GROUPS, SLOTS } from '@/lib/schedule';
+import { DAYS, GROUPS, SLOTS, slotText } from '@/lib/schedule';
 
 /** saved: 저장할 때마다 1씩 늘어남(입력칸 비우기용) */
 export type CustomState = { error?: string; ok?: string; saved: number };
@@ -45,5 +45,5 @@ export async function addCustom(prev: CustomState, form: FormData): Promise<Cust
     return fail('저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
   }
   revalidatePath('/admin', 'layout');
-  return { ok: `${name} 학생을 ${label} ${customDays(days)}에 넣었습니다.`, saved: prev.saved + 1 };
+  return { ok: `${name} 학생을 ${customDays(days)} ${slotText(label)}에 넣었습니다.`, saved: prev.saved + 1 };
 }
