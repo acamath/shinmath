@@ -1,12 +1,13 @@
 'use client';
 import { startTransition, useActionState, useState } from 'react';
-import { CUSTOM_MAX, slotDays } from '@/lib/enroll';
+import { CUSTOM_MAX, slotDays, slotTicks } from '@/lib/enroll';
 import { GRADES } from '@/lib/questions';
 import { DAYS, SLOTS } from '@/lib/schedule';
 import PhoneInput from '../../apply/phone-input';
+import { TimeSelect, UntilSelect } from './exception-fields';
 import { addCustom, type CustomState } from './actions';
 
-function Fields() {
+function Fields({ untils }: { untils: string[] }) {
   const [name, setName] = useState('');
   const [grade, setGrade] = useState('');
   const [label, setLabel] = useState('');
@@ -38,18 +39,24 @@ function Fields() {
           ))}
         </span>
       </div>
+      {slotTicks(label).length > 1 && (
+        <div className="row">
+          <TimeSelect key={label} label={label} />
+          <UntilSelect options={untils} />
+        </div>
+      )}
     </>
   );
 }
 
 /** 상담으로 받은 학생을 요일별로 직접 넣는 칸 */
-export default function CustomForm() {
+export default function CustomForm({ untils }: { untils: string[] }) {
   const [state, action, pending] = useActionState<CustomState, FormData>(addCustom, { saved: 0 });
   // action= 으로 보내면 오류가 났을 때 고른 값이 화면에서 지워져서 직접 보냄
   return (
     <form className="panel" onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => action(fd)); }}>
       <b>상담 학생 넣기 <span className="muted">(시간대마다 최대 {CUSTOM_MAX}명, 온라인 정원이 자동으로 줄어듭니다)</span></b>
-      <Fields key={state.saved} />
+      <Fields key={state.saved} untils={untils} />
       {state.error && <p className="error" role="alert">{state.error}</p>}
       {state.ok && <p className="ok" role="status">{state.ok}</p>}
       <div className="row"><button className="btn small" disabled={pending}>{pending ? '저장하는 중…' : '넣기'}</button></div>

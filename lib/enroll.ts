@@ -27,10 +27,37 @@ export const courseLines = (courses: string[]) =>
 export const CUSTOM_KIND = '정규수업 상담';
 /** 시간대마다 받는 상담 학생 수 */
 export const CUSTOM_MAX = 2;
-export type Custom = { label: string; days: string[] };
+/** time = 교시와 다르게 듣는 시간('5:30 ~ 6:40'), until = 이날까지만('2027-02-28') */
+export type Custom = { label: string; days: string[]; time?: string; until?: string };
 export const customDays = (days: string[]) => DAYS.filter((d) => days.includes(d)).join('·');
 /** 그 시간대에 수업이 있는 요일 */
 export const slotDays = (label: string) => {
   const s = SLOTS.find((x) => x.label === label);
   return s ? DAYS.filter((d) => slotGroups(s).some((g) => (groupOf(g).days as readonly string[]).includes(d))) : [];
+};
+
+const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+/** 그 시간대 안에서 고를 수 있는 시각 (10분 단위) */
+export const slotTicks = (label: string) => {
+  const [a, b] = (SLOTS.find((s) => s.label === label)?.time ?? '0:00 ~ 0:00').split(' ~ ').map(toMin);
+  return Array.from({ length: (b - a) / 10 + 1 }, (_, i) => a + i * 10).map((m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`);
+};
+/** 고른 시작·끝 → 저장값. 교시 전체면 빈 값, 잘못 골랐으면 null */
+export const partTime = (label: string, from: string, to: string) => {
+  const ticks = slotTicks(label);
+  const [i, j] = [ticks.indexOf(from), ticks.indexOf(to)];
+  if (i < 0 || j <= i) return null;
+  return i === 0 && j === ticks.length - 1 ? '' : `${from} ~ ${to}`;
+};
+/** '5:30 ~ 6:40' → '70분 (5:30~6:40)' */
+export const partText = (time: string) => {
+  const [a, b] = time.split(' ~ ');
+  return `${toMin(b) - toMin(a)}분 (${a}~${b})`;
+};
+export const customActive = (c: Custom, today: string) => !c.until || c.until >= today;
+export const untilText = (until: string) => `${Number(until.slice(5, 7))}월까지`;
+/** '언제까지' 에서 고를 수 있는 달의 마지막 날 12개 */
+export const untilOptions = (today: string) => {
+  const [y, m] = (today > ENROLL_START ? today : ENROLL_START).split('-').map(Number);
+  return Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(y, m + i, 0)).toISOString().slice(0, 10));
 };

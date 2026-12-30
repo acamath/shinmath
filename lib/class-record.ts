@@ -1,11 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { loadSeats } from './enroll-seats';
-import { CUSTOM_KIND, ENROLL_KIND, customDays, type Custom } from './enroll';
+import { CUSTOM_KIND, ENROLL_KIND, customDays, untilText, type Custom } from './enroll';
 import { FREE_DAYS, formatFreeLines } from './free';
 import { SLOTS, courseName, groupOf, slotGroups } from './schedule';
 
 const FREE_KIND = '12월 무료수업';
-type Row = { id: string; student_name: string; parent_phone: string; answers: { kind?: string; free?: string[]; absent?: string[]; course?: string[]; custom?: Custom } };
+type Row = { id: string; student_name: string; parent_phone: string; answers: { kind?: string; free?: string[]; absent?: string[]; course?: string[]; custom?: Custom; times?: Record<string, string> } };
 type Sheet = { student_name: string; title: string; score: number | null; total: number; scanned_at: string | null };
 export type ClassRecord = { free: string[]; regular: string[] };
 
@@ -28,13 +28,13 @@ export function recordOf(all: Row[], sheets: Sheet[], waitingOf: (id: string) =>
   });
   const regular = mine.flatMap((r) => {
     if (r.answers.kind === CUSTOM_KIND && r.answers.custom) {
-      const { label, days } = r.answers.custom;
-      return [`${customDays(days)}: ${nth(label)} time class (${SLOTS.find((s) => s.label === label)?.time ?? label})`];
+      const { label, days, time, until } = r.answers.custom;
+      return [`${customDays(days)}: ${nth(label)} time class (${time ?? SLOTS.find((s) => s.label === label)?.time ?? label})${until ? ` · ${untilText(until)}` : ''}`];
     }
     if (r.answers.kind !== ENROLL_KIND) return [];
     const waiting = waitingOf(r.id);
     return SLOTS.flatMap((s) => slotGroups(s).filter((g) => r.answers.course?.includes(courseName(s.label, g)))
-      .map((g) => `${groupOf(g).label}: ${nth(s.label)} time class (${s.time})${waiting.includes(courseName(s.label, g)) ? ' · 대기' : ''}`));
+      .map((g) => `${groupOf(g).label}: ${nth(s.label)} time class (${r.answers.times?.[courseName(s.label, g)] ?? s.time})${waiting.includes(courseName(s.label, g)) ? ' · 대기' : ''}`));
   });
   return { free, regular };
 }
