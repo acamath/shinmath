@@ -28,7 +28,7 @@ function Fields() {
         <select aria-label="시간" value={label} style={{ width: 'auto' }}
           onChange={(e) => { setLabel(e.target.value); setDays(days.filter((d) => (slotDays(e.target.value) as string[]).includes(d))); }}>
           <option value="">시간</option>
-          {SLOTS.map((s) => <option key={s.label} value={s.label}>{s.label} {s.time}</option>)}
+          {SLOTS.map((s) => <option key={s.label} value={s.label}>{s.name} {s.time}</option>)}
         </select>
         {days.map((d) => <input key={d} type="hidden" name="day" value={d} />)}
         <span className="row" style={{ gap: 6 }} role="group" aria-label="요일">

@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree, fmtKST } from '@/lib/free';
 import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
+import { courseText, slotText } from '@/lib/schedule';
 import { loadSeats } from '@/lib/enroll-seats';
 import { loadClassRecords } from '@/lib/class-record';
 import CourseSummary from '../../../enroll/summary';
@@ -60,14 +61,14 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
           <div key={q.id} style={{ display: 'contents' }}>
             <dt>{q.type === 'course' && answers.kind === ENROLL_KIND ? '정규수업 신청' : q.label}</dt>
-            <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).join(', ')}</dd>
+            <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}</dd>
           </div>
         ))}
-        {custom && (<><dt>상담 수업</dt><dd>{custom.label} {customDays(custom.days)}</dd></>)}
+        {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}</dd></>)}
         {changes.length > 0 && (
           <>
             <dt>바꾸기 전 수업</dt>
-            <dd>{changes.map((c) => `${new Date(c.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}까지 ${c.from.join(', ')}`).join('\n')}</dd>
+            <dd>{changes.map((c) => `${new Date(c.at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}까지 ${c.from.map(courseText).join(', ')}`).join('\n')}</dd>
           </>
         )}
       </dl>

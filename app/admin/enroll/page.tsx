@@ -23,7 +23,7 @@ export default async function EnrollAdmin() {
               const extra = customsOf(c.label).filter((r) => r.answers.custom!.days.some((d) => groupDays.includes(d)));
               return (
                 <tr key={c.course}>
-                  <td className="t">{c.label}<small className="muted">{c.days}<br />{c.time}</small></td>
+                  <td className="t">{c.period}<small className="muted">{c.days}<br />{c.time}</small></td>
                   <td className="n">{Math.min(kids.length, cap)} / {cap}{extra.length > 0 && <><br />상담 {extra.length}</>}{kids.length > cap && <><br />대기 {kids.length - cap}</>}</td>
                   <td>
                     {kids.map((r, i) => (

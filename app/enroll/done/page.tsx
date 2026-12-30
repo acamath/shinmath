@@ -11,7 +11,7 @@ export default async function Done({ searchParams }: { searchParams: Promise<{ w
       <Header />
       <h1 className="page">정규수업 신청이 전달되었습니다</h1>
       {waiting.map((c) => (
-        <p key={c.course} className="book-note" style={{ textAlign: 'center' }}>{c.label} {c.days} 수업은 정원이 차서 <b>대기</b>로 신청되었습니다.</p>
+        <p key={c.course} className="book-note" style={{ textAlign: 'center' }}>{c.name}{c.name.endsWith('반') ? '은' : '는'} 정원이 차서 <b>대기</b>로 신청되었습니다.</p>
       ))}
       <p className="book-note" style={{ textAlign: 'center' }}>{BOOK_NOTE}</p>
       <nav className="home-btns" style={{ marginTop: 32 }}>

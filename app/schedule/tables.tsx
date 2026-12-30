@@ -1,8 +1,10 @@
 'use client';
-import { DAYS, GROUPS, SLOTS, courseName, feeOfCourse, groupOf, slotGroups, type GroupKey } from '@/lib/schedule';
+import { DAYS, GROUPS, SLOTS, courseName, courseText, feeOfCourse, groupOf, slotGroups, type GroupKey } from '@/lib/schedule';
 
 const won = (n: number) => n.toLocaleString('ko-KR');
 const groupOfDay = (d: string) => GROUPS.find((g) => (g.days as readonly string[]).includes(d))!.key;
+/** 휴대폰의 좁은 칸에서는 '중등 / 과정반' 두 줄로 */
+const cellName = (n: string) => (n.endsWith('과정반') ? <>{n.slice(0, -3)}<wbr />과정반</> : n);
 const tone = (label: string, g: GroupKey) => `g ${label.startsWith('중') ? 'mid' : g === '월수금' ? 'g1' : 'g2'}`;
 
 /** 시간표 + 수강료 + 안내. onPick 을 주면 반(시간대 × 요일 묶음)을 눌러 고를 수 있고, 고른 반만 또렷하게 보임 */
@@ -40,6 +42,7 @@ export default function ScheduleTables({
                 {s.time.split(' ~ ').map((t, i) => (
                   <span key={i}>{i ? `~ ${t}` : t}</span>
                 ))}
+                {s.who && <small>{s.who}</small>}
               </th>
               {DAYS.map((d) => {
                 const g = groupOfDay(d);
@@ -50,11 +53,11 @@ export default function ScheduleTables({
                   <td key={d}>
                     {onPick ? (
                       <button type="button" className={`${tone(s.label, g)}${dim(on)}${on ? ' on' : ''}`} aria-pressed={on}
-                        aria-label={`${s.label} ${groupOf(g).label}${full.includes(c) ? ' 마감' : ''}`} onClick={() => onPick(c)}>
-                        {s.label}{full.includes(c) && <small>마감</small>}
+                        aria-label={`${courseText(c)}${full.includes(c) ? ' 마감' : ''}`} onClick={() => onPick(c)}>
+                        {cellName(s.name)}{full.includes(c) && <small>마감</small>}
                       </button>
                     ) : (
-                      <span className={tone(s.label, g)}>{s.label}</span>
+                      <span className={tone(s.label, g)}>{cellName(s.name)}</span>
                     )}
                   </td>
                 );
@@ -78,7 +81,7 @@ export default function ScheduleTables({
           {SLOTS.map((s) => (
             <tr key={s.label} className={dim(picked.some((c) => c.startsWith(`${s.label} `))).trim()}>
               <td>
-                {s.label}
+                {s.name}
                 <small>{s.minutes}분</small>
               </td>
               {GROUPS.map((g) => {
@@ -92,7 +95,7 @@ export default function ScheduleTables({
       </table>
       {showSum && picked.length > 1 && (
         <p className="sum">
-          {picked.map((c) => `${c.split(' ')[0]} ${groupOf(c.split(' ')[1] as GroupKey).label.replaceAll(' · ', '')}`).join(' + ')} 합계
+          {picked.map(courseText).join(' + ')} 합계
           <b>{won(picked.reduce((t, c) => t + feeOfCourse(c), 0))}원</b>
         </p>
       )}
