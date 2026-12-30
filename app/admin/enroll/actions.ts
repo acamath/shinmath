@@ -3,7 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { CUSTOM_KIND, customDays, slotDays } from '@/lib/enroll';
+import { todayKST } from '@/lib/bookings';
+import { CUSTOM_KIND, customDays, partTime, slotDays, untilOptions, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import { GRADES } from '@/lib/questions';
 import { DAYS, GROUPS, SLOTS, slotText } from '@/lib/schedule';
@@ -28,9 +29,13 @@ export async function addCustom(prev: CustomState, form: FormData): Promise<Cust
   if (!days.length) return fail('요일을 골라 주세요.');
   if (days.some((d) => !slotDays(label).includes(d))) return fail('그 시간에 수업이 없는 요일이 있습니다.');
   if (GROUPS.some((g) => g.days.join() === days.join())) return fail(`${customDays(days)}은 정규반입니다. 정규수업 신청 화면에서 넣어 주세요.`);
+  const time = partTime(label, String(form.get('from')), String(form.get('to')));
+  if (time === null) return fail('수업 시간을 다시 골라 주세요.');
+  const until = String(form.get('until') ?? '');
+  if (until && !untilOptions(todayKST()).includes(until)) return fail('기간을 다시 골라 주세요.');
 
   const db = supabaseAdmin();
-  const custom = { label, days };
+  const custom: Custom = { label, days, ...(time && { time }), ...(until && { until }) };
   try {
     const problem = (await loadSeats(db)).customProblem(custom);
     if (problem) return fail(problem);

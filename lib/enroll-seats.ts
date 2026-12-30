@@ -1,11 +1,12 @@
 import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CLASSES, DAYS, SLOTS, courseName, slotGroups, slotText, groupOf } from './schedule';
-import { CLASS_SIZE, CUSTOM_KIND, CUSTOM_MAX, ENROLL_KIND, customDays, type Custom } from './enroll';
+import { todayKST } from './bookings';
+import { CLASS_SIZE, CUSTOM_KIND, CUSTOM_MAX, ENROLL_KIND, customActive, customDays, type Custom } from './enroll';
 
 export type EnrollRow = {
   id: string; created_at: string; student_name: string; grade: string; parent_phone: string;
-  answers: { kind: string; course?: string[]; course_at?: Record<string, string>; custom?: Custom; message?: string; change_unseen?: boolean };
+  answers: { kind: string; course?: string[]; course_at?: Record<string, string>; times?: Record<string, string>; custom?: Custom; message?: string; change_unseen?: boolean };
 };
 
 /**
@@ -18,7 +19,8 @@ export async function loadSeats(db: SupabaseClient) {
   if (error) throw error;
   const all = data as EnrollRow[];
   const rows = all.filter((r) => r.answers.kind === ENROLL_KIND);
-  const customs = all.filter((r) => r.answers.kind === CUSTOM_KIND && r.answers.custom);
+  // 정한 기간이 끝난 상담 학생은 자리에서 빠짐
+  const customs = all.filter((r) => r.answers.kind === CUSTOM_KIND && r.answers.custom && customActive(r.answers.custom, todayKST()));
   const at = (r: EnrollRow, c: string) => Date.parse(r.answers.course_at?.[c] ?? r.created_at);
   const lists = new Map(CLASSES.map((c) => [c, rows.filter((r) => (r.answers.course ?? []).includes(c))
     .sort((a, b) => at(a, c) - at(b, c) || a.id.localeCompare(b.id))]));
@@ -40,7 +42,9 @@ export async function loadSeats(db: SupabaseClient) {
     /** 이 신청이 대기인 반 */
     waitingOf: (id: string) => CLASSES.filter((c) => lists.get(c)!.findIndex((r) => r.id === id) >= cap(c)),
     /** 상담 학생을 이 요일로 넣을 수 없으면 그 이유. 이미 자리를 받은 학생이 대기로 밀리지 않게 함 */
-    customProblem: ({ label, days }: Custom) => {
+    customProblem: (c: Custom) => {
+      if (!customActive(c, todayKST())) return null;
+      const { label, days } = c;
       if (customsOf(label).length >= CUSTOM_MAX) return `${slotText(label)}에는 상담 학생이 이미 ${CUSTOM_MAX}명 있습니다.`;
       const slot = SLOTS.find((s) => s.label === label)!;
       const fullDays = DAYS.filter((d) => days.includes(d)).filter((d) => {

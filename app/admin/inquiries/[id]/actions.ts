@@ -3,7 +3,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { STATUSES } from '@/lib/questions';
-import { CUSTOM_KIND } from '@/lib/enroll';
+import { todayKST } from '@/lib/bookings';
+import { CUSTOM_KIND, ENROLL_KIND, customActive, partTime, untilOptions, type Custom } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 
 export async function updateInquiry(form: FormData) {
@@ -15,6 +16,37 @@ export async function updateInquiry(form: FormData) {
   await admin.supabase.from('inquiries').update({ status, memo: String(form.get('memo') ?? '').slice(0, 4000) || null }).eq('id', id);
   revalidatePath(`/admin/inquiries/${id}`);
   revalidatePath('/admin');
+}
+
+/** 예외: 교시와 다르게 듣는 시간, 상담 학생의 기간. 관리자 화면에만 보임 */
+export async function saveException(form: FormData) {
+  const admin = await requireAdmin();
+  if (!admin) redirect('/admin/login');
+  const id = String(form.get('id'));
+  const { data: r } = await admin.supabase.from('inquiries').select('answers').eq('id', id).maybeSingle();
+  if (!r) return;
+  const read = (label: string, suffix = '') => partTime(label, String(form.get(`from${suffix}`)), String(form.get(`to${suffix}`)));
+  const answers = { ...r.answers };
+  if (answers.kind === CUSTOM_KIND) {
+    const old = answers.custom as Custom;
+    const time = read(old.label);
+    if (time === null) return;
+    const until = String(form.get('until') ?? '');
+    const custom: Custom = { ...old, time: time || undefined };
+    // 기간이 끝난 학생은 그사이 자리가 찼을 수 있어 여기서 늘리지 않음
+    if (customActive(old, todayKST()) && (!until || until === old.until || untilOptions(todayKST()).includes(until))) custom.until = until || undefined;
+    answers.custom = custom;
+  } else if (answers.kind === ENROLL_KIND) {
+    const times: Record<string, string> = {};
+    for (const c of (answers.course ?? []) as string[]) {
+      const time = read(c.split(' ')[0], `:${c}`);
+      if (time === null) return;
+      if (time) times[c] = time;
+    }
+    answers.times = times;
+  } else return;
+  await admin.supabase.from('inquiries').update({ answers }).eq('id', id);
+  revalidatePath('/admin', 'layout');
 }
 
 export async function deleteInquiry(form: FormData) {

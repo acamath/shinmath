@@ -3,14 +3,16 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree, fmtKST } from '@/lib/free';
-import { ENROLL_KIND, customDays, type Custom } from '@/lib/enroll';
-import { courseText, slotText } from '@/lib/schedule';
+import { ENROLL_KIND, customActive, customDays, partText, untilOptions, untilText, type Custom } from '@/lib/enroll';
+import { CLASSES, courseText, slotText } from '@/lib/schedule';
+import { todayKST } from '@/lib/bookings';
+import { TimeSelect, UntilSelect } from '../../enroll/exception-fields';
 import { loadSeats } from '@/lib/enroll-seats';
 import { loadClassRecords } from '@/lib/class-record';
 import CourseSummary from '../../../enroll/summary';
 import StudentCardView from '../../student-card';
 import ContactLogs from '../../contact-logs';
-import { updateInquiry, deleteInquiry } from './actions';
+import { updateInquiry, deleteInquiry, saveException } from './actions';
 
 export default async function InquiryDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,6 +32,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const answers = (r.answers ?? {}) as Record<string, string | string[]>;
   const waiting = answers.kind === ENROLL_KIND && !r.deleted_at ? (await loadSeats(admin.supabase)).waitingOf(r.id) : [];
   const custom = r.answers?.custom as Custom | undefined;
+  const courses = answers.kind === ENROLL_KIND ? CLASSES.filter((c) => (r.answers.course ?? []).includes(c)) : [];
   const changes = (r.answers?.course_changes ?? []) as { at: string; from: string[] }[];
   const phone = String(r.parent_phone).replace(/\D/g, '');
   const { data: card } = await admin.supabase.from('student_cards')
@@ -64,7 +67,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
             <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}</dd>
           </div>
         ))}
-        {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}</dd></>)}
+        {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}{custom.time && ` · ${partText(custom.time)}`}{custom.until && ` · ${untilText(custom.until)}`}</dd></>)}
         {changes.length > 0 && (
           <>
             <dt>바꾸기 전 수업</dt>
@@ -72,6 +75,22 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           </>
         )}
       </dl>
+
+      {(custom || courses.length > 0) && !r.deleted_at && (
+        <form key={JSON.stringify([custom, r.answers.times, courses])} className="panel no-print" action={saveException}>
+          <input type="hidden" name="id" value={r.id} />
+          <b>듣는 시간 <span className="muted">(학부모에게 보이지 않음)</span></b>
+          {custom ? (
+            <div className="row">
+              {customDays(custom.days)} {slotText(custom.label)} <TimeSelect label={custom.label} time={custom.time} />
+              {customActive(custom, todayKST()) ? <UntilSelect options={untilOptions(todayKST())} until={custom.until} /> : <span className="muted">기간이 끝났습니다.</span>}
+            </div>
+          ) : courses.map((c) => (
+            <div className="row" key={c}>{courseText(c)} <TimeSelect label={c.split(' ')[0]} time={r.answers.times?.[c]} suffix={`:${c}`} /></div>
+          ))}
+          <div className="row"><button className="btn small">저장</button></div>
+        </form>
+      )}
 
       {logsError ? <p className="muted">연락 기록을 불러오지 못했습니다.</p> : !card && <ContactLogs logs={logs ?? []} />}
 
