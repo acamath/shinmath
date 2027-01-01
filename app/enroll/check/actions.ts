@@ -5,7 +5,7 @@ import { CLASSES } from '@/lib/schedule';
 import { ENROLL_KIND, JUST_FULL, canChange } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 
-type Answers = { course?: string[]; message?: string; course_at?: Record<string, string>; course_changes?: { at: string; from: string[] }[] } & Record<string, unknown>;
+type Answers = { course?: string[]; message?: string; message_at?: string; course_at?: Record<string, string>; course_changes?: { at: string; from: string[] }[] } & Record<string, unknown>;
 export type Enrollment = { grade: string; course: string[]; message: string; open: boolean; waiting: string[]; full: string[] };
 export type Found = ({ ok: true } & Enrollment) | { ok: false; error: string };
 
@@ -49,7 +49,7 @@ export async function saveEnroll(name: string, last4: string, courseIn: string[]
   if (!canChange(f.row.created_at, f.row.status)) return { ok: false, error: '변경 기간이 지났습니다. 선생님께 연락해 주세요.' };
   const course = CLASSES.filter((c) => courseIn.includes(c));
   if (!course.length) return { ok: false, error: '수업을 골라 주세요.' };
-  const { message: _old, ...rest } = f.answers;
+  const { message: oldMessage, message_at: oldAt, ...rest } = f.answers;
   const before = f.answers.course ?? [];
   const now = new Date().toISOString();
   // 새로 고른 반이 그사이 찼으면 대기인 것을 먼저 알림
@@ -59,7 +59,11 @@ export async function saveEnroll(name: string, last4: string, courseIn: string[]
   const course_at = Object.fromEntries(course.map((c) => [c, before.includes(c) ? f.answers.course_at?.[c] ?? f.row.created_at : now]));
   const answers: Answers = { ...rest, course, course_at, change_unseen: true };
   const message = String(messageIn).trim().slice(0, 2000);
-  if (message) answers.message = message;
+  if (message) {
+    answers.message = message;
+    // 글이 바뀔 때만 시각을 새로 찍음
+    answers.message_at = message === oldMessage ? oldAt ?? f.row.created_at : now;
+  }
   if (before.join() !== course.join()) answers.course_changes = [...(f.answers.course_changes ?? []), { at: now, from: before }].slice(-20);
   const { data, error } = await f.db.from('inquiries').update({ answers }).eq('id', f.row.id).is('deleted_at', null).select('id');
   if (error || !data?.length) {

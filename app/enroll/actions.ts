@@ -42,6 +42,7 @@ export async function submitEnroll(_prev: EnrollState, form: FormData): Promise<
     if (course.some((c) => full.includes(c) && !known.includes(c))) return { full };
     const now = new Date().toISOString();
     answers.course_at = Object.fromEntries(course.map((c) => [c, now]));
+    if (message) answers.message_at = now;
     const { data, error } = await db.from('inquiries').insert({ student_name: name, grade, parent_phone: phone, answers, consent: true }).select('id').single();
     if (error) throw error;
     waiting = (await loadSeats(db)).waitingOf(data.id);
