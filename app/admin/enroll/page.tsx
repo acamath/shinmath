@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/supabase-server';
 import { todayKST } from '@/lib/bookings';
+import { fmtKST } from '@/lib/free';
 import { customDays, partText, untilOptions, untilText } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import { GROUPS, SLOTS, courseName, slotGroups } from '@/lib/schedule';
@@ -9,7 +10,7 @@ import CustomForm from './custom-form';
 type Row = Awaited<ReturnType<typeof loadSeats>>['rows'][number];
 const Kid = ({ r, tag }: { r: Row; tag: React.ReactNode }) => (
   <li>
-    <span><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small> {tag}{r.answers.change_unseen ? <small className="badge new">변경</small> : null}{r.answers.message ? ' 📝' : ''}</span>
+    <span><Link href={`/admin/inquiries/${r.id}`}>{r.student_name}</Link> <small className="muted">{r.grade}</small> {tag}{r.answers.change_unseen ? <small className="badge new">변경</small> : null}{r.answers.message ? <small className="muted nw"> 📝 {fmtKST(r.answers.message_at ?? r.created_at)}</small> : null}</span>
     <a className="muted" href={`tel:${r.parent_phone}`}>{r.parent_phone}</a>
   </li>
 );

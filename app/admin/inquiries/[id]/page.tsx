@@ -64,7 +64,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {QUESTIONS.filter((q) => answers[q.id]).map((q) => (
           <div key={q.id} style={{ display: 'contents' }}>
             <dt>{q.type === 'course' && answers.kind === ENROLL_KIND ? '정규수업 신청' : q.label}</dt>
-            <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}</dd>
+            <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}{q.id === 'message' && <small className="muted memo-at">{fmtKST(String(answers.message_at ?? r.created_at))}</small>}</dd>
           </div>
         ))}
         {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}{custom.time && ` · ${partText(custom.time)}`}{custom.until && ` · ${untilText(custom.until)}`}</dd></>)}

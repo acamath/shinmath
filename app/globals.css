@@ -734,3 +734,4 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
   .seat-grid td::before { content: attr(data-days); float: left; margin-right: 10px; font-weight: 700; }
 }
 .seat-grid li .badge, .seat-grid li .wait { font-size: 12px; margin-right: 4px; }
+.seat-grid .nw { white-space: nowrap; }
