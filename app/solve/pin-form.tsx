@@ -2,13 +2,15 @@
 import { useActionState, useState } from 'react';
 import { pinLogin } from './actions';
 
-export default function PinForm() {
-  const [state, action, pending] = useActionState(pinLogin, {} as { error?: string });
+type Login = (prev: { error?: string }, form: FormData) => Promise<{ error?: string }>;
+
+export default function PinForm({ title = '문제풀이', login = pinLogin }: { title?: string; login?: Login }) {
+  const [state, action, pending] = useActionState(login, {} as { error?: string });
   const [pin, setPin] = useState('');
   const press = (d: string) => setPin((p) => (d === '←' ? p.slice(0, -1) : (p + d).slice(0, 6)));
   return (
     <form action={action} className="pin">
-      <h1 className="page">문제풀이</h1>
+      <h1 className="page">{title}</h1>
       <p className="muted" style={{ textAlign: 'center', margin: 0 }}>선생님께 받은 번호 6자리</p>
       <input type="hidden" name="pin" value={pin} />
       <div className="pin-dots" aria-label={`입력한 자리 ${pin.length}개`}>

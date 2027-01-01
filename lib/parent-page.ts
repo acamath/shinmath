@@ -1,0 +1,105 @@
+import 'server-only';
+import { cookies, headers } from 'next/headers';
+import { createHash, randomBytes } from 'crypto';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from './supabase-admin';
+import { loadClassRecords } from './class-record';
+import { BUCKET, CARD_COLS, canOpen, loadExtras, sharedView, type SharedView, type StudentCard } from './student-page';
+
+const COOKIE = 'sm_parent';
+const DAYS = 30;
+const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+type CardRow = StudentCard & { student_name: string; grade: string | null };
+export type Child = { name: string; view: SharedView };
+
+/** 이 연락처의 아이들 가운데 열 수 있는 아이만 */
+async function cardsOf(db: SupabaseClient, phone: string): Promise<CardRow[]> {
+  const { data, error } = await db.from('student_cards').select(`student_name, grade, ${CARD_COLS}`).eq('phone', phone).order('student_name');
+  if (error) throw error;
+  return (data as unknown as CardRow[]).filter((c) => canOpen(c.grade));
+}
+
+/** 체크한 내용만 골라 담음. 학부모 화면과 원장님 미리보기가 같이 씀 */
+export async function sharedOf(db: SupabaseClient, phone: string, cards: CardRow[]): Promise<Child[]> {
+  const [extras, records] = await Promise.all([loadExtras(db, phone), loadClassRecords(db)]);
+  if (!extras) throw new Error('개인 페이지를 불러오지 못했습니다.');
+  return cards.map((c) => {
+    const e = extras(phone, c.student_name);
+    return { name: c.student_name, view: sharedView(c, records?.(phone, c.student_name).regular, e.records, e.shares) };
+  });
+}
+
+/** 로그인한 학부모의 연락처. 번호가 바뀌었거나 기한이 지나면 null */
+export async function parentPhone(): Promise<string | null> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return null;
+  const db = supabaseAdmin();
+  const { data: s } = await db.from('parent_page_sessions').select('code, expires_at').eq('token_hash', sha(token)).maybeSingle();
+  if (!s || Date.parse(s.expires_at) < Date.now()) return null;
+  const { data: c } = await db.from('parent_codes').select('phone').eq('code', s.code).maybeSingle();
+  return c?.phone ?? null;
+}
+
+export async function loadChildren(): Promise<Child[] | null> {
+  const phone = await parentPhone();
+  if (!phone) return null;
+  const db = supabaseAdmin();
+  const cards = await cardsOf(db, phone);
+  return cards.length ? sharedOf(db, phone, cards) : null;
+}
+
+/** 학부모 번호로 들어가기. 같은 곳에서 10분에 5번, 하루 20번 틀리면 막음. 틀리면 이유를 돌려줌 */
+export async function loginParent(code: string): Promise<string | null> {
+  if (!/^\d{6}$/.test(code)) return '번호 6자리를 입력해 주세요.';
+  const db = supabaseAdmin();
+  const ip = `parent:${((await headers()).get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown'}`;
+  const fails = async (ms: number) => {
+    const { count, error } = await db.from('login_failures').select('id', { count: 'exact', head: true }).eq('ip', ip).gte('at', new Date(Date.now() - ms).toISOString());
+    if (error) throw error;
+    return count ?? 0;
+  };
+  const [short, day] = await Promise.all([fails(10 * 60000), fails(86400000)]);
+  if (short >= 5 || day >= 20) return '여러 번 틀려서 잠시 잠겼습니다. 나중에 다시 해 주세요.';
+  const { data: row, error: e0 } = await db.from('parent_codes').select('phone').eq('code', code).maybeSingle();
+  if (e0) return '잠시 후 다시 해 주세요.';
+  if (!row || !(await cardsOf(db, row.phone)).length) {
+    await db.from('login_failures').insert({ ip });
+    return '번호가 맞지 않습니다.';
+  }
+  const token = randomBytes(32).toString('base64url');
+  const { error } = await db.from('parent_page_sessions').insert({ token_hash: sha(token), code, expires_at: new Date(Date.now() + DAYS * 86400000).toISOString() });
+  if (error) return '잠시 후 다시 해 주세요.';
+  (await cookies()).set(COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: DAYS * 86400 });
+  return null;
+}
+
+export async function logoutParent() {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  if (token) await supabaseAdmin().from('parent_page_sessions').delete().eq('token_hash', sha(token));
+  jar.delete(COOKIE);
+}
+
+/** 로그인한 학부모가 볼 수 있는 답안지의 파일 이름. 체크가 꺼졌거나 기한이 지나면 null */
+export async function sharedFile(id: string): Promise<string | null> {
+  const phone = await parentPhone();
+  if (!phone) return null;
+  const db = supabaseAdmin();
+  const [cards, extras] = await Promise.all([cardsOf(db, phone), loadExtras(db, phone)]);
+  if (!extras) return null;
+  for (const c of cards) {
+    const { records, shares } = extras(phone, c.student_name);
+    if (sharedView(c, undefined, records, shares).records.some((r) => r.id === id && r.file)) return records.find((r) => r.id === id)!.file;
+  }
+  return null;
+}
+
+/** 2주 지난 답안지를 웹에서 지움 (원본은 원장님 PC에 있음) */
+export async function purgeFiles() {
+  const db = supabaseAdmin();
+  const { data } = await db.from('student_records').select('id, file').not('file', 'is', null).lte('file_expires_at', new Date().toISOString()).limit(100);
+  for (const r of data ?? []) {
+    const { error } = await db.storage.from(BUCKET).remove([r.file as string]);
+    if (!error) await db.from('student_records').update({ file: null, file_expires_at: null }).eq('id', r.id).eq('file', r.file);
+  }
+}

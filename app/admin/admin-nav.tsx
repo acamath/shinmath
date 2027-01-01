@@ -16,7 +16,7 @@ const GROUPS = [
     { href: '/admin/schedule', label: '시간표' },
   ] },
   { name: '학생 관리', items: [
-    { href: '/admin/cards', label: '학생 정리표' },
+    { href: '/admin/cards', label: '학생 개인 페이지' },
     { href: '/admin/students', label: '학생' },
     { href: '/admin/assign', label: '숙제 지정' },
     { href: '/admin/stats', label: '통계' },
