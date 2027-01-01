@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/supabase-server';
 import { todayKST } from '@/lib/bookings';
 import { fmtKST } from '@/lib/free';
-import { customDays, partText, untilOptions, untilText } from '@/lib/enroll';
+import { customDays, fromText, partText, untilOptions, untilText } from '@/lib/enroll';
 import { loadSeats } from '@/lib/enroll-seats';
 import { GROUPS, SLOTS, courseName, slotGroups } from '@/lib/schedule';
 import CustomForm from './custom-form';
@@ -53,7 +53,8 @@ export default async function EnrollAdmin() {
                       ))}
                       {extra.map((r) => (
                         <Kid key={r.id} r={r} tag={<>
-                          <small className="badge">{customDays(r.answers.custom!.days.filter((d) => (days as readonly string[]).includes(d)))}만</small>
+                          <small className="badge">{r.answers.custom!.days.length === 5 ? '매일' : `${customDays(r.answers.custom!.days.filter((d) => (days as readonly string[]).includes(d)))}만`}</small>
+                          {fromText(r.answers.custom!, todayKST()) && <small className="badge">{fromText(r.answers.custom!, todayKST())}</small>}
                           {r.answers.custom!.time && <small className="badge">{partText(r.answers.custom!.time)}</small>}
                           {r.answers.custom!.until && <small className="badge">{untilText(r.answers.custom!.until)}</small>}
                         </>} />

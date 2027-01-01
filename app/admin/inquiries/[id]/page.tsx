@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { QUESTIONS, STATUSES, formatHistory } from '@/lib/questions';
 import { formatFree, fmtKST } from '@/lib/free';
-import { ENROLL_KIND, customActive, customDays, partText, untilOptions, untilText, type Custom } from '@/lib/enroll';
+import { ENROLL_KIND, customActive, customDays, fromText, partText, untilOptions, untilText, type Custom } from '@/lib/enroll';
 import { CLASSES, courseText, slotText } from '@/lib/schedule';
 import { todayKST } from '@/lib/bookings';
 import { TimeSelect, UntilSelect } from '../../enroll/exception-fields';
@@ -70,7 +70,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
             <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}{q.id === 'message' && <small className="muted memo-at">{fmtKST(String(answers.message_at ?? r.created_at))}</small>}</dd>
           </div>
         ))}
-        {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}{custom.time && ` · ${partText(custom.time)}`}{custom.until && ` · ${untilText(custom.until)}`}</dd></>)}
+        {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}{custom.time && ` · ${partText(custom.time)}`}{fromText(custom, todayKST()) && ` · ${fromText(custom, todayKST())}`}{custom.until && ` · ${untilText(custom.until)}`}</dd></>)}
         {changes.length > 0 && (
           <>
             <dt>바꾸기 전 수업</dt>
