@@ -10,6 +10,7 @@ import { TimeSelect, UntilSelect } from '../../enroll/exception-fields';
 import { loadSeats } from '@/lib/enroll-seats';
 import { loadClassRecords } from '@/lib/class-record';
 import CourseSummary from '../../../enroll/summary';
+import { PAYMENT_COLS, type Payment } from '../../payments';
 import StudentCardView from '../../student-card';
 import ContactLogs from '../../contact-logs';
 import { updateInquiry, deleteInquiry, saveException } from './actions';
@@ -39,6 +40,8 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
     .select('auto_basic, auto_study, auto_request, auto_todo, own_basic, own_study, own_request, own_todo')
     .eq('phone', phone).eq('student_name', r.student_name).maybeSingle();
   const record = card ? (await loadClassRecords(admin.supabase))?.(phone, r.student_name) ?? null : null;
+  const pays = card ? await admin.supabase.from('payments').select(PAYMENT_COLS).eq('phone', phone).eq('student_name', r.student_name)
+    .order('month', { ascending: false }).order('created_at', { ascending: false }).limit(200) : null;
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')
     .eq('phone', phone)
@@ -52,7 +55,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
-      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} />}
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} payments={pays && !pays.error ? (pays.data as Payment[]) : null} />}
       <dl className="dl">
         {answers.free && (
           <>
