@@ -1,5 +1,6 @@
 import { saveCard } from './student-card-actions';
 import { LogItems, type ContactLog } from './contact-logs';
+import MessageBox from './message-box';
 import PaymentRow, { type Payment } from './payments';
 import type { ClassRecord } from '@/lib/class-record';
 
@@ -21,8 +22,8 @@ function Row({ label, items, className }: { label: string; items?: string[]; cla
 }
 
 /** 학생 정리표. 원장님이 고친 칸은 own_*, 나머지는 자동 정리(auto_*) */
-export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments }: {
-  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null; payments: Payment[] | null;
+export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments, draft }: {
+  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null; payments: Payment[] | null; draft: string | null;
 }) {
   const lines = (k: (typeof ROWS)[number][0]) => card[`own_${k}`] ?? card[`auto_${k}`];
   return (
@@ -37,6 +38,11 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
           <Row label="학습정보" items={lines('study')} />
           <Row label="요청사항" items={lines('request')} />
           {lines('todo').length > 0 && <Row label="챙길 일" items={lines('todo')} className="todo" />}
+          <tr className="no-print">
+            <th scope="row">문자</th>
+            {/* draft가 null이면 불러오지 못한 것. 저장된 글을 빈 글로 덮어쓰지 않게 칸을 열지 않음 */}
+            <td>{draft === null ? <span className="muted">불러오지 못했습니다.</span> : <MessageBox phone={phone} name={name} inquiryId={inquiryId} saved={draft} />}</td>
+          </tr>
           {logs.length > 0 && (
             <tr className="logs">
               <th scope="row">연락 기록</th>
