@@ -7,6 +7,7 @@ import ScheduleTables from '../schedule/tables';
 import PhoneInput from '../apply/phone-input';
 import StudentSentence from '../apply/student-sentence';
 import CourseSummary from './summary';
+import PinField from './pin-field';
 import { submitEnroll, type EnrollState } from './actions';
 
 /** 1) 시간표·수강료를 보고 수업 고르기 → 2) 학생 정보 적고 신청 */
@@ -49,6 +50,7 @@ export default function EnrollForm({ full: initialFull }: { full: string[] }) {
                 <span className="label">학부모 연락처</span>
                 <PhoneInput name="parent_phone" />
               </label>
+              <PinField name="pin" />
               <label className="field">
                 <span className="label">선생님께 하고 싶은 말</span>
                 <textarea name="message" maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} />

@@ -20,9 +20,11 @@ export async function submitEnroll(_prev: EnrollState, form: FormData): Promise<
   const digits = String(form.get('parent_phone') ?? '').replace(/\D/g, '');
   if (!/^010\d{8}$/.test(digits)) return { error: '연락처를 다시 확인해 주세요.' };
   if (form.get('consent') !== 'yes') return { error: '개인정보 수집·이용에 동의해 주세요.' };
+  const pin = String(form.get('pin') ?? '');
+  if (pin && !/^\d{4}$/.test(pin)) return { error: '비밀번호 4자리를 입력해 주세요.' };
   const phone = `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
 
-  const answers: Record<string, unknown> = { kind: ENROLL_KIND, student_name: name, grade, course, parent_phone: phone };
+  const answers: Record<string, unknown> = { kind: ENROLL_KIND, student_name: name, grade, course, parent_phone: phone, ...(pin && { pin }) };
   const school = String(form.get('school_name') ?? '').trim().slice(0, 30);
   if (form.get('school_undecided') === 'yes') answers.school = '미배정';
   else if (school) answers.school = school + schoolSuffix(grade);
