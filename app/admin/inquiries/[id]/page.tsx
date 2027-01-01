@@ -70,6 +70,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
             <dd>{q.type === 'course' && answers.kind === ENROLL_KIND ? <CourseSummary courses={([] as string[]).concat(answers[q.id])} waiting={waiting} /> : q.type === 'history' ? formatHistory(([] as string[]).concat(answers[q.id])) : ([] as string[]).concat(answers[q.id]).map((v) => (q.type === 'course' ? courseText(v) : v)).join(', ')}{q.id === 'message' && <small className="muted memo-at">{fmtKST(String(answers.message_at ?? r.created_at))}</small>}</dd>
           </div>
         ))}
+        {answers.kind === ENROLL_KIND && (<><dt>확인·변경 비밀번호</dt><dd>{answers.pin ?? `${phone.slice(-4)} (연락처 끝 4자리)`}</dd></>)}
         {custom && (<><dt>상담 수업</dt><dd>{customDays(custom.days)} {slotText(custom.label)}{custom.time && ` · ${partText(custom.time)}`}{fromText(custom, todayKST()) && ` · ${fromText(custom, todayKST())}`}{custom.until && ` · ${untilText(custom.until)}`}</dd></>)}
         {changes.length > 0 && (
           <>

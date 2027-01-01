@@ -745,3 +745,8 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 }
 .seat-grid li .badge, .seat-grid li .wait { font-size: 12px; margin-right: 4px; }
 .seat-grid .nw { white-space: nowrap; }
+.pin { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.pin legend { padding: 0; margin-bottom: 8px; }
+.pin label { display: inline-flex; align-items: center; gap: 6px; }
+input.pin4, .pin input[type=text] { width: 110px; text-align: center; letter-spacing: 4px; }
+.pin-change { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
