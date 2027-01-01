@@ -754,3 +754,16 @@ input.pin4, .pin input[type=text] { width: 110px; text-align: center; letter-spa
 .msg-box textarea { font: inherit; font-size: 16px; line-height: 1.6; width: 100%; min-height: 160px; max-height: 60vh; field-sizing: content; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; resize: vertical; }
 .msg-box > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (hover: hover) and (pointer: fine) { .msg-send { display: none; } }
+
+/* 관리자 문제집 수준표 */
+.lv-list { display: grid; gap: 28px; max-width: 680px; margin: 18px auto 0; }
+.lv-box h2 { font-size: 17px; margin: 0 0 8px; color: var(--navy); }
+.lv-box h2 small { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); }
+.lv { width: 100%; table-layout: fixed; border-collapse: collapse; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+.lv thead th { padding: 7px 2px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; word-break: keep-all; line-height: 1.3; }
+.lv tr > th:first-child { width: 150px; }
+.lv tbody th { padding: 7px 10px; font-weight: 600; text-align: left; word-break: keep-all; line-height: 1.35; }
+.lv tbody td { padding: 0; }
+.lv tbody tr:nth-child(odd) { background: #f6f2fc; }
+.lv i { display: block; height: 12px; border-radius: 6px; background: #b9a3e0; }
+@media (max-width: 640px) { .lv { font-size: 13px; } .lv tr > th:first-child { width: 116px; } .lv thead th { font-size: 11px; } }
