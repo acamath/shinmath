@@ -24,6 +24,7 @@ const GROUPS = [
   { name: '문제 관리', items: [
     { href: '/admin/problems', label: '문항' },
     { href: '/admin/db', label: '문제 DB' },
+    { href: '/admin/books', label: '문제집 수준표' },
   ] },
 ];
 
