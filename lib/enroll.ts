@@ -27,9 +27,10 @@ export const courseLines = (courses: string[]) =>
 export const CUSTOM_KIND = '정규수업 상담';
 /** 시간대마다 받는 상담 학생 수 */
 export const CUSTOM_MAX = 2;
-/** time = 교시와 다르게 듣는 시간('5:30 ~ 6:40'), until = 이날까지만('2027-02-28') */
-export type Custom = { label: string; days: string[]; time?: string; until?: string };
-export const customDays = (days: string[]) => DAYS.filter((d) => days.includes(d)).join('·');
+/** time = 교시와 다르게 듣는 시간('5:30 ~ 6:40'), from = 이날부터('2027-01-11'), until = 이날까지만('2027-02-28') */
+export type Custom = { label: string; days: string[]; time?: string; from?: string; until?: string };
+/** 요일 표시: '월·목', 월~금이면 '매일' */
+export const customDays = (days: string[]) => DAYS.every((d) => days.includes(d)) ? '매일' : DAYS.filter((d) => days.includes(d)).join('·');
 /** 그 시간대에 수업이 있는 요일 */
 export const slotDays = (label: string) => {
   const s = SLOTS.find((x) => x.label === label);
@@ -56,6 +57,8 @@ export const partText = (time: string) => {
 };
 export const customActive = (c: Custom, today: string) => !c.until || c.until >= today;
 export const untilText = (until: string) => `${Number(until.slice(5, 7))}월까지`;
+/** 아직 시작 전이면 '1/11부터' */
+export const fromText = (c: Custom, today: string) => (c.from && c.from > today ? `${Number(c.from.slice(5, 7))}/${Number(c.from.slice(8))}부터` : '');
 /** '언제까지' 에서 고를 수 있는 달의 마지막 날 12개 */
 export const untilOptions = (today: string) => {
   const [y, m] = (today > ENROLL_START ? today : ENROLL_START).split('-').map(Number);
