@@ -1,5 +1,6 @@
 import { saveCard } from './student-card-actions';
 import { LogItems, type ContactLog } from './contact-logs';
+import PaymentRow, { type Payment } from './payments';
 import type { ClassRecord } from '@/lib/class-record';
 
 export type StudentCard = {
@@ -20,8 +21,8 @@ function Row({ label, items, className }: { label: string; items?: string[]; cla
 }
 
 /** 학생 정리표. 원장님이 고친 칸은 own_*, 나머지는 자동 정리(auto_*) */
-export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record }: {
-  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null;
+export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments }: {
+  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null; payments: Payment[] | null;
 }) {
   const lines = (k: (typeof ROWS)[number][0]) => card[`own_${k}`] ?? card[`auto_${k}`];
   return (
@@ -32,6 +33,7 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
           <Row label="기본정보" items={lines('basic')} />
           <Row label="정규수업" items={record?.regular} />
           <Row label="무료수업" items={record?.free} />
+          <PaymentRow payments={payments} who={{ phone, name, inquiryId }} />
           <Row label="학습정보" items={lines('study')} />
           <Row label="요청사항" items={lines('request')} />
           {lines('todo').length > 0 && <Row label="챙길 일" items={lines('todo')} className="todo" />}

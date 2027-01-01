@@ -700,6 +700,16 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .student-card summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 .student-card form { display: grid; gap: 12px; margin-top: 10px; }
 .student-card .todo li { font-weight: 700; text-decoration: underline; text-decoration-color: var(--navy); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pay-item { padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.pay-item p { margin: 0; }
+.pay-item .paid { color: #1a8f3c; font-weight: 700; }
+.pay-item .unpaid { color: var(--danger); font-weight: 700; }
+.student-card .pay-form { grid-template-columns: 1fr 1fr; max-width: 460px; }
+@media (max-width: 560px) { .student-card .pay-form { grid-template-columns: minmax(0, 1fr); } }
+.pay-item .paid, .pay-item .unpaid { white-space: nowrap; }
+.pay-form .wide { grid-column: 1 / -1; display: flex; gap: 8px; }
+.pay-form label, .pay-form label.wide { display: grid; gap: 4px; font-size: 14px; min-width: 0; }
+.pay-form input { font: inherit; font-size: 16px; width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; }
 .name-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
 .name-tabs button { font: inherit; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
 .name-tabs button small { margin-left: 5px; color: var(--muted); }
