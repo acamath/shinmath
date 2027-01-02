@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { loadSeats } from './enroll-seats';
-import { CUSTOM_KIND, ENROLL_KIND, customDays, fromText, untilText, type Custom } from './enroll';
+import { CUSTOM_KIND, ENROLL_KIND, customActive, customDays, fromText, untilText, type Custom } from './enroll';
 import { FREE_DAYS, formatFreeLines } from './free';
 import { SLOTS, courseName, periodText, slotGroups } from './schedule';
 import { todayKST } from './bookings';
@@ -35,8 +35,11 @@ export function recordOf(all: Row[], sheets: Sheet[], waitingOf: (id: string) =>
     }
     if (r.answers.kind !== ENROLL_KIND) return [];
     const waiting = waitingOf(r.id);
+    // 정한 달까지 다른 시간에 듣는 학생은 원래 반에 돌아오는 달을 적음
+    const until = mine.map((x) => x.answers.custom).find((c) => c?.until && customActive(c, todayKST()))?.until;
+    const back = until ? ` · ${(Number(until.slice(5, 7)) % 12) + 1}월부터` : '';
     return SLOTS.flatMap((s) => slotGroups(s).filter((g) => r.answers.course?.includes(courseName(s.label, g)))
-      .map((g) => `${g} ${periodText(s.label)} ${waiting.includes(courseName(s.label, g)) ? '대기' : '등록'} (${near(r.answers.times?.[courseName(s.label, g)] ?? s.time)})`));
+      .map((g) => `${g} ${periodText(s.label)} ${waiting.includes(courseName(s.label, g)) ? '대기' : '등록'} (${near(r.answers.times?.[courseName(s.label, g)] ?? s.time)})${back}`));
   });
   return { free, regular };
 }
