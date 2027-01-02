@@ -23,6 +23,23 @@ export const cardLines = (card: StudentCard, k: CardKey) => card[`own_${k}`] ?? 
 
 export type StudentRecord = { id: string; phone: string; student_name: string; day: string; lines: string[]; file: string | null; file_expires_at: string | null };
 export const RECORD_COLS = 'id, phone, student_name, day, lines, file, file_expires_at';
+/** 보관함 파일 이름: <기록 id>/<파일 id>.<보이는 이름(base64url)>.<종류>. 보관함은 한글 이름을 받지 않아 이렇게 적음 */
+export const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}(\.[A-Za-z0-9_-]+)?\.(pdf|jpg|png)$/;
+export const fileLabel = (path: string) => {
+  const p = path.split('/')[1]?.split('.') ?? [];
+  return p.length === 3 ? Buffer.from(p[1], 'base64url').toString('utf8') : '답안지';
+};
+/** "261230 김민호 답안지.pdf" → 2026-12-30, 답안지. 날짜가 없으면 day는 null */
+export function readFileName(fileName: string, student: string) {
+  let s = fileName.normalize('NFC').replace(/\.[^.]*$/, '').trim();
+  const m = s.match(/^(\d{2})(\d{2})(\d{2})(?!\d)/);
+  const iso = m && `20${m[1]}-${m[2]}-${m[3]}`;
+  const day = iso && !Number.isNaN(Date.parse(iso)) && new Date(iso).toISOString().startsWith(iso) ? iso : null;
+  if (day) s = s.slice(6);
+  s = s.replace(student, ' ').replace(/[_\s]+/g, ' ').replace(/^[-\s]+|[-\s]+$/g, '').slice(0, 40);
+  return { day, label: !s ? '답안지' : /^\d+$/.test(s) ? `답안지 ${s}` : s };
+}
+export const expireText = (iso: string) => new Date(iso).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' });
 export const fileLive = (r: StudentRecord) => !!r.file && !!r.file_expires_at && Date.parse(r.file_expires_at) > Date.now();
 
 /** 체크할 수 있는 칸. 요청사항, 챙길 일, 수업료, 연락 기록, 문자는 여기에 없어서 학부모에게 갈 수 없음 */
@@ -37,7 +54,7 @@ export const openSections = (card: StudentCard, regular: string[] | undefined) =
 
 export type SharedView = {
   sections: { label: string; lines: string[] }[];
-  records: { id: string; day: string; lines: string[]; file: boolean }[];
+  records: { id: string; day: string; lines: string[]; file: string | null; until: string | null }[];
 };
 /** 학부모에게 보낼 내용: 지금 있는 줄 가운데 체크한 줄만 */
 export function sharedView(card: StudentCard, regular: string[] | undefined, records: StudentRecord[], shares: Set<string>): SharedView {
@@ -45,7 +62,7 @@ export function sharedView(card: StudentCard, regular: string[] | undefined, rec
   return {
     sections: openSections(card, regular).map((s) => ({ label: s.label, lines: pick(s.part, s.lines) })).filter((s) => s.lines.length),
     records: records.map((r) => ({
-      id: r.id, day: r.day, lines: pick(`rec:${r.id}`, r.lines), file: fileLive(r) && shares.has(shareKey(`file:${r.id}`, r.file!)),
+      id: r.id, day: r.day, lines: pick(`rec:${r.id}`, r.lines), ...(fileLive(r) && shares.has(shareKey(`file:${r.id}`, r.file!)) ? { file: fileLabel(r.file!), until: r.file_expires_at } : { file: null, until: null }),
     })).filter((r) => r.lines.length || r.file),
   };
 }

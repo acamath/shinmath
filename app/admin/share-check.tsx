@@ -26,28 +26,39 @@ export function ShareCheck({ who, part, line, on, children }: { who: Who; part: 
 }
 
 const MAX = 30 * 1024 * 1024;
-export function FileUpload({ who, id, has }: { who: Who; id: string; has: boolean }) {
-  const [state, setState] = useState<{ busy?: boolean; error?: string }>({});
-  const upload = async (file: File) => {
-    if (file.size > MAX) return setState({ error: '30MB보다 작은 파일만 올릴 수 있습니다.' });
-    setState({ busy: true });
+/** 스캔 PDF 올리기. 여러 개를 한 번에 고를 수 있고, 파일 이름 맨 앞의 날짜(261230)로 그날 기록에 들어감 */
+export function FileUpload({ who }: { who: Who }) {
+  const [busy, setBusy] = useState('');
+  const [errors, setErrors] = useState<string[]>([]);
+  const one = async (file: File): Promise<string | null> => {
+    if (file.size > MAX) return '30MB보다 작은 파일만 올릴 수 있습니다.';
     try {
-      const r = await startUpload(id, file.type);
-      if ('error' in r) return setState({ error: r.error });
+      const r = await startUpload(who.phone, who.name, file.name, file.type);
+      if ('error' in r) return r.error;
       const put = await fetch(r.url, { method: 'PUT', headers: { 'content-type': file.type }, body: file });
       if (!put.ok) throw new Error();
-      const fail = await finishUpload(id, r.path, who.inquiryId);
-      setState(fail ? { error: fail } : {});
-    } catch { setState({ error: '올리지 못했습니다. 다시 해 주세요.' }); }
+      return await finishUpload(who.phone, who.name, r.path, r.day, who.inquiryId);
+    } catch { return '올리지 못했습니다. 다시 해 주세요.'; }
+  };
+  const upload = async (files: File[]) => {
+    const bad: string[] = [];
+    setErrors([]);
+    for (const [i, f] of files.entries()) {
+      setBusy(files.length > 1 ? `올리는 중 ${i + 1}/${files.length}` : '올리는 중');
+      const fail = await one(f);
+      if (fail) bad.push(`${f.name}: ${fail}`);
+    }
+    setBusy('');
+    setErrors(bad);
   };
   return (
-    <div>
+    <div className="no-print">
       <label className="btn ghost small upload">
-        {state.busy ? '올리는 중…' : has ? '답안지 바꾸기' : '답안지 올리기'}
-        <input type="file" accept="application/pdf,image/jpeg,image/png" disabled={state.busy}
-          onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) upload(f); }} />
+        {busy || '스캔 PDF 올리기'}
+        <input type="file" multiple accept="application/pdf,image/jpeg,image/png" disabled={!!busy}
+          onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) upload(f); }} />
       </label>
-      {state.error && <p className="error" role="alert">{state.error}</p>}
+      {errors.map((t) => <p key={t} className="error" role="alert">{t}</p>)}
     </div>
   );
 }

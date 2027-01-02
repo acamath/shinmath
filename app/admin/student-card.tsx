@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { saveCard } from './student-card-actions';
-import { deleteRecord, renewCode, saveRecord } from './page-actions';
+import { deleteFile, deleteRecord, renewCode, saveRecord } from './page-actions';
 import { LogItems, type ContactLog } from './contact-logs';
 import MessageBox from './message-box';
 import type { Messages } from '@/lib/messages';
 import PaymentRow, { type Payment } from './payments';
 import { FileUpload, ShareCheck, type Who } from './share-check';
 import type { ClassRecord } from '@/lib/class-record';
-import { canOpen, cardLines, dayText, fileLive, openSections, shareKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
+import { canOpen, cardLines, dayText, expireText, fileLabel, fileLive, openSections, shareKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
 
 const EDIT = [['basic', '기본정보'], ['study', '학습정보'], ['plan', '공부 방향'], ['good', '강점'], ['weak', '약점'], ['request', '요청사항'], ['todo', '챙길 일']] as const;
 
@@ -40,7 +40,6 @@ function RecordForm({ who, r }: { who: Who; r?: StudentRecord }) {
           {r && <button className="btn small ghost danger" formAction={deleteRecord} formNoValidate>삭제</button>}
         </div>
       </form>
-      {r && <FileUpload who={who} id={r.id} has={fileLive(r)} />}
     </details>
   );
 }
@@ -71,12 +70,23 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
             <tr className="logs">
               <th scope="row">수업 기록</th>
               <td>
-                {extra.records.map((r) => (
+                <FileUpload who={who} />
+                {extra.records.map((r, i) => (
                   <div key={r.id} className="rec">
-                    <b>{dayText(r.day)}</b>
+                    {extra.records[i - 1]?.day !== r.day && <b>{dayText(r.day)}</b>}
                     {checks(`rec:${r.id}`, r.lines)}
-                    {fileLive(r) && <ShareCheck who={who} part={`file:${r.id}`} line={r.file!} on={extra.shares.has(shareKey(`file:${r.id}`, r.file!))}>답안지 <a href={`/my/file/${r.id}`} target="_blank">보기</a></ShareCheck>}
-                    <RecordForm key={`${r.day}${r.lines.join('\n')}`} who={who} r={r} />
+                    {fileLive(r) && (
+                      <div className="file-row">
+                        <ShareCheck who={who} part={`file:${r.id}`} line={r.file!} on={extra.shares.has(shareKey(`file:${r.id}`, r.file!))}>{fileLabel(r.file!)} <small className="muted">{expireText(r.file_expires_at!)} 삭제</small></ShareCheck>
+                        <a className="btn ghost small no-print" href={`/my/view/${r.id}`} target="_blank">보기</a>
+                        <form action={deleteFile} className="no-print">
+                          <input type="hidden" name="id" value={r.id} />
+                          <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
+                          <button className="btn ghost small danger">지우기</button>
+                        </form>
+                      </div>
+                    )}
+                    {(r.lines.length > 0 || !fileLive(r)) && <RecordForm key={`${r.day}${r.lines.join('\n')}`} who={who} r={r} />}
                   </div>
                 ))}
                 <RecordForm key={extra.records.length} who={who} />

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/supabase-server';
 import { sharedOf } from '@/lib/parent-page';
 import { CARD_COLS, canOpen, type StudentCard } from '@/lib/student-page';
-import ParentView from '../../../my/view';
+import ParentView from '../../../my/parent-view';
 
 /** 원장님 미리보기: 학부모 화면과 같은 내용 */
 export default async function Preview({ searchParams }: { searchParams: Promise<{ phone?: string; name?: string }> }) {

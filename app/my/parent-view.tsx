@@ -1,5 +1,5 @@
 import type { Child } from '@/lib/parent-page';
-import { KEEP_DAYS, dayText } from '@/lib/student-page';
+import { dayText, expireText } from '@/lib/student-page';
 
 /** 학부모가 보는 내용. 체크한 줄만 담긴 것을 받아 그리기만 함 */
 export default function ParentView({ child }: { child: Child }) {
@@ -18,14 +18,19 @@ export default function ParentView({ child }: { child: Child }) {
         </table>
       )}
       {records.length > 0 && <h2 className="only">수업 기록</h2>}
-      {records.map((r) => (
-        <div key={r.id} className="card rec-card">
-          <h3>{dayText(r.day)}</h3>
-          {r.lines.length > 0 && <ul>{r.lines.map((t, i) => <li key={i}>{t}</li>)}</ul>}
-          {r.file && <a className="btn ghost small" href={`/my/file/${r.id}`} target="_blank">답안지 보기</a>}
-        </div>
-      ))}
-      {records.some((r) => r.file) && <p className="muted">답안지는 {KEEP_DAYS / 7}주 뒤 이 화면에서 삭제됩니다.</p>}
+      {[...new Set(records.map((r) => r.day))].map((day) => {
+        const mine = records.filter((r) => r.day === day);
+        const lines = mine.flatMap((r) => r.lines);
+        return (
+          <div key={day} className="card rec-card">
+            <h3>{dayText(day)}</h3>
+            {lines.length > 0 && <ul>{lines.map((t, i) => <li key={i}>{t}</li>)}</ul>}
+            {mine.filter((r) => r.file).map((r) => (
+              <p key={r.id}><a className="btn ghost small" href={`/my/view/${r.id}`}>{r.file} 보기</a> <small className="muted">{expireText(r.until!)}에 삭제됩니다.</small></p>
+            ))}
+          </div>
+        );
+      })}
     </section>
   );
 }
