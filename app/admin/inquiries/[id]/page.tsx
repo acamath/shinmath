@@ -12,6 +12,7 @@ import { loadClassRecords } from '@/lib/class-record';
 import CourseSummary from '../../../enroll/summary';
 import { PAYMENT_COLS, type Payment } from '../../payments';
 import StudentCardView from '../../student-card';
+import { MESSAGE_COLS, messagesOf, type Message } from '@/lib/messages';
 import { RefreshOnShow } from '../../message-box';
 import { CARD_COLS, loadExtras, type StudentCard } from '@/lib/student-page';
 import ContactLogs from '../../contact-logs';
@@ -46,7 +47,8 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const record = card ? (await loadClassRecords(admin.supabase))?.(phone, r.student_name) ?? null : null;
   const pays = card ? await admin.supabase.from('payments').select(PAYMENT_COLS).eq('phone', phone).eq('student_name', r.student_name)
     .order('month', { ascending: false }).order('created_at', { ascending: false }).limit(200) : null;
-  const draft = card ? await admin.supabase.from('message_drafts').select('body').eq('phone', phone).eq('student_name', r.student_name).maybeSingle() : null;
+  const messages = card ? await admin.supabase.from('messages').select(MESSAGE_COLS).eq('phone', phone).eq('student_name', r.student_name)
+    .order('sent_at', { ascending: false, nullsFirst: true }).limit(200) : null;
   const { data: logs, error: logsError } = await admin.supabase.from('contact_logs')
     .select('id, day, kind, summary, situation')
     .eq('phone', phone)
@@ -60,7 +62,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
-      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} payments={pays && !pays.error ? (pays.data as Payment[]) : null} draft={draft && !draft.error ? draft.data?.body ?? '' : null} extra={extra} />}
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} payments={pays && !pays.error ? (pays.data as Payment[]) : null} messages={messages && !messages.error ? messagesOf(messages.data as Message[], phone, r.student_name) : null} extra={extra} />}
       {card && <RefreshOnShow />}
       <dl className="dl">
         {answers.free && (
