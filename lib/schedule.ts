@@ -1,6 +1,9 @@
 // 시간표·수강료 — 숫자만 고치면 /schedule 페이지와 상담 신청의 '원하는 수업과정'이 바뀜
 export const WEEKS = 4; // 매월 1일~28일 = 4주
 
+/** 29~31일이지만 수업하는 날 */
+export const EXTRA_CLASS_DAYS = ['2027-01-29'];
+
 export const DAYS = ['월', '화', '수', '목', '금'] as const;
 
 /** 요일 묶음: 월수금 주 3회, 화목 주 2회 */
@@ -33,6 +36,8 @@ export const feeOfCourse = (c: string) => {
   return SLOTS.find((s) => s.label === label)?.fee[g as GroupKey] ?? 0;
 };
 
+/** 몇째 시간인지: '초1~3' → '1교시', '중등' → '4교시' (관리자 시간표와 개인 페이지) */
+export const periodText = (label: string) => `${SLOTS.findIndex((s) => s.label === label) + 1}교시`;
 /** 저장된 시간대 이름 → 화면 이름: '초1~3' → '1교시' */
 export const slotText = (label: string) => SLOTS.find((s) => s.label === label)?.name ?? label;
 /** 저장된 수업 이름 → 화면 이름: '초1~3 월수금' → '월수금 1교시' (모르는 이름은 그대로) */

@@ -18,7 +18,7 @@ export default async function TrashPage() {
   return (
     <>
       <h1 className="page">휴지통</h1>
-      <p className="trash-link"><Link href="/admin">← 상담 신청으로</Link></p>
+      <p className="trash-link"><Link href="/admin/inquiries">← 상담 신청으로</Link></p>
       <p className="muted" style={{ textAlign: 'center' }}>삭제한 신청은 {KEEP_DAYS}일 동안 여기 보관되고, 그 뒤 자동으로 완전히 지워집니다.</p>
       {error && <p className="error">불러오기 실패: {error.message}</p>}
       {rows && rows.length === 0 && <p className="muted" style={{ textAlign: 'center' }}>휴지통이 비어 있습니다.</p>}

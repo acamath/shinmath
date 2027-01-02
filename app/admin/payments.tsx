@@ -30,28 +30,33 @@ function PaymentForm({ who, p, account }: { who: Who; p?: Payment; account?: str
   );
 }
 
-/** 학생 정리표의 수업료 줄. payments가 null이면 불러오지 못한 것 */
-export default function PaymentRow({ payments, who }: { payments: Payment[] | null; who: Who }) {
+/** 한눈에 보이는 수업료 줄: 이번 달부터, 그리고 아직 안 들어온 지난달 */
+function summary(payments: Payment[], today: string) {
+  const month = today.slice(0, 7);
+  const show = payments.filter((p) => p.month.slice(0, 7) >= month || !p.paid_on).sort((a, b) => a.month.localeCompare(b.month));
+  const lines = show.map((p) => ({ key: p.id, paid: !!p.paid_on, text: `${Number(p.month.slice(5, 7))}월 수업료 ${p.paid_on ? '납부 완료' : '입금 확인 전'}` }));
+  return show.some((p) => p.month.startsWith(month)) ? lines : [...lines, { key: 'none', paid: null, text: `${Number(month.slice(5))}월 수업료 기록 없음` }];
+}
+
+/** 학생 개인 페이지의 수업료. 줄을 누르면 금액·계좌·고치기가 펼쳐짐. payments가 null이면 불러오지 못한 것 */
+export default function Payments({ payments, who, today }: { payments: Payment[] | null; who: Who; today: string }) {
+  if (!payments) return <p className="muted">수업료를 불러오지 못했습니다.</p>;
   return (
-    <tr className="pay">
-      <th scope="row">수업료</th>
-      <td>
-        {!payments ? <span className="muted">불러오지 못했습니다.</span> : (
-          <>
-            {payments.map((p) => (
-              <div key={p.id} className="pay-item">
-                <p>
-                  <b>{monthLabel(p.month)}</b> {won(p.amount)}{' '}
-                  <span className={p.paid_on ? 'paid' : 'unpaid'}>{p.paid_on ? `${dayLabel(p.paid_on)} 입금` : '입금 확인 전'}</span>
-                </p>
-                {(p.account || p.note) && <p className="muted">{[p.account, p.note].filter(Boolean).join(' · ')}</p>}
-                <details className="no-print"><summary>{p.paid_on ? '고치기' : '입금 날짜 넣기 · 고치기'}</summary><PaymentForm who={who} p={p} /></details>
-              </div>
-            ))}
-            <details className="no-print"><summary>+ 수업료 추가</summary><PaymentForm key={payments[0]?.id ?? 'new'} who={who} account={payments[0]?.account} /></details>
-          </>
-        )}
-      </td>
-    </tr>
+    <details className="pay">
+      <summary>
+        {summary(payments, today).map((l) => <span key={l.key} className={l.paid === null ? 'muted' : l.paid ? 'paid' : 'unpaid'}>{l.text}</span>)}
+      </summary>
+      {payments.map((p) => (
+        <div key={p.id} className="pay-item">
+          <p>
+            <b>{monthLabel(p.month)}</b> {won(p.amount)}{' '}
+            <span className={p.paid_on ? 'paid' : 'unpaid'}>{p.paid_on ? `${dayLabel(p.paid_on)} 입금` : '입금 확인 전'}</span>
+          </p>
+          {(p.account || p.note) && <p className="muted">{[p.account, p.note].filter(Boolean).join(' · ')}</p>}
+          <details className="no-print"><summary>{p.paid_on ? '고치기' : '입금 날짜 넣기 · 고치기'}</summary><PaymentForm who={who} p={p} /></details>
+        </div>
+      ))}
+      <details className="no-print"><summary>+ 수업료 추가</summary><PaymentForm key={payments[0]?.id ?? 'new'} who={who} account={payments[0]?.account} /></details>
+    </details>
   );
 }
