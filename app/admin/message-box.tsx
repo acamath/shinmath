@@ -29,25 +29,12 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
   const [note, setNote] = useState('');
   const [open, setOpen] = useState(!same(saved, EMPTY));
   const [adding, setAdding] = useState(false);
-  const [files, setFiles] = useState<{ key: string; list: File[] }>({ key: '', list: [] });
   const [busy, start] = useTransition();
   // 다른 기기에서 저장한 글이 들어오면 바꿈. 여기서 고치던 글이 있으면 그대로 둠
   if (!same(saved, base)) {
     if (same(now, base)) { setNow(saved); if (!same(saved, EMPTY)) { setOpen(true); setNote(''); } }
     setBase(saved);
   }
-  const key = now.images.join();
-  // 휴대폰에서는 누르자마자 보낼 수 있게 그림을 미리 받아 둠
-  useEffect(() => {
-    if (!key || !open || matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    let on = true;
-    Promise.all(key.split(',').map(async (n, i) => {
-      const r = await fetch(src(n));
-      if (!r.ok) throw new Error();
-      return new File([await r.blob()], `image${i + 1}.jpg`, { type: 'image/jpeg' });
-    })).then((list) => { if (on) setFiles({ key, list }); }, () => { if (on) setNote('그림을 불러오지 못했습니다. 화면을 새로 열어 주세요.'); });
-    return () => { on = false; };
-  }, [key, open]);
 
   const edit = (d: Partial<Draft>) => { setNow((p) => ({ ...p, ...d })); setNote(''); };
   const save = () => start(async () => {
@@ -59,14 +46,14 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
     try { fail = await saveMessage(phone, name, now, true, inquiryId); } catch { fail = ''; }
     if (fail === null) { setNow(EMPTY); setNote(after); } else setNote(`보낸 문자로 옮기지 못했습니다. ${fail}`);
   });
-  const share = async () => {
-    const data: ShareData = { files: files.list, ...(now.body.trim() ? { text: now.body } : {}) };
-    if (!navigator.canShare?.(data)) return setNote('이 브라우저에서는 그림을 보낼 수 없습니다. 크롬에서 열어 주세요.');
-    if (now.body.trim()) navigator.clipboard?.writeText(now.body).catch(() => {});
-    try { await navigator.share(data); } catch (e) {
-      return setNote((e as Error).name === 'AbortError' ? '' : '문자 앱을 열지 못했습니다. 다시 눌러 주세요.');
-    }
-    moveToSent('보낸 문자로 옮겼습니다.');
+  /** 그림을 휴대폰에 저장. 웹에서는 번호와 그림을 함께 넘길 수 없어서, 열린 문자 창에서 직접 붙임 */
+  const savePics = () => {
+    now.images.forEach((n) => {
+      const a = document.createElement('a');
+      a.href = src(n); a.download = `shinmath-${n.slice(0, 8)}.jpg`;
+      document.body.append(a); a.click(); a.remove();
+    });
+    setNote('그림을 휴대폰에 저장했습니다.');
   };
   const addImages = async (list: File[]) => {
     const pics = list.filter((f) => f.type.startsWith('image/'));
@@ -120,9 +107,8 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
             </div>
           )}
           <div className="msg-btns">
-            {!empty && !adding && (now.images.length
-              ? <button type="button" className="btn small msg-send" disabled={busy || files.key !== key} onClick={share}>{files.key === key ? '문자 보내기' : '그림 준비 중'}</button>
-              : <a className="btn small msg-send" href={`sms:${phone}?body=${encodeURIComponent(now.body)}`} onClick={() => { if (!busy) moveToSent('보낸 문자로 옮겼습니다.'); }}>문자 보내기</a>)}
+            {now.images.length > 0 && !adding && <button type="button" className="btn small msg-send" onClick={savePics}>1. 그림 저장</button>}
+            {!empty && !adding && <a className="btn small msg-send" href={`sms:${phone}${now.body.trim() ? `?body=${encodeURIComponent(now.body)}` : ''}`} onClick={() => { if (!busy) moveToSent('보낸 문자로 옮겼습니다.'); }}>{now.images.length ? '2. ' : ''}문자 보내기</a>}
             <button type="button" className="btn small msg-save" disabled={wait || !dirty} onClick={save}>{busy ? '저장 중' : '저장'}</button>
             <label className="btn small ghost upload">
               {adding ? '넣는 중' : '그림 넣기'}
@@ -133,7 +119,7 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
             <span className="muted" role="status">{note || (dirty && !wait ? '저장 전' : '')}</span>
           </div>
           {now.images.length > 0 && (
-            <p className="muted msg-send">그림이 있으면 문자 앱과 받는 사람을 직접 골라야 합니다. 번호: {phone.replace(/^(\d{3})(\d+)(\d{4})$/, '$1-$2-$3')}{now.body.trim() ? '. 글이 빠져 있으면 길게 눌러 붙여 넣으세요.' : ''}</p>
+            <p className="muted msg-send">문자 창이 열리면 사진 단추를 눌러 저장한 그림을 붙여 주세요.</p>
           )}
         </div>
       </details>
