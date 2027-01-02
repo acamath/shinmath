@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { saveCard } from './student-card-actions';
 import { deleteFile, deleteRecord, renewCode, saveRecord } from './page-actions';
 import { LogItems, type ContactLog } from './contact-logs';
 import MessageBox from './message-box';
@@ -12,12 +11,6 @@ import Reveal from './reveal';
 import { todayKST } from '@/lib/bookings';
 import { countText, dayLines, sheetDay, shortDay, tally, totalText, weakLines, type Sheet } from '@/lib/lessons';
 import { BOOK, canOpen, cardLines, expireText, fileLabel, fileLive, shareKey, type CardKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
-
-const EDIT: readonly (readonly [CardKey, string, string?])[] = [
-  ['basic', '학교·연락처', '(학생 번호는 "학생 전화번호: 010-…"처럼 적으면 연락처 칸에 보입니다)'],
-  ['study', '공부한 데까지·교재', '("(교재)"로 시작하는 줄은 교재 칸에 보입니다)'],
-  ['plan', '학습목표'], ['request', '요청사항'], ['good', '총평: 잘하는 것'], ['weak', '총평: 연습할 것'], ['todo', '챙길 일 (노란 말풍선)'],
-];
 
 function RecordForm({ who, r }: { who: Who; r?: StudentRecord }) {
   return (
@@ -57,13 +50,13 @@ type Day = { day: string; records: StudentRecord[]; sheets: Sheet[] };
 /** 12월은 무료수업만 있던 달 */
 const FREE_MONTH = '2026-12';
 
-/** 학생 개인 페이지. 체크한 줄만 학부모화면에 보임. extra가 null이면 수업 기록을 불러오지 못한 것 */
+/** 학생 개인 페이지. 내용은 원장님이 채팅으로 말씀하시면 Claude가 고침(2027-01-03). 체크한 줄만 학부모화면에 보임. extra가 null이면 수업 기록을 불러오지 못한 것 */
 export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments, messages, extra, sheets }: {
   card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[] | null; record: ClassRecord | null; payments: Payment[] | null; messages: Messages | null; extra: PageExtra | null; sheets: Sheet[] | null;
 }) {
   const who = { phone, name, inquiryId };
   const today = todayKST();
-  const lines = (k: (typeof EDIT)[number][0]) => cardLines(card, k);
+  const lines = (k: CardKey) => cardLines(card, k);
   const check = (part: string, t: string, show?: ReactNode) => extra
     ? <ShareCheck key={`${part}${t}`} who={who} part={part} line={t} on={extra.shares.has(shareKey(part, t))}>{show}</ShareCheck>
     : <div key={`${part}${t}`} className="ln">{show ?? t}</div>;
@@ -140,12 +133,11 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
           </Cell>
           <Cell>{books.length ? checks('study', books) : <div className="ln muted">{BOOK} 아직 없음</div>}</Cell>
           <Cell>
-            {checks('study', heads)}
+            {checks('study', [...heads, ...study.filter((t) => headOf(t) < 0)])}
             {!study.length && <p className="muted">(교과) 아직 모름</p>}
-            {study.length > heads.length && <div className="sp-sub">{checks('study', study.filter((t) => headOf(t) < 0))}</div>}
           </Cell>
-          <Cell><div className="ln">(학습목표)</div>{lines('plan').length ? checks('plan', lines('plan')) : <p className="muted">아직 없음</p>}</Cell>
-          {lines('request').length > 0 && <Cell><div className="ln">(요청사항)</div>{[...new Set(lines('request'))].map((t) => <div key={t} className="ln">{t}</div>)}</Cell>}
+          <Cell><div>(학습목표)</div>{lines('plan').length ? checks('plan', lines('plan')) : <p className="muted">아직 없음</p>}</Cell>
+          {lines('request').length > 0 && <Cell><div>(요청사항)</div>{[...new Set(lines('request'))].map((t) => <div key={t} className="ln">{t}</div>)}</Cell>}
           <Cell>
             {tels.map((t) => { const [, label, tel] = t.match(TEL)!; return check('basic', t, <>({label || '학부모'}) <a href={`tel:${tel.replace(/\D/g, '')}`}>{tel}</a></>); })}
             {!tels.length && <div className="ln">(학부모) <a href={`tel:${phone}`}>{phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')}</a></div>}
@@ -166,22 +158,6 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
         </div>
         {todo.length > 0 && <aside className="bubble" aria-label="챙길 일"><ul>{todo.map((t, i) => <li key={i}>{t}</li>)}</ul></aside>}
       </div>
-      <details className="no-print sp-edit">
-        <summary>내용 고치기</summary>
-        <form action={saveCard}>
-          <input type="hidden" name="phone" value={phone} />
-          <input type="hidden" name="name" value={name} />
-          <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
-          {EDIT.map(([k, label, hint]) => (
-            <label key={k} className="field">
-              <span className="label">{label} {hint && <span className="hint">{hint}</span>}</span>
-              <textarea name={k} defaultValue={lines(k).join('\n')} rows={Math.max(3, lines(k).length + 1)} maxLength={2000} />
-            </label>
-          ))}
-          <button className="btn">저장</button>
-        </form>
-      </details>
-
       <h2 className="only">수업내용</h2>
       <div className="sp-box sp-lesson">
         <Cell>
