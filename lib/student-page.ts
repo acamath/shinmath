@@ -21,6 +21,10 @@ export const CARD_COLS = KEYS.flatMap((k) => [`auto_${k}`, `own_${k}`]).join(', 
 /** 원장님이 고친 칸이 있으면 그것, 없으면 자동 정리 */
 export const cardLines = (card: StudentCard, k: CardKey) => card[`own_${k}`] ?? card[`auto_${k}`];
 
+/** 공부한 데까지 적은 줄 가운데 이것으로 시작하는 줄이 교재 */
+export const BOOK = '(교재)';
+export const hasBook = (card: StudentCard) => cardLines(card, 'study').some((t) => t.startsWith(BOOK) && t.slice(BOOK.length).trim());
+
 export type StudentRecord = { id: string; phone: string; student_name: string; day: string; lines: string[]; file: string | null; file_expires_at: string | null };
 export const RECORD_COLS = 'id, phone, student_name, day, lines, file, file_expires_at';
 /** 보관함 파일 이름: <기록 id>/<파일 id>.<보이는 이름(base64url)>.<종류>. 보관함은 한글 이름을 받지 않아 이렇게 적음 */

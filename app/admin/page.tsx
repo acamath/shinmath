@@ -7,7 +7,7 @@ import { partText } from '@/lib/enroll';
 import { loadSeats, type EnrollRow } from '@/lib/enroll-seats';
 import { shortDay } from '@/lib/lessons';
 import { DAYS, SLOTS, periodText } from '@/lib/schedule';
-import { cardLines, type StudentCard } from '@/lib/student-page';
+import { cardLines, hasBook, type StudentCard } from '@/lib/student-page';
 import { signOut } from '../login/actions';
 import Reveal from './reveal';
 
@@ -25,23 +25,26 @@ export default async function AdminHome() {
   const first = addDays(today, -new Date(`${today}T00:00:00Z`).getUTCDay()); // 이번 주 일요일
   const dates = Array.from({ length: WEEKS * 7 }, (_, i) => addDays(first, i));
   const [cards, seats, bookings] = await Promise.all([
-    supabase.from('student_cards').select('phone, student_name, grade, auto_todo, own_todo'), loadSeats(supabase),
+    supabase.from('student_cards').select('phone, student_name, grade, auto_todo, own_todo, auto_study, own_study'), loadSeats(supabase),
     supabase.from('bookings').select('id, day, start_time, student_name, info').gte('day', today).lte('day', dates.at(-1)!).order('start_time'),
   ]);
   if (cards.error) throw cards.error;
   if (bookings.error) throw bookings.error;
 
+  // 들을 시간이 있는 학생: 상담으로 정한 시간이 있거나, 신청한 반에서 대기가 아닌 반이 하나라도 있음
+  const timed = new Set([...seats.customs, ...seats.rows.filter((r) => (r.answers.course ?? []).length > seats.waitingOf(r.id).length)].map(personKey));
   const students = new Map(cards.data.map((c) => {
     const key = `${c.phone}-${c.student_name}`;
-    return [key, { name: c.student_name as string, grade: c.grade as string | null, href: `/admin/cards?${new URLSearchParams({ s: key })}` }];
+    return [key, { name: c.student_name as string, grade: c.grade as string | null, href: `/admin/cards?${new URLSearchParams({ s: key })}`, open: [!hasBook(c as unknown as StudentCard) && '교재', !timed.has(key) && '시간'].filter(Boolean) }];
   }));
   // 방금 신청해서 아직 개인 페이지가 없는 학생은 신청 내용으로
   for (const r of [...seats.rows, ...seats.customs]) {
-    if (!students.has(personKey(r))) students.set(personKey(r), { name: r.student_name, grade: r.grade, href: `/admin/inquiries/${r.id}` });
+    if (!students.has(personKey(r))) students.set(personKey(r), { name: r.student_name, grade: r.grade, href: `/admin/inquiries/${r.id}`, open: ['교재', !timed.has(personKey(r)) && '시간'].filter(Boolean) });
   }
   const list = [...students.values()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  // 교재나 시간이 안 정해진 학생은 주황색 테두리. 둘 다 정해지면 저절로 없어짐
   const person = (s: (typeof list)[number], note?: ReactNode) => (
-    <Link prefetch={false} href={s.href}>{s.name}{s.grade && <><wbr />({s.grade})</>}{note && <small>{note}</small>}</Link>
+    <Link prefetch={false} href={s.href} className={s.open.length ? 'unset' : undefined} title={s.open.length ? `아직 안 정해짐: ${s.open.join(', ')}` : undefined}>{s.name}{s.grade && ` (${s.grade})`}{note && <small>{note}</small>}</Link>
   );
   const kid = (r: EnrollRow, note?: ReactNode) => person(students.get(personKey(r))!, note);
 
