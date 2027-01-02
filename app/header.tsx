@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
-export default function Header({ children }: { children?: React.ReactNode }) {
+export default function Header({ children, home = '/' }: { children?: React.ReactNode; home?: string }) {
   return (
     <header className="topbar">
-      <Link href="/" className="brand" aria-label="신수학 Shin Mathematics 처음으로">
+      <Link href={home} className="brand" aria-label="신수학 Shin Mathematics 처음으로">
         <strong>신수학</strong>
         <small className="swap">
           <span className="a">Shin Mathematics</span>
@@ -16,6 +16,6 @@ export default function Header({ children }: { children?: React.ReactNode }) {
 }
 
 /** 페이지 맨 아래 오른쪽 '처음으로' 버튼 */
-export function HomeFoot() {
-  return <p className="home-foot no-print"><Link href="/" className="back-home">처음으로</Link></p>;
+export function HomeFoot({ home = '/' }: { home?: string }) {
+  return <p className="home-foot no-print"><Link href={home} className="back-home">처음으로</Link></p>;
 }

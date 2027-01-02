@@ -1,6 +1,9 @@
 // 시간표·수강료 — 숫자만 고치면 /schedule 페이지와 상담 신청의 '원하는 수업과정'이 바뀜
 export const WEEKS = 4; // 매월 1일~28일 = 4주
 
+/** 29~31일이지만 수업하는 날 */
+export const EXTRA_CLASS_DAYS = ['2027-01-29'];
+
 export const DAYS = ['월', '화', '수', '목', '금'] as const;
 
 /** 요일 묶음: 월수금 주 3회, 화목 주 2회 */

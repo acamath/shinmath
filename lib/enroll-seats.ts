@@ -6,7 +6,7 @@ import { CLASS_SIZE, CUSTOM_KIND, CUSTOM_MAX, ENROLL_KIND, customActive, customD
 
 export type EnrollRow = {
   id: string; created_at: string; student_name: string; grade: string; parent_phone: string;
-  answers: { kind: string; course?: string[]; course_at?: Record<string, string>; times?: Record<string, string>; custom?: Custom; message?: string; message_at?: string; change_unseen?: boolean };
+  answers: { kind: string; course?: string[]; course_at?: Record<string, string>; times?: Record<string, string>; custom?: Custom; starts?: string; message?: string; message_at?: string; change_unseen?: boolean };
 };
 
 /**

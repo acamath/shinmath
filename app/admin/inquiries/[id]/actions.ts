@@ -44,6 +44,8 @@ export async function saveException(form: FormData) {
       if (time) times[c] = time;
     }
     answers.times = times;
+    const starts = String(form.get('starts') ?? '');
+    answers.starts = /^\d{4}-\d{2}-\d{2}$/.test(starts) ? starts : undefined;
   } else return;
   await admin.supabase.from('inquiries').update({ answers }).eq('id', id);
   revalidatePath('/admin', 'layout');

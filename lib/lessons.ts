@@ -60,13 +60,14 @@ export function dayLines(t: Tally): string[] {
 export const countText = (t: Tally) =>
   `${t.solved}문항 풀이 (${parts(t).filter(([n]) => n).map(([n, w]) => `${n} ${w}`).join(', ')})`;
 
-/** 총평 첫머리: 지금까지 푼 것을 모두 더한 결과. 채점이 들어올 때마다 저절로 바뀜 */
-export function totalLines(t: Tally): string[] {
-  if (!t.solved) return [];
-  const rate = (u: { good: number; half: number; solved: number }) => (u.good + u.half / 2) / u.solved;
-  const weak = t.units.filter((u) => u.solved >= 3 && rate(u) <= 0.6).sort((a, b) => rate(a) - rate(b) || b.solved - a.solved).slice(0, 2);
-  return [
-    `지금까지 ${t.solved}문항 풀어 ${t.good}문항 완벽 (${Math.round((t.good / t.solved) * 100)}%)`,
-    ...weak.map((u) => `${u.name} 단원이 약함 (${u.solved}문항 중 ${u.good}문항 완벽)`),
-  ];
+/** 지금까지 푼 것을 모두 더한 결과. 채점이 들어올 때마다 저절로 바뀜 */
+export const totalText = (t: Tally) => `지금까지 모두 ${t.solved}문항 풀어 ${t.good}문항 완벽 (${Math.round((t.good / t.solved) * 100)}%)`;
+
+/** '나눗셈이', '분수가' */
+const subject = (w: string) => `${w}${((w.charCodeAt(w.length - 1) - 0xac00) % 28) > 0 ? '이' : '가'}`;
+/** 총평의 '연습할 것' 앞에 넣는 약한 단원: 3문항 넘게 풀어 60%를 넘지 못한 단원 가운데 둘까지 */
+export function weakLines(t: Tally): string[] {
+  const rate = (u: Unit) => (u.good + u.half / 2) / u.solved;
+  return t.units.filter((u) => u.solved >= 3 && rate(u) <= 0.6).sort((a, b) => rate(a) - rate(b) || b.solved - a.solved).slice(0, 2)
+    .map((u) => `${subject(u.name)} 약함 (${u.solved}문항 중 ${u.good}문항 완벽)`);
 }

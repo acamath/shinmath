@@ -91,7 +91,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
       </dl>
 
       {(custom || courses.length > 0) && !r.deleted_at && (
-        <form key={JSON.stringify([custom, r.answers.times, courses])} className="panel no-print" action={saveException}>
+        <form key={JSON.stringify([custom, r.answers.times, r.answers.starts, courses])} className="panel no-print" action={saveException}>
           <input type="hidden" name="id" value={r.id} />
           <b>듣는 시간 <span className="muted">(학부모에게 보이지 않음)</span></b>
           {custom ? (
@@ -102,6 +102,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
           ) : courses.map((c) => (
             <div className="row" key={c}>{courseText(c)} <TimeSelect label={c.split(' ')[0]} time={r.answers.times?.[c]} suffix={`:${c}`} /></div>
           ))}
+          {!custom && <label className="row">첫 수업일 <input type="date" name="starts" defaultValue={r.answers.starts ?? ''} /></label>}
           <div className="row"><button className="btn small">저장</button></div>
         </form>
       )}

@@ -6,7 +6,7 @@ import { SLOTS, courseName, periodText, slotGroups } from './schedule';
 import { todayKST } from './bookings';
 
 const FREE_KIND = '12월 무료수업';
-type Row = { id: string; student_name: string; parent_phone: string; answers: { kind?: string; free?: string[]; absent?: string[]; course?: string[]; custom?: Custom; times?: Record<string, string> } };
+type Row = { id: string; student_name: string; parent_phone: string; answers: { kind?: string; free?: string[]; absent?: string[]; course?: string[]; custom?: Custom; starts?: string; times?: Record<string, string> } };
 type Sheet = { student_name: string; title: string; score: number | null; total: number; scanned_at: string | null };
 export type ClassRecord = { free: string[]; regular: string[] };
 
@@ -37,7 +37,8 @@ export function recordOf(all: Row[], sheets: Sheet[], waitingOf: (id: string) =>
     const waiting = waitingOf(r.id);
     // 정한 달까지 다른 시간에 듣는 학생은 원래 반에 돌아오는 달을 적음
     const until = mine.map((x) => x.answers.custom).find((c) => c?.until && customActive(c, todayKST()))?.until;
-    const back = until ? ` · ${(Number(until.slice(5, 7)) % 12) + 1}월부터` : '';
+    const starts = fromText({ from: r.answers.starts } as Custom, todayKST());
+    const back = until ? ` · ${(Number(until.slice(5, 7)) % 12) + 1}월부터` : starts && ` · ${starts}`;
     return SLOTS.flatMap((s) => slotGroups(s).filter((g) => r.answers.course?.includes(courseName(s.label, g)))
       .map((g) => `${g} ${periodText(s.label)} ${waiting.includes(courseName(s.label, g)) ? '대기' : '등록'} (${near(r.answers.times?.[courseName(s.label, g)] ?? s.time)})${back}`));
   });

@@ -6,11 +6,11 @@ import { LogItems, type ContactLog } from './contact-logs';
 import MessageBox from './message-box';
 import type { Messages } from '@/lib/messages';
 import Payments, { type Payment } from './payments';
-import { FileUpload, PickArea, ShareCheck, type Who } from './share-check';
+import { FileUpload, ShareCheck, type Who } from './share-check';
 import type { ClassRecord } from '@/lib/class-record';
 import Reveal from './reveal';
 import { todayKST } from '@/lib/bookings';
-import { countText, dayLines, sheetDay, shortDay, tally, totalLines, type Sheet } from '@/lib/lessons';
+import { countText, dayLines, sheetDay, shortDay, tally, totalText, weakLines, type Sheet } from '@/lib/lessons';
 import { canOpen, cardLines, expireText, fileLabel, fileLive, shareKey, type CardKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
 
 const EDIT: readonly (readonly [CardKey, string, string?])[] = [
@@ -58,7 +58,7 @@ type Day = { day: string; records: StudentRecord[]; sheets: Sheet[] };
 /** 12월은 무료수업만 있던 달 */
 const FREE_MONTH = '2026-12';
 
-/** 학생 개인 페이지. 평소에는 글만 보이고, '학부모 공개 고르기'를 켜면 줄마다 체크 칸이 나옴. extra가 null이면 수업 기록을 불러오지 못한 것 */
+/** 학생 개인 페이지. 체크한 줄만 학부모화면에 보임. extra가 null이면 수업 기록을 불러오지 못한 것 */
 export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments, messages, extra, sheets }: {
   card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[] | null; record: ClassRecord | null; payments: Payment[] | null; messages: Messages | null; extra: PageExtra | null; sheets: Sheet[] | null;
 }) {
@@ -121,98 +121,104 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
     const rows = list.filter((d) => d.sheets.length);
     return rows.length > 0 && <ul>{rows.map((d) => <li key={d.day}>{shortDay(d.day)} {countText(tally(d.sheets))}</li>)}</ul>;
   };
-  const total = totalLines(tally(graded));
+  const all = tally(graded);
+  const weakUnits = weakLines(all);
   const good = lines('good'), weak = lines('weak');
 
   return (
     <section className="student-card sp">
-      <PickArea head={<h2>{name}{grade && ` (${grade})`}</h2>}>
-        <p className="no-print sp-links"><Link prefetch={false} href={`/admin/cards/view?${new URLSearchParams({ phone, name })}`}>학부모 화면 보기</Link></p>
-        {!extra && <p className="error">체크와 수업 기록을 불러오지 못했습니다.</p>}
-        <div className="sp-top">
-          <div className="sp-box">
-            <Cell>{basic.filter((t) => !TEL.test(t)).map((t) => check('basic', t, t.replace(/(\S)\s+\d학년 \(\d{4}년\)$/, '$1')))}</Cell>
-            <Cell>
-              {!record ? <Fail what="수업 신청을" /> : record.regular.length ? checks('regular', record.regular) : <p className="muted">정규수업 신청 없음</p>}
-              <Payments payments={payments} who={who} today={today} />
-            </Cell>
-            <Cell>{books.length ? checks('study', books) : <div className="ln muted">{BOOK} 아직 없음</div>}</Cell>
-            <Cell>
-              {checks('study', heads)}
-              {!study.length && <p className="muted">(교과) 아직 모름</p>}
-              {study.length > heads.length && <div className="sp-sub">{checks('study', study.filter((t) => headOf(t) < 0))}</div>}
-            </Cell>
-            <Cell title="학습목표">{lines('plan').length ? checks('plan', lines('plan')) : <p className="muted">아직 없음</p>}</Cell>
-            {lines('request').length > 0 && <Cell title="요청사항">{[...new Set(lines('request'))].map((t) => <div key={t} className="ln">{t}</div>)}</Cell>}
-            <Cell>
-              {tels.map((t) => { const [, label, tel] = t.match(TEL)!; return check('basic', t, <>({label || '학부모'}) <a href={`tel:${tel.replace(/\D/g, '')}`}>{tel}</a></>); })}
-              {!tels.length && <div className="ln">(학부모) <a href={`tel:${phone}`}>{phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')}</a></div>}
-              {extra && canOpen({ phone, name, grade }) && (
-                <form action={renewCode} className="code-form no-print">
-                  <input type="hidden" name="phone" value={phone} />
-                  <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
-                  <span>(학부모 번호) {extra.code && <b>{extra.code}</b>}</span>
-                  <button className="btn ghost small">{extra.code ? '새 번호로 바꾸기' : '번호 만들기'}</button>
-                </form>
-              )}
-            </Cell>
-            <Cell>
-              {/* messages가 null이면 불러오지 못한 것. 저장된 글을 빈 글로 덮어쓰지 않게 칸을 열지 않음 */}
-              <div className="no-print">{!messages ? <Fail what="문자를" /> : <MessageBox phone={phone} name={name} inquiryId={inquiryId} messages={messages} />}</div>
-              {!logs ? <Fail what="연락 기록을" /> : logs.length > 0 && <details><summary>연락 기록 {logs.length}</summary><LogItems logs={logs} /></details>}
-            </Cell>
-          </div>
-          {todo.length > 0 && <aside className="bubble" aria-label="챙길 일"><ul>{todo.map((t, i) => <li key={i}>{t}</li>)}</ul></aside>}
-        </div>
-        <details className="no-print sp-edit">
-          <summary>내용 고치기</summary>
-          <form action={saveCard}>
-            <input type="hidden" name="phone" value={phone} />
-            <input type="hidden" name="name" value={name} />
-            <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
-            {EDIT.map(([k, label, hint]) => (
-              <label key={k} className="field">
-                <span className="label">{label} {hint && <span className="hint">{hint}</span>}</span>
-                <textarea name={k} defaultValue={lines(k).join('\n')} rows={Math.max(3, lines(k).length + 1)} maxLength={2000} />
-              </label>
-            ))}
-            <button className="btn">저장</button>
-          </form>
-        </details>
-
-        <h2 className="only">수업내용</h2>
-        <div className="sp-box sp-lesson">
+      <div className="card-head">
+        <h2>{name}{grade && ` (${grade})`}</h2>
+        <Link className="btn ghost small no-print" prefetch={false} href={`/admin/cards/view?${new URLSearchParams({ phone, name })}`}>학부모화면</Link>
+      </div>
+      {!extra && <p className="error">체크와 수업 기록을 불러오지 못했습니다.</p>}
+      <div className="sp-top">
+        <div className="sp-box">
+          <Cell>{basic.filter((t) => !TEL.test(t)).map((t) => check('basic', t, t.replace(/(\S)\s+\d학년 \(\d{4}년\)$/, '$1')))}</Cell>
           <Cell>
-            {now.length ? dayTabs(now, '이번 달 수업 날짜') : <p className="muted">{Number(today.slice(5, 7))}월 수업 기록이 아직 없습니다.</p>}
-            {extra && <div className="sp-add no-print"><FileUpload who={who} /><RecordForm key={extra.records.length} who={who} /></div>}
+            {!record ? <Fail what="수업 신청을" /> : record.regular.length ? checks('regular', record.regular) : <p className="muted">정규수업 신청 없음</p>}
+            <Payments payments={payments} who={who} today={today} />
           </Cell>
-          <Cell title="채점">{!sheets ? <Fail what="채점을" /> : counts(now) || <p className="muted">{Number(today.slice(5, 7))}월 채점이 아직 없습니다.</p>}</Cell>
-          <Cell title="총평">
-            {total.length > 0 && <ul>{total.map((t) => <li key={t}>{t}</li>)}</ul>}
-            {good.length > 0 && <><span className="sp-kind">잘하는 것</span><div className="dots">{checks('good', good)}</div></>}
-            {weak.length > 0 && <><span className="sp-kind">연습할 것</span><div className="dots">{checks('weak', weak)}</div></>}
-            {!total.length && !good.length && !weak.length && <p className="muted">아직 없음</p>}
+          <Cell>{books.length ? checks('study', books) : <div className="ln muted">{BOOK} 아직 없음</div>}</Cell>
+          <Cell>
+            {checks('study', heads)}
+            {!study.length && <p className="muted">(교과) 아직 모름</p>}
+            {study.length > heads.length && <div className="sp-sub">{checks('study', study.filter((t) => headOf(t) < 0))}</div>}
           </Cell>
-          <Cell title="과거 데이터">
-            {past.length ? (
-              <Reveal className="day-pick" label="지난 수업" items={past.map((m) => {
-                const list = days.filter((d) => d.day.startsWith(m));
-                return {
-                  key: m,
-                  label: m === FREE_MONTH ? '무료수업' : `${m.slice(0, 4) === today.slice(0, 4) ? '' : `${m.slice(0, 4)}년 `}${Number(m.slice(5))}월`,
-                  node: (
-                    <div className="past">
-                      {m === FREE_MONTH && record && record.free.length > 0 && <ul>{record.free.map((t) => <li key={t}>{t}</li>)}</ul>}
-                      {list.length > 0 && dayTabs(list, '수업 날짜')}
-                      {counts(list)}
-                    </div>
-                  ),
-                };
-              })} />
-            ) : <p className="muted">아직 없음</p>}
+          <Cell><div className="ln">(학습목표)</div>{lines('plan').length ? checks('plan', lines('plan')) : <p className="muted">아직 없음</p>}</Cell>
+          {lines('request').length > 0 && <Cell><div className="ln">(요청사항)</div>{[...new Set(lines('request'))].map((t) => <div key={t} className="ln">{t}</div>)}</Cell>}
+          <Cell>
+            {tels.map((t) => { const [, label, tel] = t.match(TEL)!; return check('basic', t, <>({label || '학부모'}) <a href={`tel:${tel.replace(/\D/g, '')}`}>{tel}</a></>); })}
+            {!tels.length && <div className="ln">(학부모) <a href={`tel:${phone}`}>{phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3')}</a></div>}
+            {extra && canOpen({ phone, name, grade }) && (
+              <form action={renewCode} className="code-form no-print">
+                <input type="hidden" name="phone" value={phone} />
+                <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
+                <span>(학부모 번호) {extra.code && <b>{extra.code}</b>}</span>
+                <button className="btn ghost small">{extra.code ? '새 번호로 바꾸기' : '번호 만들기'}</button>
+              </form>
+            )}
+          </Cell>
+          <Cell>
+            {/* messages가 null이면 불러오지 못한 것. 저장된 글을 빈 글로 덮어쓰지 않게 칸을 열지 않음 */}
+            <div className="no-print">{!messages ? <Fail what="문자를" /> : <MessageBox phone={phone} name={name} inquiryId={inquiryId} messages={messages} />}</div>
+            {!logs ? <Fail what="연락 기록을" /> : logs.length > 0 && <details><summary>연락 기록 {logs.length}</summary><LogItems logs={logs} /></details>}
           </Cell>
         </div>
-      </PickArea>
+        {todo.length > 0 && <aside className="bubble" aria-label="챙길 일"><ul>{todo.map((t, i) => <li key={i}>{t}</li>)}</ul></aside>}
+      </div>
+      <details className="no-print sp-edit">
+        <summary>내용 고치기</summary>
+        <form action={saveCard}>
+          <input type="hidden" name="phone" value={phone} />
+          <input type="hidden" name="name" value={name} />
+          <input type="hidden" name="inquiry" value={inquiryId ?? ''} />
+          {EDIT.map(([k, label, hint]) => (
+            <label key={k} className="field">
+              <span className="label">{label} {hint && <span className="hint">{hint}</span>}</span>
+              <textarea name={k} defaultValue={lines(k).join('\n')} rows={Math.max(3, lines(k).length + 1)} maxLength={2000} />
+            </label>
+          ))}
+          <button className="btn">저장</button>
+        </form>
+      </details>
+
+      <h2 className="only">수업내용</h2>
+      <div className="sp-box sp-lesson">
+        <Cell>
+          {now.length ? dayTabs(now, '이번 달 수업 날짜') : <p className="muted">{Number(today.slice(5, 7))}월 수업 기록이 아직 없습니다.</p>}
+          {extra && <div className="sp-add no-print"><FileUpload who={who} /><RecordForm key={extra.records.length} who={who} /></div>}
+        </Cell>
+        <Cell title="채점">{!sheets ? <Fail what="채점을" /> : counts(now) || <p className="muted">{Number(today.slice(5, 7))}월 채점이 아직 없습니다.</p>}
+          {all.solved > 0 && <p>{totalText(all)}</p>}</Cell>
+        <Cell title="총평">
+          {(good.length > 0 || weak.length > 0 || weakUnits.length > 0) && (
+            <ul className="sp-view">
+              {good.length > 0 && <li>(잘하는 것)<div>{checks('good', good)}</div></li>}
+              {(weak.length > 0 || weakUnits.length > 0) && <li>(연습할 것)<div>{weakUnits.map((t) => <div key={t} className="ln">{t}</div>)}{checks('weak', weak)}</div></li>}
+            </ul>
+          )}
+          {!good.length && !weak.length && !weakUnits.length && <p className="muted">아직 없음</p>}
+        </Cell>
+        <Cell title="과거 데이터">
+          {past.length ? (
+            <Reveal className="day-pick" label="지난 수업" items={past.map((m) => {
+              const list = days.filter((d) => d.day.startsWith(m));
+              return {
+                key: m,
+                label: m === FREE_MONTH ? '무료수업' : `${m.slice(0, 4) === today.slice(0, 4) ? '' : `${m.slice(0, 4)}년 `}${Number(m.slice(5))}월`,
+                node: (
+                  <div className="past">
+                    {m === FREE_MONTH && record && record.free.length > 0 && <ul>{record.free.map((t) => <li key={t}>{t}</li>)}</ul>}
+                    {list.length > 0 && dayTabs(list, '수업 날짜')}
+                    {counts(list)}
+                  </div>
+                ),
+              };
+            })} />
+          ) : <p className="muted">아직 없음</p>}
+        </Cell>
+      </div>
     </section>
   );
 }
