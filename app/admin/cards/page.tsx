@@ -34,7 +34,7 @@ export default async function Cards({ searchParams }: { searchParams: Promise<{ 
       <RefreshOnShow />
       <h1 className="page">학생 개인 페이지</h1>
       {(cards.error || logs.error) && <p className="error">불러오기 실패: {(cards.error ?? logs.error)!.message}</p>}
-      <CardTabs initial={s} items={rows.map((c) => ({
+      <CardTabs initial={s} remember items={rows.map((c) => ({
         key: `${c.phone}-${c.student_name}`, name: c.student_name, grade: c.grade,
         card: <StudentCardView card={c} name={c.student_name} grade={c.grade} phone={c.phone} logs={logsOf(c.phone)} record={records?.(c.phone, c.student_name) ?? null} payments={paysOf(c.phone, c.student_name)} messages={messages.error ? null : messagesOf(messages.data as Message[], c.phone, c.student_name)} extra={extras?.(c.phone, c.student_name) ?? null} />,
       }))} />
