@@ -21,6 +21,15 @@ async function shrink(file: File): Promise<Blob> {
   return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error())), 'image/jpeg', 0.85));
 }
 
+/** 그림을 휴대폰에 저장. 웹에서는 번호와 그림을 함께 넘길 수 없어서, 열린 문자 창에서 직접 붙임 */
+function savePics(images: string[]) {
+  images.forEach((n) => {
+    const a = document.createElement('a');
+    a.href = src(n); a.download = `shinmath-${n.slice(0, 8)}.jpg`;
+    document.body.append(a); a.click(); a.remove();
+  });
+}
+
 /** 학생 개인 페이지의 문자 줄. PC에서 써서 저장하고 휴대폰에서 보냄. 보내면 아래 '보낸 문자'로 옮기고 칸을 비움 */
 export default function MessageBox({ phone, name, inquiryId, messages }: { phone: string; name: string; inquiryId?: string; messages: Messages }) {
   const saved = messages.draft;
@@ -46,15 +55,6 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
     try { fail = await saveMessage(phone, name, now, true, inquiryId); } catch { fail = ''; }
     if (fail === null) { setNow(EMPTY); setNote(after); } else setNote(`보낸 문자로 옮기지 못했습니다. ${fail}`);
   });
-  /** 그림을 휴대폰에 저장. 웹에서는 번호와 그림을 함께 넘길 수 없어서, 열린 문자 창에서 직접 붙임 */
-  const savePics = () => {
-    now.images.forEach((n) => {
-      const a = document.createElement('a');
-      a.href = src(n); a.download = `shinmath-${n.slice(0, 8)}.jpg`;
-      document.body.append(a); a.click(); a.remove();
-    });
-    setNote('그림을 휴대폰에 저장했습니다.');
-  };
   const addImages = async (list: File[]) => {
     const pics = list.filter((f) => f.type.startsWith('image/'));
     if (!pics.length) return;
@@ -107,8 +107,8 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
             </div>
           )}
           <div className="msg-btns">
-            {now.images.length > 0 && !adding && <button type="button" className="btn small msg-send" onClick={savePics}>1. 그림 저장</button>}
-            {!empty && !adding && <a className="btn small msg-send" href={`sms:${phone}${now.body.trim() ? `?body=${encodeURIComponent(now.body)}` : ''}`} onClick={() => { if (!busy) moveToSent('보낸 문자로 옮겼습니다.'); }}>{now.images.length ? '2. ' : ''}문자 보내기</a>}
+            {!empty && !adding && <a className="btn small msg-send" href={`sms:${phone}${now.body.trim() ? `?body=${encodeURIComponent(now.body)}` : ''}`}
+              onClick={() => { if (!busy) { savePics(now.images); moveToSent(now.images.length ? '그림을 휴대폰에 저장하고, 보낸 문자로 옮겼습니다.' : '보낸 문자로 옮겼습니다.'); } }}>문자 보내기</a>}
             <button type="button" className="btn small msg-save" disabled={wait || !dirty} onClick={save}>{busy ? '저장 중' : '저장'}</button>
             <label className="btn small ghost upload">
               {adding ? '넣는 중' : '그림 넣기'}
@@ -119,7 +119,7 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
             <span className="muted" role="status">{note || (dirty && !wait ? '저장 전' : '')}</span>
           </div>
           {now.images.length > 0 && (
-            <p className="muted msg-send">문자 창이 열리면 사진 단추를 눌러 저장한 그림을 붙여 주세요.</p>
+            <p className="muted msg-send">누르면 그림이 휴대폰에 저장되고 문자 창이 열립니다. 문자 창의 사진 단추에서 그림을 골라 붙여 주세요.</p>
           )}
         </div>
       </details>
@@ -140,6 +140,7 @@ export default function MessageBox({ phone, name, inquiryId, messages }: { phone
               )}
               <div className="msg-btns">
                 <button type="button" className="btn small ghost" disabled={wait} onClick={() => again(m)}>다시 쓰기</button>
+                {m.images.length > 0 && <button type="button" className="btn small ghost" onClick={() => savePics(m.images)}>그림 저장</button>}
                 <button type="button" className="btn small ghost danger" disabled={wait} onClick={() => remove(m.id)}>삭제</button>
               </div>
             </div>
