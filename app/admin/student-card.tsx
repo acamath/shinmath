@@ -11,7 +11,7 @@ import type { ClassRecord } from '@/lib/class-record';
 import Reveal from './reveal';
 import { todayKST } from '@/lib/bookings';
 import { countText, dayLines, sheetDay, shortDay, tally, totalText, weakLines, type Sheet } from '@/lib/lessons';
-import { canOpen, cardLines, expireText, fileLabel, fileLive, shareKey, type CardKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
+import { BOOK, canOpen, cardLines, expireText, fileLabel, fileLive, shareKey, type CardKey, type PageExtra, type StudentCard, type StudentRecord } from '@/lib/student-page';
 
 const EDIT: readonly (readonly [CardKey, string, string?])[] = [
   ['basic', '학교·연락처', '(학생 번호는 "학생 전화번호: 010-…"처럼 적으면 연락처 칸에 보입니다)'],
@@ -49,7 +49,6 @@ const Cell = ({ title, children }: { title?: string; children: ReactNode }) => (
 const Fail = ({ what }: { what: string }) => <p className="muted">{what} 불러오지 못했습니다.</p>;
 /** 전화번호 줄: '학생 전화번호: 010-…' → 학생. 앞에 아무 말이 없으면 학부모 */
 const TEL = /^(.*?)\s*전화번호:\s*(.+)$/;
-const BOOK = '(교재)';
 /** 공부한 데까지 적은 줄은 위로 모음 */
 const HEADS = ['(교과)', '(사고력)', '(경시)'];
 const headOf = (t: string) => HEADS.findIndex((h) => t.startsWith(h));
