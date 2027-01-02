@@ -1,7 +1,7 @@
 import { loadChildren } from '@/lib/parent-page';
 import PinForm from '../solve/pin-form';
 import { parentLogin, parentLogout } from './actions';
-import ParentView from './view';
+import ParentView from './parent-view';
 
 export const dynamic = 'force-dynamic';
 

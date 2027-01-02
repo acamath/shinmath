@@ -802,3 +802,10 @@ input.pin4, .pin input[type=text] { width: 110px; text-align: center; letter-spa
 .rec-card .btn { margin-top: 10px; }
 .parent-frame { max-width: 440px; margin: 0 auto; }
 @media print { .student-card .ck label:not(:has(:checked)) { color: var(--ink); } }
+.file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.file-row .ck { flex: 1 1 200px; }
+.student-card .file-row form { margin: 0; display: block; }
+.student-card .no-print + .rec { margin-top: 10px; }
+.pdf-page { margin: 0 -12px 12px; background: #fff; border: 1px solid var(--line); }
+.pdf-page.wait { aspect-ratio: 210 / 297; }
+.pdf-page img { display: block; width: 100%; height: auto; }

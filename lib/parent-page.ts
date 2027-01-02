@@ -4,7 +4,8 @@ import { createHash, randomBytes } from 'crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from './supabase-admin';
 import { loadClassRecords } from './class-record';
-import { BUCKET, CARD_COLS, canOpen, loadExtras, sharedView, type SharedView, type StudentCard } from './student-page';
+import { requireAdmin } from './supabase-server';
+import { BUCKET, CARD_COLS, RECORD_COLS, canOpen, fileLive, loadExtras, sharedView, type SharedView, type StudentCard, type StudentRecord } from './student-page';
 
 const COOKIE = 'sm_parent';
 const DAYS = 30;
@@ -80,8 +81,16 @@ export async function logoutParent() {
   jar.delete(COOKIE);
 }
 
-/** 로그인한 학부모가 볼 수 있는 답안지의 파일 이름. 체크가 꺼졌거나 기한이 지나면 null */
-export async function sharedFile(id: string): Promise<string | null> {
+export type OpenFile = { file: string; day: string; name: string; admin: boolean };
+/** 지금 이 사람이 볼 수 있는 답안지. 원장님은 모두, 학부모는 자기 아이 것 가운데 체크한 것만. 기한이 지나면 null */
+export async function openFile(id: string): Promise<OpenFile | null> {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const admin = await requireAdmin();
+  if (admin) {
+    const { data } = await admin.supabase.from('student_records').select(RECORD_COLS).eq('id', id).maybeSingle();
+    const r = data as StudentRecord | null;
+    return r && fileLive(r) ? { file: r.file!, day: r.day, name: r.student_name, admin: true } : null;
+  }
   const phone = await parentPhone();
   if (!phone) return null;
   const db = supabaseAdmin();
@@ -89,17 +98,25 @@ export async function sharedFile(id: string): Promise<string | null> {
   if (!extras) return null;
   for (const c of cards) {
     const { records, shares } = extras(phone, c.student_name);
-    if (sharedView(c, undefined, records, shares).records.some((r) => r.id === id && r.file)) return records.find((r) => r.id === id)!.file;
+    const r = records.find((x) => x.id === id);
+    if (r && sharedView(c, undefined, [r], shares).records.some((x) => x.file)) return { file: r.file!, day: r.day, name: c.student_name, admin: false };
   }
   return null;
 }
 
-/** 2주 지난 답안지를 웹에서 지움 (원본은 원장님 PC에 있음) */
+/** 2주 지난 답안지를 웹에서 지움 (원본은 원장님 PC에 있음). 답안지만 있던 기록은 기록도 지움 */
 export async function purgeFiles() {
   const db = supabaseAdmin();
-  const { data } = await db.from('student_records').select('id, file').not('file', 'is', null).lte('file_expires_at', new Date().toISOString()).limit(100);
-  for (const r of data ?? []) {
-    const { error } = await db.storage.from(BUCKET).remove([r.file as string]);
-    if (!error) await db.from('student_records').update({ file: null, file_expires_at: null }).eq('id', r.id).eq('file', r.file);
+  const { data, error } = await db.from('student_records').select('id, file, lines').not('file', 'is', null).lte('file_expires_at', new Date().toISOString()).limit(500);
+  if (error) throw error;
+  let n = 0;
+  for (const r of data) {
+    const { error: e } = await db.storage.from(BUCKET).remove([r.file as string]);
+    if (e) { console.error('answers purge', r.id, e); continue; }
+    n++;
+    await db.from('student_shares').delete().eq('part', `file:${r.id}`);
+    if (r.lines.length) await db.from('student_records').update({ file: null, file_expires_at: null }).eq('id', r.id).eq('file', r.file);
+    else await db.from('student_records').delete().eq('id', r.id).eq('file', r.file);
   }
+  return n;
 }
