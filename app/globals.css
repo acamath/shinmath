@@ -647,6 +647,8 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .tt .g small { display: block; font-size: 11px; line-height: 1.1; color: #8a3b00; }
 
 .wrap.admin { max-width: 1040px; }
+/* 맑은 고딕은 괄호가 한글보다 아래로 처져서 Noto Sans로 */
+.wrap.admin { font-family: var(--doc-sans), 'Pretendard', 'Malgun Gothic', system-ui, sans-serif; }
 .gchip.day { width: 42px; }
 .gchip:disabled { opacity: .35; cursor: default; }
 .enroll-list td .badge { display: inline-block; margin-left: 0; }
@@ -658,8 +660,8 @@ h1.with-ex { display: flex; justify-content: center; align-items: center; gap: 1
 .log-item h3 { margin: 0 0 4px; font-size: 1rem; }
 .log-item h3 small { font-weight: 400; color: var(--muted); }
 .log-item p { margin: 0; white-space: pre-wrap; }
-.log-item .now { margin-top: 6px; }
-.log-item .now b { color: var(--navy); }
+.log-item .now { display: flex; gap: 8px; margin-top: 6px; }
+.log-item .now b { flex: none; color: var(--navy); }
 
 /* 학생 정리표 (관리자 학생 화면) */
 .student-card { margin: 20px 0 32px; }
@@ -772,7 +774,7 @@ input.pin4, .pin input[type=text] { width: 110px; text-align: center; letter-spa
 .parent-frame { max-width: 440px; margin: 0 auto; }
 @media print { .student-card .ck label:not(:has(:checked)) { color: var(--ink); } }
 .file-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.file-row .ck { flex: 1 1 200px; }
+.file-row .ck { flex: 1 1 120px; }
 .student-card .file-row form { margin: 0; display: block; }
 .student-card .no-print + .rec { margin-top: 10px; }
 .pdf-page { margin: 0 -12px 12px; background: #fff; border: 1px solid var(--line); }
@@ -870,26 +872,31 @@ input.pin4, .pin input[type=text] { width: 110px; text-align: center; letter-spa
 .sp .card-head { margin-bottom: 12px; }
 .sp .ck label { gap: 8px; padding: 2px 0; color: var(--ink); }
 .sp .ck input { width: 15px; height: 15px; margin-top: 5px; }
+.sp .ck > .error { margin: 0; padding-left: 23px; }
 .sp h2.only { font-size: 1.2rem; }
 .sp-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .sp-box { background: #fff; border: 1px solid #333; }
 .sp-cell { padding: 10px 14px; }
 .sp-cell + .sp-cell { border-top: 1px solid #333; }
 .sp-cell p { margin: 0; }
-.sp-cell .ln { overflow-wrap: anywhere; }
+/* 줄이 바뀌어도, 체크박스가 없어도 글은 모두 같은 자리에서 시작 (원장님: 거의 모든 곳에서 열 맞춤) */
+.sp-cell .ln, .sp-cell > p, .sp-cell .day p, .sp-cell .code-form { padding: 2px 0 2px 23px; }
+.sp-cell li { padding: 2px 0; }
+.sp-cell .sp-view > li { padding: 2px 0 0; }
+.sp-cell .log-item { margin-left: 23px; }
+.sp-cell summary { position: relative; padding: 2px 0 2px 23px; list-style: none; }
+.sp-cell summary::-webkit-details-marker { display: none; }
+.sp-cell summary::before { content: '▶'; position: absolute; left: 2px; top: 5px; font-size: 10px; line-height: 1.8; }
+.sp-cell details[open] > summary::before { transform: rotate(90deg); }
+.sp-cell .pay > summary::before { content: none; }
+.sp-cell .pay > :not(summary) { margin-left: 23px; }
 .sp-label { display: block; color: var(--navy); }
-.sp-sub { margin-top: 6px; font-size: 15px; color: var(--muted); }
 .sp-cell ul { list-style: square; }
-.sp-cell ul { margin: 0; padding-left: 20px; }
-.sp-view > li + li { margin-top: 10px; }
-.sp-view > li > div { padding: 2px 0 0 10px; }
-.sp .pay > summary { list-style: none; }
-.sp .pay > summary::-webkit-details-marker { display: none; }
-.sp .pay > summary span { margin-right: 10px; font-size: 1rem; }
+.sp-cell ul { margin: 0; padding-left: 23px; }
+.sp .pay > summary span { display: block; font-size: 1rem; }
 .sp .pay > summary .paid { color: #1a8f3c; }
 .sp .pay > summary .unpaid { color: var(--danger); }
 .sp .pay[open] > summary { margin-bottom: 8px; }
-.sp-edit { margin-top: 10px; }
 .sp-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
 .sp-add details[open] { flex-basis: 100%; }
 .bubble { position: relative; order: -1; padding: 14px 16px; background: #ffe96b; border-radius: 16px; color: #3a3000; }
