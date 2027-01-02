@@ -5,6 +5,7 @@ import { CARD_COLS, TEST_GRADE, loadExtras, type StudentCard } from '@/lib/stude
 import { purgeFiles } from '@/lib/parent-page';
 import { type ContactLog } from '../contact-logs';
 import { PAYMENT_COLS, type Payment } from '../payments';
+import { MESSAGE_COLS, messagesOf, type Message } from '@/lib/messages';
 import { RefreshOnShow } from '../message-box';
 import CardTabs from './tabs';
 
@@ -16,19 +17,18 @@ export default async function Cards({ searchParams }: { searchParams: Promise<{ 
   const { s } = await searchParams;
   const { supabase } = (await requireAdmin())!;
   await purgeFiles().catch((e) => console.error('answers purge', e)); // 2주 지난 답안지 삭제
-  const [cards, logs, records, payments, drafts, extras] = await Promise.all([
+  const [cards, logs, records, payments, messages, extras] = await Promise.all([
     supabase.from('student_cards').select(`phone, student_name, grade, ${CARD_COLS}`),
     supabase.from('contact_logs').select('id, phone, day, kind, summary, situation').order('day', { ascending: false }).limit(1000),
     loadClassRecords(supabase),
     supabase.from('payments').select(PAYMENT_COLS).order('month', { ascending: false }).order('created_at', { ascending: false }).limit(1000),
-    supabase.from('message_drafts').select('phone, student_name, body'),
+    supabase.from('messages').select(MESSAGE_COLS).order('sent_at', { ascending: false, nullsFirst: true }).limit(1000),
     loadExtras(supabase),
   ]);
   const rows = ((cards.data ?? []) as unknown as (StudentCard & { phone: string; student_name: string; grade: string | null })[])
     .sort((a, b) => order(a.grade) - order(b.grade) || a.student_name.localeCompare(b.student_name, 'ko'));
   const logsOf = (phone: string) => ((logs.data ?? []) as (ContactLog & { phone: string })[]).filter((l) => l.phone === phone);
   const paysOf = (phone: string, name: string) => (payments.error ? null : (payments.data as Payment[]).filter((p) => p.phone === phone && p.student_name === name));
-  const draftOf = (phone: string, name: string) => (drafts.error ? null : drafts.data.find((d) => d.phone === phone && d.student_name === name)?.body ?? '');
   return (
     <>
       <RefreshOnShow />
@@ -36,7 +36,7 @@ export default async function Cards({ searchParams }: { searchParams: Promise<{ 
       {(cards.error || logs.error) && <p className="error">불러오기 실패: {(cards.error ?? logs.error)!.message}</p>}
       <CardTabs initial={s} items={rows.map((c) => ({
         key: `${c.phone}-${c.student_name}`, name: c.student_name, grade: c.grade,
-        card: <StudentCardView card={c} name={c.student_name} grade={c.grade} phone={c.phone} logs={logsOf(c.phone)} record={records?.(c.phone, c.student_name) ?? null} payments={paysOf(c.phone, c.student_name)} draft={draftOf(c.phone, c.student_name)} extra={extras?.(c.phone, c.student_name) ?? null} />,
+        card: <StudentCardView card={c} name={c.student_name} grade={c.grade} phone={c.phone} logs={logsOf(c.phone)} record={records?.(c.phone, c.student_name) ?? null} payments={paysOf(c.phone, c.student_name)} messages={messages.error ? null : messagesOf(messages.data as Message[], c.phone, c.student_name)} extra={extras?.(c.phone, c.student_name) ?? null} />,
       }))} />
     </>
   );

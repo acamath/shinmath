@@ -3,6 +3,7 @@ import { saveCard } from './student-card-actions';
 import { deleteRecord, renewCode, saveRecord } from './page-actions';
 import { LogItems, type ContactLog } from './contact-logs';
 import MessageBox from './message-box';
+import type { Messages } from '@/lib/messages';
 import PaymentRow, { type Payment } from './payments';
 import { FileUpload, ShareCheck, type Who } from './share-check';
 import type { ClassRecord } from '@/lib/class-record';
@@ -45,8 +46,8 @@ function RecordForm({ who, r }: { who: Who; r?: StudentRecord }) {
 }
 
 /** 학생 개인 페이지. 위쪽 칸은 체크한 줄만 학부모에게 보이고, 아래 칸은 원장님만 봄. extra가 null이면 체크를 불러오지 못한 것 */
-export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments, draft, extra }: {
-  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null; payments: Payment[] | null; draft: string | null; extra: PageExtra | null;
+export default function StudentCardView({ card, name, grade, phone, inquiryId, logs, record, payments, messages, extra }: {
+  card: StudentCard; name: string; grade: string | null; phone: string; inquiryId?: string; logs: ContactLog[]; record: ClassRecord | null; payments: Payment[] | null; messages: Messages | null; extra: PageExtra | null;
 }) {
   const who = { phone, name, inquiryId };
   const lines = (k: (typeof EDIT)[number][0]) => cardLines(card, k);
@@ -106,8 +107,8 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
           {lines('todo').length > 0 && <Row label="챙길 일" items={lines('todo')} className="todo" />}
           <tr className="no-print">
             <th scope="row">문자</th>
-            {/* draft가 null이면 불러오지 못한 것. 저장된 글을 빈 글로 덮어쓰지 않게 칸을 열지 않음 */}
-            <td>{draft === null ? <span className="muted">불러오지 못했습니다.</span> : <MessageBox phone={phone} name={name} inquiryId={inquiryId} saved={draft} />}</td>
+            {/* messages가 null이면 불러오지 못한 것. 저장된 글을 빈 글로 덮어쓰지 않게 칸을 열지 않음 */}
+            <td>{!messages ? <span className="muted">불러오지 못했습니다.</span> : <MessageBox phone={phone} name={name} inquiryId={inquiryId} messages={messages} />}</td>
           </tr>
           {logs.length > 0 && (
             <tr className="logs">
