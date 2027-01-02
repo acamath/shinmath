@@ -4,33 +4,31 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { signOut } from '../login/actions';
 
+const INBOX = '/admin/inquiries';
+// 숙제 지정(/admin/assign), 문항(/admin/problems), 문제 DB(/admin/db)는 원장님이 나중에 고쳐서 넣기로 해 메뉴에서만 뺌. 화면과 자료는 그대로 있음
 const GROUPS = [
+  { name: '학생 관리', items: [
+    { href: '/admin', label: '학생 · 시간표' },
+    { href: '/admin/students', label: '문제풀이 학생' },
+    { href: '/admin/stats', label: '통계' },
+  ] },
   { name: '상담', items: [
-    { href: '/admin', label: '상담 신청' },
+    { href: INBOX, label: '상담 신청' },
     { href: '/admin/calendar', label: '상담 예약' },
     { href: '/admin/qr', label: 'QR' },
   ] },
   { name: '수업', items: [
     { href: '/admin/enroll', label: '정규수업' },
     { href: '/admin/free', label: '무료수업' },
-    { href: '/admin/schedule', label: '시간표' },
-  ] },
-  { name: '학생 관리', items: [
-    { href: '/admin/cards', label: '학생 개인 페이지' },
-    { href: '/admin/students', label: '학생' },
-    { href: '/admin/assign', label: '숙제 지정' },
-    { href: '/admin/stats', label: '통계' },
-  ] },
-  { name: '문제 관리', items: [
-    { href: '/admin/problems', label: '문항' },
-    { href: '/admin/db', label: '문제 DB' },
+    { href: '/admin/schedule', label: '시간표·수강료' },
     { href: '/admin/books', label: '문제집 수준표' },
   ] },
 ];
 
-/** 상담 상세·휴지통은 '상담 신청'에 속한 화면 */
+/** 개인 페이지는 첫 화면에, 상담 상세·휴지통은 '상담 신청'에 속한 화면 */
 function isCurrent(href: string, path: string) {
-  if (href === '/admin') return path === '/admin' || /^\/admin\/(inquiries|trash)(\/|$)/.test(path);
+  if (href === '/admin') return path === '/admin' || /^\/admin\/cards(\/|$)/.test(path);
+  if (href === INBOX && path.startsWith('/admin/trash')) return true;
   return path === href || path.startsWith(`${href}/`);
 }
 
@@ -50,7 +48,7 @@ export default function AdminNav({ newCount }: { newCount: number }) {
     <nav className={`admin-nav no-print${open ? ' open' : ''}`} aria-label="관리자 메뉴">
       <button type="button" className="admin-nav-bar" aria-expanded={open} aria-controls="admin-menu" onClick={toggleMenu}>
         <span>{current?.label ?? '메뉴'}</span>
-        {current?.href === '/admin' ? badge : null}
+        {current?.href === INBOX ? badge : null}
         <i aria-hidden="true" />
       </button>
       <div id="admin-menu" className="admin-nav-list">
@@ -69,7 +67,7 @@ export default function AdminNav({ newCount }: { newCount: number }) {
                 {g.items.map((m) => (
                   <Link key={m.href} href={m.href} aria-current={m === current ? 'page' : undefined} onClick={() => setOpen(false)}>
                     {m.label}
-                    {m.href === '/admin' ? badge : null}
+                    {m.href === INBOX ? badge : null}
                   </Link>
                 ))}
               </div>

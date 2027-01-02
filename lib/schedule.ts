@@ -33,6 +33,8 @@ export const feeOfCourse = (c: string) => {
   return SLOTS.find((s) => s.label === label)?.fee[g as GroupKey] ?? 0;
 };
 
+/** 몇째 시간인지: '초1~3' → '1교시', '중등' → '4교시' (관리자 시간표와 개인 페이지) */
+export const periodText = (label: string) => `${SLOTS.findIndex((s) => s.label === label) + 1}교시`;
 /** 저장된 시간대 이름 → 화면 이름: '초1~3' → '1교시' */
 export const slotText = (label: string) => SLOTS.find((s) => s.label === label)?.name ?? label;
 /** 저장된 수업 이름 → 화면 이름: '초1~3 월수금' → '월수금 1교시' (모르는 이름은 그대로) */

@@ -9,6 +9,7 @@ import { todayKST } from '@/lib/bookings';
 import { TimeSelect, UntilSelect } from '../../enroll/exception-fields';
 import { loadSeats } from '@/lib/enroll-seats';
 import { loadClassRecords } from '@/lib/class-record';
+import { loadSheets } from '@/lib/lessons';
 import CourseSummary from '../../../enroll/summary';
 import { PAYMENT_COLS, type Payment } from '../../payments';
 import StudentCardView from '../../student-card';
@@ -45,6 +46,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
   const card = cardRow as unknown as StudentCard | null;
   const extra = card ? (await loadExtras(admin.supabase, phone))?.(phone, r.student_name) ?? null : null;
   const record = card ? (await loadClassRecords(admin.supabase))?.(phone, r.student_name) ?? null : null;
+  const sheets = card ? await loadSheets(admin.supabase, r.student_name) : null;
   const pays = card ? await admin.supabase.from('payments').select(PAYMENT_COLS).eq('phone', phone).eq('student_name', r.student_name)
     .order('month', { ascending: false }).order('created_at', { ascending: false }).limit(200) : null;
   const messages = card ? await admin.supabase.from('messages').select(MESSAGE_COLS).eq('phone', phone).eq('student_name', r.student_name)
@@ -56,13 +58,13 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <p className="no-print"><Link href="/admin">← 목록으로</Link></p>
+      <p className="no-print"><Link href="/admin/inquiries">← 목록으로</Link></p>
       <h1 className="page">{r.student_name} <span className="muted">(2027년 {r.grade})</span></h1>
       <p className="lead">
         {new Date(r.created_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} 접수 ·{' '}
         <a href={`tel:${r.parent_phone}`}>{r.parent_phone}</a> · <a href={`sms:${r.parent_phone}`}>문자</a>
       </p>
-      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} payments={pays && !pays.error ? (pays.data as Payment[]) : null} messages={messages && !messages.error ? messagesOf(messages.data as Message[], phone, r.student_name) : null} extra={extra} />}
+      {card && <StudentCardView card={card} name={r.student_name} grade={r.grade} phone={phone} inquiryId={r.id} logs={logs ?? []} record={record} payments={pays && !pays.error ? (pays.data as Payment[]) : null} messages={messages && !messages.error ? messagesOf(messages.data as Message[], phone, r.student_name) : null} extra={extra} sheets={sheets} />}
       {card && <RefreshOnShow />}
       <dl className="dl">
         {answers.free && (

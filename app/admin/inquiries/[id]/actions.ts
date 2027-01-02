@@ -15,7 +15,7 @@ export async function updateInquiry(form: FormData) {
   if (!(STATUSES as readonly string[]).includes(status)) return;
   await admin.supabase.from('inquiries').update({ status, memo: String(form.get('memo') ?? '').slice(0, 4000) || null }).eq('id', id);
   revalidatePath(`/admin/inquiries/${id}`);
-  revalidatePath('/admin');
+  revalidatePath('/admin/inquiries');
 }
 
 /** 예외: 교시와 다르게 듣는 시간, 상담 학생의 기간. 관리자 화면에만 보임 */
@@ -53,8 +53,8 @@ export async function deleteInquiry(form: FormData) {
   const admin = await requireAdmin();
   if (!admin) redirect('/admin/login');
   await admin.supabase.from('inquiries').update({ deleted_at: new Date().toISOString() }).eq('id', String(form.get('id')));
-  revalidatePath('/admin');
-  redirect('/admin');
+  revalidatePath('/admin', 'layout');
+  redirect('/admin/inquiries');
 }
 
 const pickIds = (form: FormData) => form.getAll('id').map(String).filter(Boolean).slice(0, 300);

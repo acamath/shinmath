@@ -1,19 +1,37 @@
 'use client';
-import { startTransition, useOptimistic, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useContext, useOptimistic, useState, type ReactNode } from 'react';
 import { finishUpload, setShare, startUpload } from './page-actions';
 
 export type Who = { phone: string; name: string; inquiryId?: string };
+
+/** '학부모 공개 고르기'를 켠 동안에만 체크 칸이 보임. 평소에는 글만 깔끔하게 */
+const Picking = createContext(false);
+export function PickArea({ head, children }: { head: ReactNode; children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  return (
+    <Picking value={on}>
+      <div className="card-head">
+        {head}
+        <button type="button" className="btn ghost small no-print" aria-pressed={on} onClick={() => setOn(!on)}>{on ? '고르기 마치기' : '학부모 공개 고르기'}</button>
+      </div>
+      {on && <p className="muted">체크한 줄만 학부모님께 보입니다.</p>}
+      {children}
+    </Picking>
+  );
+}
 
 /** 체크하면 바로 저장되고 학부모 화면에 보임. 저장하지 못하면 원래대로 돌아감 */
 export function ShareCheck({ who, part, line, on, children }: { who: Who; part: string; line: string; on: boolean; children?: ReactNode }) {
   const [checked, setChecked] = useOptimistic(on);
   const [error, setError] = useState<string | null>(null);
+  const picking = useContext(Picking);
   const change = (next: boolean) => startTransition(async () => {
     setChecked(next);
     let fail: string | null;
     try { fail = await setShare(who.phone, who.name, part, line, next, who.inquiryId); } catch { fail = '저장하지 못했습니다. 다시 눌러 주세요.'; }
     startTransition(() => setError(fail));
   });
+  if (!picking) return <div className="ln">{children ?? line}</div>;
   return (
     <div className="ck">
       <label>

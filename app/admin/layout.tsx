@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminNav newCount={count ?? 0} />
         <div className="admin-body">
           {count ? (
-            <Link href={`/admin?s=${encodeURIComponent('신규')}`} className="notice no-print">
+            <Link href={`/admin/inquiries?s=${encodeURIComponent('신규')}`} className="notice no-print">
               🔔 아직 확인하지 않은 새 신청이 <b>{count}건</b> 있습니다. 상태를 눌러 내용을 열어 보면 이 알림이 사라집니다.
             </Link>
           ) : null}
