@@ -2,9 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** 시험용 학생의 학년 칸. 학생 수를 세거나 문자를 모을 때는 빠지는 사람들 */
 export const TEST_GRADE = '시험용';
-/** 학부모 화면을 모든 학부모에게 열지. 원장님이 알리고 열기로 할 때까지 시험용 학생만 */
+/** 학부모 화면을 모든 학부모에게 열지. 원장님이 알리고 열기로 할 때까지 먼저 시험해 보는 학생만 */
 export const PARENT_OPEN = false;
-export const canOpen = (grade: string | null) => PARENT_OPEN || grade === TEST_GRADE;
+/** 정원, 명단, 학년 모두 실제 학생과 똑같이 다루면서 학부모 화면만 먼저 여는 학생 (이름, 연락처 끝 4자리) */
+const TRIAL = [['신예준', '8414']];
+export const canOpen = (s: { phone: string; name: string; grade: string | null }) =>
+  PARENT_OPEN || s.grade === TEST_GRADE || TRIAL.some(([name, last]) => s.name === name && s.phone.endsWith(last));
 
 export const BUCKET = 'answers';
 export const KEEP_DAYS = 14;
