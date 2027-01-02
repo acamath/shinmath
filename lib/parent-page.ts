@@ -16,7 +16,7 @@ export type Child = { name: string; view: SharedView };
 async function cardsOf(db: SupabaseClient, phone: string): Promise<CardRow[]> {
   const { data, error } = await db.from('student_cards').select(`student_name, grade, ${CARD_COLS}`).eq('phone', phone).order('student_name');
   if (error) throw error;
-  return (data as unknown as CardRow[]).filter((c) => canOpen(c.grade));
+  return (data as unknown as CardRow[]).filter((c) => canOpen({ phone, name: c.student_name, grade: c.grade }));
 }
 
 /** 체크한 내용만 골라 담음. 학부모 화면과 원장님 미리보기가 같이 씀 */

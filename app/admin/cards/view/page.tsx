@@ -16,7 +16,7 @@ export default async function Preview({ searchParams }: { searchParams: Promise<
   return (
     <>
       <p><Link href={`/admin/cards?${new URLSearchParams({ s: `${phone}-${name}` })}`}>← 학생 개인 페이지</Link></p>
-      <p className="muted">{canOpen(card.grade) ? '학부모님께 보이는 화면입니다.' : '미리보기입니다. 학부모님께는 아직 열리지 않았습니다.'}</p>
+      <p className="muted">{canOpen({ phone, name, grade: card.grade }) ? '학부모님께 보이는 화면입니다.' : '미리보기입니다. 학부모님께는 아직 열리지 않았습니다.'}</p>
       <div className="parent-frame"><ParentView child={child} /></div>
     </>
   );

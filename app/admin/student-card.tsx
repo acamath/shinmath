@@ -87,7 +87,7 @@ export default function StudentCardView({ card, name, grade, phone, inquiryId, l
       <h2 className="only">원장님만 보는 칸</h2>
       <table>
         <tbody>
-          {extra && canOpen(grade) && (
+          {extra && canOpen({ phone, name, grade }) && (
             <tr className="no-print">
               <th scope="row">학부모 번호</th>
               <td>
